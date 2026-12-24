@@ -7,6 +7,7 @@ import (
 	"path"
 	"strings"
 
+	"rolive/internal/ai"
 	"rolive/internal/games"
 	"rolive/internal/license"
 	"rolive/internal/settings"
@@ -29,11 +30,16 @@ type server struct {
 	files http.Handler
 	hub   hub
 	tts   *tts.Engine
+	ai    *ai.Client
 }
 
 func New(cfg Config) http.Handler {
 	s := &server{Config: cfg, files: http.FileServer(http.FS(cfg.Web)), tts: tts.New()}
 	s.hub.clients = map[*client]bool{}
+	s.ai = ai.New(func() ai.Config {
+		p, m, e, k := cfg.Settings.AIConfig()
+		return ai.Config{Provider: p, Model: m, Endpoint: e, APIKey: k}
+	})
 	if cfg.Live != nil {
 		cfg.Live.OnEvent = s.dispatch
 	}

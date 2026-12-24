@@ -6,11 +6,14 @@ import (
 	"errors"
 	"io/fs"
 	"log"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
+
+	"rolive/internal/secret"
 )
 
 type Values = map[string]any
@@ -34,9 +37,23 @@ type Voice struct {
 	Fallback bool              `json:"fallback"`
 }
 
-// data adalah isi file pengaturan. API key sengaja belum disimpan.
+// AI adalah pengaturan penyedia AI. APIKey tersimpan terenkripsi.
+type AI struct {
+	Provider string `json:"provider"`
+	Model    string `json:"model"`
+	Endpoint string `json:"endpoint"`
+	APIKey   []byte `json:"apiKey,omitempty"`
+}
+
+const (
+	defaultModel    = "llama-3.1-8b-instant"
+	defaultEndpoint = "http://localhost:11434/v1/chat/completions"
+)
+
+// data adalah isi file pengaturan.
 type data struct {
 	Username     string                       `json:"username"`
+	AI           AI                           `json:"ai"`
 	Voice        Voice                        `json:"voice"`
 	Mapping      map[string]map[string]Action `json:"mapping"`
 	GameSettings map[string]Values            `json:"gameSettings"`
@@ -44,6 +61,7 @@ type data struct {
 
 func defaults() data {
 	return data{
+		AI:           AI{Provider: "lokal", Model: defaultModel, Endpoint: defaultEndpoint},
 		Voice:        Voice{Lang: "id", Roles: map[string]string{}, Fallback: true},
 		Mapping:      map[string]map[string]Action{},
 		GameSettings: map[string]Values{},
@@ -113,7 +131,7 @@ func (s *Store) view() Values {
 	d := s.d.clone()
 	return Values{
 		"tiktok":       Values{"username": d.Username, "hasSignApiKey": false},
-		"ai":           Values{"provider": "lokal", "model": "", "endpoint": "", "hasApiKey": false},
+		"ai":           Values{"provider": d.AI.Provider, "model": d.AI.Model, "endpoint": d.AI.Endpoint, "hasApiKey": len(d.AI.APIKey) > 0},
 		"voice":        d.Voice,
 		"mapping":      d.Mapping,
 		"gameSettings": d.GameSettings,
@@ -164,6 +182,11 @@ func (d *data) apply(patch map[string]json.RawMessage) error {
 				return errors.New("username TikTok tidak valid")
 			}
 			d.Username = name
+		}
+	}
+	if raw, ok := patch["ai"]; ok {
+		if err := d.applyAI(raw); err != nil {
+			return err
 		}
 	}
 	if raw, ok := patch["voice"]; ok {
@@ -248,6 +271,81 @@ func (d *data) apply(patch map[string]json.RawMessage) error {
 		}
 	}
 	return nil
+}
+
+func (d *data) applyAI(raw json.RawMessage) error {
+	var p struct {
+		Provider *string `json:"provider"`
+		Model    string  `json:"model"`
+		Endpoint string  `json:"endpoint"`
+		APIKey   string  `json:"apiKey"`
+	}
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return err
+	}
+	if p.Provider != nil {
+		switch *p.Provider {
+		case "lokal":
+			d.AI = AI{Provider: "lokal"}
+			return nil
+		case "groq":
+			// Endpoint kustom dan key-nya tidak boleh terbawa ke penyedia lain.
+			if d.AI.Provider != "groq" {
+				d.AI.APIKey = nil
+			}
+			d.AI.Endpoint = ""
+		case "custom":
+			if d.AI.Provider != "custom" {
+				d.AI.APIKey = nil
+			}
+			if d.AI.Endpoint == "" {
+				d.AI.Endpoint = defaultEndpoint
+			}
+		default:
+			return errors.New("penyedia AI tidak dikenal")
+		}
+		d.AI.Provider = *p.Provider
+	}
+	if m := strings.TrimSpace(p.Model); m != "" {
+		if len(m) > 80 {
+			return errors.New("nama model terlalu panjang")
+		}
+		d.AI.Model = m
+	}
+	if d.AI.Model == "" {
+		d.AI.Model = defaultModel
+	}
+	if ep := strings.TrimSpace(p.Endpoint); ep != "" {
+		u, err := url.Parse(ep)
+		if err != nil || len(ep) > 300 || u.Host == "" || u.User != nil || (u.Scheme != "http" && u.Scheme != "https") {
+			return errors.New("endpoint AI tidak valid")
+		}
+		d.AI.Endpoint = ep
+	}
+	if key := strings.TrimSpace(p.APIKey); key != "" {
+		if len(key) > 300 {
+			return errors.New("API key terlalu panjang")
+		}
+		enc, err := secret.Protect([]byte(key))
+		if err != nil {
+			return err
+		}
+		d.AI.APIKey = enc
+	}
+	return nil
+}
+
+// AIConfig mengembalikan pengaturan AI dengan API key terbuka.
+func (s *Store) AIConfig() (provider, model, endpoint, key string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	a := s.d.AI
+	if len(a.APIKey) > 0 {
+		if plain, err := secret.Unprotect(a.APIKey); err == nil {
+			key = string(plain)
+		}
+	}
+	return a.Provider, a.Model, a.Endpoint, key
 }
 
 // write menulis ke file sementara lalu rename, agar file tidak setengah jadi.

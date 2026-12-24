@@ -15,6 +15,7 @@ func (s *server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/state", s.state)
 	mux.HandleFunc("GET /api/live", s.live)
 	mux.HandleFunc("POST /api/tts", s.speak)
+	mux.HandleFunc("POST /api/ai/test", s.testAI)
 	mux.HandleFunc("POST /api/simulate", s.apiSimulate)
 	mux.HandleFunc("POST /api/tiktok/connect", s.connect)
 	mux.HandleFunc("POST /api/tiktok/disconnect", s.disconnect)
@@ -87,6 +88,19 @@ func (s *server) license(w http.ResponseWriter, err error) {
 		return
 	}
 	reply(w, http.StatusOK, s.License.View())
+}
+
+func (s *server) testAI(w http.ResponseWriter, _ *http.Request) {
+	system, user := "Balas satu kalimat pendek dalam bahasa Indonesia.", "Sapa penonton live."
+	if s.Settings.Voice().Lang == "en" {
+		system, user = "Reply with one short sentence in English.", "Greet the live audience."
+	}
+	text, err := s.ai.Complete(system, user)
+	if err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	reply(w, http.StatusOK, map[string]any{"ok": true, "text": text, "provider": s.ai.Provider()})
 }
 
 // apiSimulate dipakai halaman Tools untuk menguji tanpa live.

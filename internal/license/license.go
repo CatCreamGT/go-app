@@ -20,6 +20,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"rolive/internal/secret"
 )
 
 const (
@@ -88,7 +90,7 @@ func NewStore(cfg Config) *Store {
 		}
 	}
 	if raw, err := os.ReadFile(cfg.File); err == nil {
-		if plain, err := unprotect(raw); err == nil {
+		if plain, err := secret.Unprotect(raw); err == nil {
 			s.token = string(plain)
 		}
 	}
@@ -214,7 +216,7 @@ func (s *Store) clear() error {
 }
 
 func (s *Store) save() error {
-	out, err := protect([]byte(s.token))
+	out, err := secret.Protect([]byte(s.token))
 	if err != nil {
 		return err
 	}

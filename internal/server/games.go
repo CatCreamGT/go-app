@@ -81,7 +81,7 @@ func (s *server) settingsChanged() {
 
 func (s *server) status() map[string]any {
 	v := s.Settings.Voice()
-	out := map[string]any{"ai": map[string]any{"provider": "lokal"}, "voice": map[string]any{
+	out := map[string]any{"ai": map[string]any{"provider": s.ai.Provider()}, "voice": map[string]any{
 		"lang": v.Lang, "roles": tts.ResolveRoles(v.Roles, v.Lang), "fallback": v.Fallback}}
 	if s.Live != nil {
 		out["tiktok"], _, _ = s.Live.Since(0)
@@ -141,6 +141,9 @@ func (s *server) ws(w http.ResponseWriter, r *http.Request) {
 			Game string       `json:"game"`
 			ID   int          `json:"id"`
 			Ev   events.Event `json:"ev"`
+
+			System string `json:"system"`
+			User   string `json:"user"`
 		}
 		if err := conn.ReadJSON(&m); err != nil {
 			return
@@ -154,8 +157,8 @@ func (s *server) ws(w http.ResponseWriter, r *http.Request) {
 		case "simulate":
 			s.simulate(m.Ev)
 		case "ai":
-			// Belum ada AI: teks null membuat game memakai aturan lokal.
-			send(c, map[string]any{"t": "ai", "id": m.ID, "ok": true, "text": nil})
+			// Di goroutine sendiri agar pesan lain tidak ikut menunggu.
+			go s.askAI(c, m.ID, m.System, m.User)
 		}
 	}
 }
@@ -178,6 +181,24 @@ func (s *server) simulate(e events.Event) bool {
 		s.dispatch(e)
 	}
 	return true
+}
+
+const englishNote = "\n\nLANGUAGE: Write every spoken line and any free text in casual, natural English, ignoring any instruction above to use Indonesian. " +
+	"Keep JSON keys and fixed decision words exactly as specified above, unchanged."
+
+func (s *server) askAI(c *client, id int, system, user string) {
+	if s.Settings.Voice().Lang == "en" {
+		system += englishNote
+	}
+	text, err := s.ai.Complete(system, user)
+	switch {
+	case err != nil:
+		send(c, map[string]any{"t": "ai", "id": id, "ok": false, "error": err.Error()})
+	case text == "": // lokal: null membuat game memakai aturan sendiri
+		send(c, map[string]any{"t": "ai", "id": id, "ok": true, "text": nil})
+	default:
+		send(c, map[string]any{"t": "ai", "id": id, "ok": true, "text": text})
+	}
 }
 
 // gameFiles menyajikan /games/<id>/..., dengan kunci langganan.

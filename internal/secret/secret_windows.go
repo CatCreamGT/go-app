@@ -1,4 +1,4 @@
-package license
+package secret
 
 import (
 	"unsafe"
@@ -7,8 +7,8 @@ import (
 )
 
 // Token dienkripsi dengan DPAPI, hanya bisa dibuka akun Windows yang sama.
-func protect(b []byte) ([]byte, error)   { return dpapi(b, true) }
-func unprotect(b []byte) ([]byte, error) { return dpapi(b, false) }
+func Protect(b []byte) ([]byte, error)   { return dpapi(b, true) }
+func Unprotect(b []byte) ([]byte, error) { return dpapi(b, false) }
 
 func dpapi(b []byte, encrypt bool) ([]byte, error) {
 	if len(b) == 0 {
