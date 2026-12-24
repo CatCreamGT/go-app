@@ -9,3 +9,9 @@
 .tool input:not([type=checkbox]){flex:1;min-width:0}
 .tool input[type=number]{flex:0 0 90px}
 .voice-row{display:grid;grid-template-columns:1fr minmax(130px,180px) auto;gap:8px;align-items:center}
+
+/* Bar judul MyGo: area geser dan ruang untuk tombol jendela. Di browser biasa tidak berpengaruh. */
+.dragstrip{position:fixed;top:0;left:0;right:var(--mygo-titlebar-inset-right,0px);height:8px;z-index:100;--app-region:drag}
+.top,.brand{--app-region:drag}
+.top .pop{--app-region:no-drag}
+.top{padding-right:calc(var(--mygo-titlebar-inset-right,0px) + 16px)}

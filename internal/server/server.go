@@ -69,7 +69,6 @@ func (s *server) static(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	r.URL.Path = path.Clean(p)
-	// File game hanya lewat gameFiles, yang mengecek langganan.
 	if strings.HasPrefix(r.URL.Path+"/", "/games/") {
 		http.NotFound(w, r)
 		return

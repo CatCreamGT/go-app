@@ -35,8 +35,10 @@ func openMain(base string) {
 	win := mygo.NewWindow(mygo.WindowOptions{
 		Title: "RoLive (percobaan Go)", URL: base + "/app/",
 		Width: 1100, Height: 760, MinWidth: 720, MinHeight: 520,
+		// Bar judul bawaan disembunyikan; tombol jendela menyatu dengan UI.
+		TitleBarStyle: mygo.TitleBarHidden, TitleBarHeight: 48,
 		// WebView2 hanya membaca opsi autoplay dari jendela pertama.
-		Page: mygo.PageOptions{Autoplay: mygo.AutoplayAllow},
+		Page: mygo.PageOptions{Autoplay: mygo.AutoplayAllow, TrustedOrigins: []string{base}},
 	})
 	// Game terbuka di jendela sendiri; tautan lain ke browser.
 	win.Page().SetWindowOpenHandler(func(req mygo.WindowOpenRequest) *mygo.WindowOptions {

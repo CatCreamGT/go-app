@@ -120,4 +120,4 @@ function App() {
 }
 
 initSplash();
-createRoot(document.getElementById('root')!).render(<AuthGate><App /></AuthGate>);
+createRoot(document.getElementById('root')!).render(<><div className="dragstrip" /><AuthGate><App /></AuthGate></>);

@@ -1,0 +1,42 @@
+diff --git a/main.go b/main.go
+index e4eb1ac..078e3c3 100644
+--- a/main.go
++++ b/main.go
+@@ -35,8 +35,10 @@ func openMain(base string) {
+ 	win := mygo.NewWindow(mygo.WindowOptions{
+ 		Title: "RoLive (percobaan Go)", URL: base + "/app/",
+ 		Width: 1100, Height: 760, MinWidth: 720, MinHeight: 520,
++		// Bar judul bawaan disembunyikan; tombol jendela menyatu dengan UI.
++		TitleBarStyle: mygo.TitleBarHidden, TitleBarHeight: 48,
+ 		// WebView2 hanya membaca opsi autoplay dari jendela pertama.
+-		Page: mygo.PageOptions{Autoplay: mygo.AutoplayAllow},
++		Page: mygo.PageOptions{Autoplay: mygo.AutoplayAllow, TrustedOrigins: []string{base}},
+ 	})
+ 	// Game terbuka di jendela sendiri; tautan lain ke browser.
+ 	win.Page().SetWindowOpenHandler(func(req mygo.WindowOpenRequest) *mygo.WindowOptions {
+diff --git a/ui/src/main.tsx b/ui/src/main.tsx
+index f9f7ca0..cc86ea0 100644
+--- a/ui/src/main.tsx
++++ b/ui/src/main.tsx
+@@ -120,4 +120,4 @@ function App() {
+ }
+ 
+ initSplash();
+-createRoot(document.getElementById('root')!).render(<AuthGate><App /></AuthGate>);
+\ No newline at end of file
++createRoot(document.getElementById('root')!).render(<><div className="dragstrip" /><AuthGate><App /></AuthGate></>);
+\ No newline at end of file
+diff --git a/ui/src/styles/extra.css b/ui/src/styles/extra.css
+index 34495d5..692db14 100644
+--- a/ui/src/styles/extra.css
++++ b/ui/src/styles/extra.css
+@@ -9,3 +9,9 @@
+ .tool input:not([type=checkbox]){flex:1;min-width:0}
+ .tool input[type=number]{flex:0 0 90px}
+ .voice-row{display:grid;grid-template-columns:1fr minmax(130px,180px) auto;gap:8px;align-items:center}
++
++/* Bar judul MyGo: area geser dan ruang untuk tombol jendela. Di browser biasa tidak berpengaruh. */
++.dragstrip{position:fixed;top:0;left:0;right:var(--mygo-titlebar-inset-right,0px);height:8px;z-index:100;--app-region:drag}
++.top,.brand{--app-region:drag}
++.top .pop{--app-region:no-drag}
++.top{padding-right:calc(var(--mygo-titlebar-inset-right,0px) + 16px)}
