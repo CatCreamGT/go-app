@@ -14,7 +14,7 @@ import (
 
 func TestAPI(t *testing.T) {
 	web := fstest.MapFS{"games/warung-madura/manifest.json": {Data: []byte(`{"id":"warung-madura"}`)}}
-	h := New(Config{Web: web, Games: games.NewStore(web), Settings: settings.NewStore(),
+	h := New(Config{Web: web, Games: games.NewStore(web), Settings: settings.NewStore(filepath.Join(t.TempDir(), "settings.json")),
 		License: license.NewStore(filepath.Join(t.TempDir(), "login"))})
 	call := func(method, url, body string) (int, string) {
 		w := httptest.NewRecorder()

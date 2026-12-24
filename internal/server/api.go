@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 
 	"rolive/internal/settings"
@@ -28,12 +29,20 @@ func (s *server) state(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (s *server) saveSettings(w http.ResponseWriter, r *http.Request) {
-	var patch settings.Values
+	var patch map[string]json.RawMessage
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&patch); err != nil {
 		fail(w, http.StatusBadRequest, "JSON tidak valid")
 		return
 	}
-	reply(w, http.StatusOK, s.Settings.Update(patch))
+	view, err := s.Settings.Update(patch)
+	switch {
+	case errors.Is(err, settings.ErrInvalid):
+		fail(w, http.StatusBadRequest, err.Error())
+	case err != nil:
+		fail(w, http.StatusInternalServerError, "gagal menyimpan pengaturan")
+	default:
+		reply(w, http.StatusOK, view)
+	}
 }
 
 func (s *server) login(w http.ResponseWriter, _ *http.Request) {

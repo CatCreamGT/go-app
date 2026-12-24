@@ -1,45 +1,266 @@
-// Package settings menyimpan pengaturan app. Sementara hanya di memori.
+// Package settings menyimpan pengaturan app ke file JSON.
 package settings
 
 import (
-	"maps"
+	"encoding/json"
+	"errors"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
 	"sync"
 )
 
 type Values = map[string]any
 
-// Hanya kunci ini yang boleh diubah dari UI. Kunci API belum ditangani.
-var editable = []string{"mapping", "voice", "gameSettings"}
+var (
+	idRe   = regexp.MustCompile(`^[a-z0-9-]{1,40}$`)
+	userRe = regexp.MustCompile(`^[A-Za-z0-9_.]{2,24}$`)
+)
+
+// Action adalah pemetaan satu gift ke satu aksi game.
+type Action struct {
+	Gift        string `json:"gift"`
+	MinDiamonds int    `json:"minDiamonds"`
+	Enabled     bool   `json:"enabled"`
+}
+
+type Voice struct {
+	Lang     string            `json:"lang"`
+	Roles    map[string]string `json:"roles"`
+	Fallback bool              `json:"fallback"`
+}
+
+// data adalah isi file pengaturan. API key sengaja belum disimpan.
+type data struct {
+	Username     string                       `json:"username"`
+	Voice        Voice                        `json:"voice"`
+	Mapping      map[string]map[string]Action `json:"mapping"`
+	GameSettings map[string]Values            `json:"gameSettings"`
+}
+
+func defaults() data {
+	return data{
+		Voice:        Voice{Lang: "id", Roles: map[string]string{}, Fallback: true},
+		Mapping:      map[string]map[string]Action{},
+		GameSettings: map[string]Values{},
+	}
+}
 
 type Store struct {
-	mu     sync.Mutex
-	values Values
+	mu   sync.Mutex
+	file string
+	d    data
 }
 
-func NewStore() *Store {
-	return &Store{values: Values{
-		"tiktok":       Values{"username": "", "hasSignApiKey": false},
-		"ai":           Values{"provider": "lokal", "model": "", "endpoint": "", "hasApiKey": false},
-		"mapping":      Values{},
-		"voice":        Values{"lang": "id", "roles": Values{}, "fallback": true},
-		"gameSettings": Values{},
-	}}
+// DefaultFile berada di folder konfigurasi user.
+func DefaultFile() string {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		dir = os.TempDir()
+	}
+	return filepath.Join(dir, "rolive-go", "settings.json")
 }
 
-// View mengembalikan salinan supaya aman dibaca di luar kunci.
+// NewStore memuat file. File rusak dipindah ke .bak agar tidak tertimpa.
+func NewStore(file string) *Store {
+	s := &Store{file: file, d: defaults()}
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		if !errors.Is(err, fs.ErrNotExist) {
+			log.Println("pengaturan tidak terbaca:", err)
+		}
+		return s
+	}
+	d := defaults()
+	if err := json.Unmarshal(raw, &d); err != nil {
+		log.Println("pengaturan rusak, disimpan sebagai .bak:", err)
+		if err := os.Rename(file, file+".bak"); err != nil {
+			log.Println("gagal membuat .bak:", err)
+		}
+		return s
+	}
+	s.d = d.normalize()
+	return s
+}
+
+// normalize mengganti map null dengan map kosong.
+func (d data) normalize() data {
+	def := defaults()
+	if d.Voice.Roles == nil {
+		d.Voice.Roles = def.Voice.Roles
+	}
+	if d.Mapping == nil {
+		d.Mapping = def.Mapping
+	}
+	if d.GameSettings == nil {
+		d.GameSettings = def.GameSettings
+	}
+	return d
+}
+
+// View mengembalikan bentuk yang dipakai UI.
 func (s *Store) View() Values {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return maps.Clone(s.values)
+	return s.view()
 }
 
-func (s *Store) Update(patch Values) Values {
+func (s *Store) view() Values {
+	d := s.d.clone()
+	return Values{
+		"tiktok":       Values{"username": d.Username, "hasSignApiKey": false},
+		"ai":           Values{"provider": "lokal", "model": "", "endpoint": "", "hasApiKey": false},
+		"voice":        d.Voice,
+		"mapping":      d.Mapping,
+		"gameSettings": d.GameSettings,
+	}
+}
+
+func (d data) clone() data {
+	var out data
+	raw, err := json.Marshal(d)
+	if err == nil {
+		err = json.Unmarshal(raw, &out)
+	}
+	if err != nil {
+		return defaults()
+	}
+	return out.normalize()
+}
+
+// ErrInvalid menandai kesalahan input, bukan kesalahan disk.
+var ErrInvalid = errors.New("data tidak valid")
+
+// Update memvalidasi, menyimpan ke disk, baru mengganti isi memori.
+func (s *Store) Update(patch map[string]json.RawMessage) (Values, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for _, k := range editable {
-		if v, ok := patch[k]; ok {
-			s.values[k] = v
+	next := s.d.clone()
+	if err := next.apply(patch); err != nil {
+		return nil, errors.Join(ErrInvalid, err)
+	}
+	if err := write(s.file, next); err != nil {
+		return nil, err
+	}
+	s.d = next
+	return s.view(), nil
+}
+
+func (d *data) apply(patch map[string]json.RawMessage) error {
+	if raw, ok := patch["tiktok"]; ok {
+		var t struct {
+			Username *string `json:"username"`
+		}
+		if err := json.Unmarshal(raw, &t); err != nil {
+			return err
+		}
+		if t.Username != nil {
+			name := strings.TrimPrefix(strings.TrimSpace(*t.Username), "@")
+			if name != "" && !userRe.MatchString(name) {
+				return errors.New("username TikTok tidak valid")
+			}
+			d.Username = name
 		}
 	}
-	return maps.Clone(s.values)
+	if raw, ok := patch["voice"]; ok {
+		var v struct {
+			Lang     *string           `json:"lang"`
+			Fallback *bool             `json:"fallback"`
+			Roles    map[string]string `json:"roles"`
+		}
+		if err := json.Unmarshal(raw, &v); err != nil {
+			return err
+		}
+		if v.Lang != nil {
+			if *v.Lang != "id" && *v.Lang != "en" {
+				return errors.New("bahasa tidak dikenal")
+			}
+			d.Voice.Lang = *v.Lang
+		}
+		if v.Fallback != nil {
+			d.Voice.Fallback = *v.Fallback
+		}
+		for role, preset := range v.Roles {
+			switch {
+			case !idRe.MatchString(role):
+				return errors.New("nama karakter tidak valid")
+			case preset == "":
+				delete(d.Voice.Roles, role)
+			case !idRe.MatchString(preset):
+				return errors.New("suara tidak valid")
+			default:
+				d.Voice.Roles[role] = preset
+			}
+		}
+	}
+	if raw, ok := patch["mapping"]; ok {
+		var m map[string]map[string]struct {
+			Gift        string `json:"gift"`
+			MinDiamonds int    `json:"minDiamonds"`
+			Enabled     *bool  `json:"enabled"`
+		}
+		if err := json.Unmarshal(raw, &m); err != nil {
+			return err
+		}
+		d.Mapping = map[string]map[string]Action{}
+		for game, actions := range m {
+			if !idRe.MatchString(game) {
+				return errors.New("id game tidak valid")
+			}
+			d.Mapping[game] = map[string]Action{}
+			for id, a := range actions {
+				if !idRe.MatchString(id) {
+					return errors.New("id aksi tidak valid")
+				}
+				gift := []rune(strings.TrimSpace(a.Gift))
+				d.Mapping[game][id] = Action{
+					Gift:        string(gift[:min(len(gift), 40)]),
+					MinDiamonds: max(0, min(a.MinDiamonds, 1_000_000)),
+					Enabled:     a.Enabled == nil || *a.Enabled,
+				}
+			}
+		}
+	}
+	if raw, ok := patch["gameSettings"]; ok {
+		var g map[string]Values
+		if err := json.Unmarshal(raw, &g); err != nil {
+			return err
+		}
+		for game, values := range g {
+			if !idRe.MatchString(game) {
+				return errors.New("id game tidak valid")
+			}
+			if d.GameSettings[game] == nil {
+				d.GameSettings[game] = Values{}
+			}
+			for k, v := range values {
+				switch v.(type) {
+				case string, float64, bool:
+					d.GameSettings[game][k] = v
+				default:
+					return errors.New("nilai pengaturan game tidak valid")
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// write menulis ke file sementara lalu rename, agar file tidak setengah jadi.
+func write(file string, d data) error {
+	raw, err := json.MarshalIndent(d, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+		return err
+	}
+	tmp := file + ".tmp"
+	if err := os.WriteFile(tmp, raw, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, file)
 }

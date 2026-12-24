@@ -26,7 +26,7 @@ func newHandler() http.Handler {
 	return server.New(server.Config{
 		Web:      web,
 		Games:    games.NewStore(web),
-		Settings: settings.NewStore(),
+		Settings: settings.NewStore(settings.DefaultFile()),
 		License:  license.NewStore(license.DefaultMarker()),
 	})
 }
