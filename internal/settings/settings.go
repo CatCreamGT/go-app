@@ -16,8 +16,9 @@ import (
 type Values = map[string]any
 
 var (
-	idRe   = regexp.MustCompile(`^[a-z0-9-]{1,40}$`)
-	userRe = regexp.MustCompile(`^[A-Za-z0-9_.]{2,24}$`)
+	idRe     = regexp.MustCompile(`^[a-z0-9-]{1,40}$`)
+	presetRe = regexp.MustCompile(`^[a-z0-9_-]{1,40}$`) // id preset memakai garis bawah
+	userRe   = regexp.MustCompile(`^[A-Za-z0-9_.]{2,24}$`)
 )
 
 // Action adalah pemetaan satu gift ke satu aksi game.
@@ -189,7 +190,7 @@ func (d *data) apply(patch map[string]json.RawMessage) error {
 				return errors.New("nama karakter tidak valid")
 			case preset == "":
 				delete(d.Voice.Roles, role)
-			case !idRe.MatchString(preset):
+			case !presetRe.MatchString(preset):
 				return errors.New("suara tidak valid")
 			default:
 				d.Voice.Roles[role] = preset

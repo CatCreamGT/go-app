@@ -9,6 +9,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"regexp"
 	"slices"
@@ -27,6 +28,8 @@ const (
 	maxText  = 220
 	maxCache = 60
 	maxAudio = 2 << 20
+	attempts = 3
+	backoff  = 500 * time.Millisecond
 )
 
 var percent = regexp.MustCompile(`^[+-]\d{1,2}%$`)
@@ -71,7 +74,7 @@ func (e *Engine) Speak(text, voice, rate, pitch string) ([]byte, error) {
 	if audio, ok := e.cache[key]; ok {
 		return audio, nil
 	}
-	audio, err := e.synth(text, voice, rate, pitch)
+	audio, err := e.retry(text, voice, rate, pitch)
 	if err != nil {
 		return nil, err
 	}
@@ -81,6 +84,20 @@ func (e *Engine) Speak(text, voice, rate, pitch string) ([]byte, error) {
 		e.order = e.order[1:]
 	}
 	return audio, nil
+}
+
+// retry mengulang dengan koneksi baru, karena server atau jaringan kadang memutus.
+func (e *Engine) retry(text, voice, rate, pitch string) (audio []byte, err error) {
+	for i := 1; i <= attempts; i++ {
+		if audio, err = e.synth(text, voice, rate, pitch); err == nil {
+			return audio, nil
+		}
+		log.Printf("[TTS] gagal (%d/%d): %v", i, attempts, err)
+		if i < attempts {
+			time.Sleep(time.Duration(i) * backoff)
+		}
+	}
+	return nil, err
 }
 
 // speakable membuang emoji, simbol, dan karakter kontrol.
@@ -102,8 +119,17 @@ func id() string {
 }
 
 var headers = http.Header{
-	"User-Agent": {"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0"},
-	"Origin":     {"chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold"},
+	"User-Agent":    {"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0"},
+	"Origin":        {"chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold"},
+	"Pragma":        {"no-cache"},
+	"Cache-Control": {"no-cache"},
+}
+
+// handshake menambah cookie muid acak, seperti yang dikirim browser Edge.
+func handshake() http.Header {
+	h := headers.Clone()
+	h.Set("Cookie", "muid="+strings.ToUpper(id())+";")
+	return h
 }
 
 func (e *Engine) address() string {
@@ -113,12 +139,12 @@ func (e *Engine) address() string {
 
 func (e *Engine) synth(text, voice, rate, pitch string) ([]byte, error) {
 	dialer := websocket.Dialer{HandshakeTimeout: 5 * time.Second, Proxy: http.ProxyFromEnvironment}
-	conn, res, err := dialer.Dial(e.address(), headers)
+	conn, res, err := dialer.Dial(e.address(), handshake())
 	// Jam komputer meleset membuat token ditolak (403): ikuti jam server, coba sekali lagi.
 	if err != nil && res != nil && res.StatusCode == http.StatusForbidden {
 		if server, perr := http.ParseTime(res.Header.Get("Date")); perr == nil {
 			e.skew = time.Until(server)
-			conn, res, err = dialer.Dial(e.address(), headers)
+			conn, res, err = dialer.Dial(e.address(), handshake())
 		}
 	}
 	if err != nil {
