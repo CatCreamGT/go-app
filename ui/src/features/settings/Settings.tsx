@@ -22,6 +22,7 @@ export function Settings({ data, save }: PageProps) {
       <h3>Euler Stream</h3>
       <input type="password" value={euler} onChange={(e) => setEuler(e.target.value)} placeholder={data.settings.tiktok.hasSignApiKey ? t('key tersimpan') : t('API key (opsional)')} />
       <button disabled={!euler} onClick={() => save({ tiktok: { signApiKey: euler } }).then(() => setEuler(''))}>{t('Simpan key')}</button>
+      {data.settings.tiktok.hasSignApiKey && <button className="btn" onClick={() => save({ tiktok: { clearSignApiKey: true } })}>{t('Hapus key')}</button>}
     </section>
   );
 }

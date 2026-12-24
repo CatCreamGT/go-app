@@ -1,3 +1,4 @@
+// Location: internal/tiktok/live.go
 package tiktok
 
 import (
@@ -9,10 +10,21 @@ import (
 	"rolive/internal/events"
 )
 
-// Dial menyambung ke TikTok LIVE lewat gotiktoklive.
-func Dial(username string) (<-chan Message, func(), error) {
+// NewDialer membuat Dialer gotiktoklive. signKey dibaca tiap kali menyambung,
+// jadi key baru langsung dipakai tanpa menjalankan ulang app.
+func NewDialer(signKey func() string) Dialer {
+	return func(username string) (<-chan Message, func(), error) {
+		return dial(username, signKey())
+	}
+}
+
+// dial menyambung ke TikTok LIVE. EULER_KEY dipakai kalau key di app kosong.
+func dial(username, key string) (<-chan Message, func(), error) {
 	var opts []gotiktoklive.TikTokLiveOption
-	if key := os.Getenv("EULER_KEY"); key != "" {
+	if key == "" {
+		key = os.Getenv("EULER_KEY")
+	}
+	if key != "" {
 		opts = append(opts, gotiktoklive.SigningApiKey(key))
 	}
 	client, err := gotiktoklive.NewTikTok(opts...)

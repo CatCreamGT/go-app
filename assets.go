@@ -1,3 +1,4 @@
+// Location: assets.go
 package main
 
 import (
@@ -40,12 +41,13 @@ func newHandler(baseURL string) http.Handler {
 	lic := license.NewStore(license.Config{File: license.DefaultFile(),
 		URL: auth.URL, AnonKey: auth.AnonKey, PublicKey: publicKey})
 	lic.Start()
+	set := settings.NewStore(settings.DefaultFile())
 	return server.New(server.Config{
 		BaseURL:  baseURL,
 		Web:      web,
 		Games:    games.NewStore(web),
-		Settings: settings.NewStore(settings.DefaultFile()),
+		Settings: set,
 		License:  lic,
-		Live:     tiktok.New(tiktok.Dial),
+		Live:     tiktok.New(tiktok.NewDialer(set.SignKey)),
 	})
 }

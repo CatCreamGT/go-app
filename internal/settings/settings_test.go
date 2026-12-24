@@ -38,3 +38,25 @@ func TestBrokenFile(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestSignKey(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "settings.json")
+	s := NewStore(file)
+	view, err := s.Update(patch(t, `{"tiktok":{"signApiKey":" rahasia "}}`))
+	if err != nil || view["tiktok"].(Values)["hasSignApiKey"] != true {
+		t.Fatal(view, err)
+	}
+	// Mengganti username tidak boleh menghapus key.
+	if _, err := s.Update(patch(t, `{"tiktok":{"username":"ok_name"}}`)); err != nil {
+		t.Fatal(err)
+	}
+	if got := NewStore(file).SignKey(); got != "rahasia" {
+		t.Fatal(got)
+	}
+	if _, err := s.Update(patch(t, `{"tiktok":{"clearSignApiKey":true}}`)); err != nil {
+		t.Fatal(err)
+	}
+	if got := NewStore(file).SignKey(); got != "" {
+		t.Fatal(got)
+	}
+}

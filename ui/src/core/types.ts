@@ -24,7 +24,7 @@ export interface VoiceCatalog {
   presets: { id: string; lang: 'id' | 'en'; label: string }[];
   roles: { id: string; label: string; labelEn?: string; defs: Partial<Record<'id' | 'en', string>> }[];
 }
-export type SettingsPatch = { ai?: AiForm; mapping?: Mappings; tiktok?: { signApiKey: string }; voice?: VoiceSettings; gameSettings?: Record<string, GameValues> };
+export type SettingsPatch = { ai?: AiForm; mapping?: Mappings; tiktok?: { signApiKey?: string; clearSignApiKey?: boolean }; voice?: VoiceSettings; gameSettings?: Record<string, GameValues> };
 export interface UpdateState {
   status: 'unsupported' | 'idle' | 'checking' | 'downloading' | 'ready' | 'latest' | 'error';
   version: string; percent: number; notes: string; error: string;

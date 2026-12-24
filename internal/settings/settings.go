@@ -1,3 +1,4 @@
+// Location: internal/settings/settings.go
 // Package settings menyimpan pengaturan app ke file JSON.
 package settings
 
@@ -48,11 +49,14 @@ type AI struct {
 const (
 	defaultModel    = "llama-3.1-8b-instant"
 	defaultEndpoint = "http://localhost:11434/v1/chat/completions"
+	maxAIKey        = 300
+	maxSignKey      = 200
 )
 
 // data adalah isi file pengaturan.
 type data struct {
 	Username     string                       `json:"username"`
+	SignKey      []byte                       `json:"signKey,omitempty"` // Euler Stream, terenkripsi
 	AI           AI                           `json:"ai"`
 	Voice        Voice                        `json:"voice"`
 	Mapping      map[string]map[string]Action `json:"mapping"`
@@ -130,7 +134,7 @@ func (s *Store) View() Values {
 func (s *Store) view() Values {
 	d := s.d.clone()
 	return Values{
-		"tiktok":       Values{"username": d.Username, "hasSignApiKey": false},
+		"tiktok":       Values{"username": d.Username, "hasSignApiKey": len(d.SignKey) > 0},
 		"ai":           Values{"provider": d.AI.Provider, "model": d.AI.Model, "endpoint": d.AI.Endpoint, "hasApiKey": len(d.AI.APIKey) > 0},
 		"voice":        d.Voice,
 		"mapping":      d.Mapping,
@@ -171,7 +175,9 @@ func (s *Store) Update(patch map[string]json.RawMessage) (Values, error) {
 func (d *data) apply(patch map[string]json.RawMessage) error {
 	if raw, ok := patch["tiktok"]; ok {
 		var t struct {
-			Username *string `json:"username"`
+			Username        *string `json:"username"`
+			SignAPIKey      string  `json:"signApiKey"`
+			ClearSignAPIKey bool    `json:"clearSignApiKey"`
 		}
 		if err := json.Unmarshal(raw, &t); err != nil {
 			return err
@@ -182,6 +188,16 @@ func (d *data) apply(patch map[string]json.RawMessage) error {
 				return errors.New("username TikTok tidak valid")
 			}
 			d.Username = name
+		}
+		if t.ClearSignAPIKey {
+			d.SignKey = nil
+		}
+		if key := strings.TrimSpace(t.SignAPIKey); key != "" {
+			enc, err := sealKey(key, maxSignKey)
+			if err != nil {
+				return err
+			}
+			d.SignKey = enc
 		}
 	}
 	if raw, ok := patch["ai"]; ok {
@@ -323,16 +339,36 @@ func (d *data) applyAI(raw json.RawMessage) error {
 		d.AI.Endpoint = ep
 	}
 	if key := strings.TrimSpace(p.APIKey); key != "" {
-		if len(key) > 300 {
-			return errors.New("API key terlalu panjang")
-		}
-		enc, err := secret.Protect([]byte(key))
+		enc, err := sealKey(key, maxAIKey)
 		if err != nil {
 			return err
 		}
 		d.AI.APIKey = enc
 	}
 	return nil
+}
+
+// sealKey memeriksa panjang API key lalu mengenkripsinya.
+func sealKey(key string, limit int) ([]byte, error) {
+	if len(key) > limit {
+		return nil, errors.New("API key terlalu panjang")
+	}
+	return secret.Protect([]byte(key))
+}
+
+// SignKey mengembalikan API key Euler Stream terbuka, atau kosong.
+func (s *Store) SignKey() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.d.SignKey) == 0 {
+		return ""
+	}
+	plain, err := secret.Unprotect(s.d.SignKey)
+	if err != nil {
+		log.Println("key Euler tidak terbaca:", err)
+		return ""
+	}
+	return string(plain)
 }
 
 // AIConfig mengembalikan pengaturan AI dengan API key terbuka.
