@@ -23,6 +23,8 @@ type Config struct {
 	Live     *tiktok.Source
 	// BaseURL adalah alamat server lokal untuk game dan overlay.
 	BaseURL string
+	// AuthURL adalah alamat Supabase yang boleh dihubungi lobby.
+	AuthURL string
 }
 
 type server struct {
@@ -52,6 +54,10 @@ func New(cfg Config) http.Handler {
 }
 
 func (s *server) static(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; "+
+		"style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' data:; "+
+		"connect-src 'self' "+s.AuthURL+" "+strings.Replace(s.BaseURL, "http://", "ws://", 1)+"; "+
+		"object-src 'none'; base-uri 'none'; frame-ancestors 'self'")
 	p := r.URL.Path
 	// Halaman utama disajikan langsung, tanpa redirect.
 	if p == "/" || p == "/app" || p == "/app/" {

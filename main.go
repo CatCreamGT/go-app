@@ -8,13 +8,29 @@ import (
 	"net"
 	"net/http"
 	"strings"
+	"sync/atomic"
 
 	"rolive/internal/server"
 
 	"github.com/egoist/mygo"
 )
 
+// Jendela utama, dibaca saat app dibuka untuk kedua kalinya.
+var mainWindow atomic.Pointer[mygo.Window]
+
 func main() {
+	if !mygo.App.RequestSingleInstanceLock() {
+		return // instance pertama yang akan tampil
+	}
+	mygo.App.OnSecondInstance(func([]string, string) {
+		if win := mainWindow.Load(); win != nil {
+			if win.IsMinimized() {
+				win.Restore()
+			}
+			win.Focus()
+		}
+	})
+
 	// Server lokal untuk jendela aplikasi, jendela game, dan overlay OBS.
 	ln, err := listen(17999)
 	if err != nil {
@@ -39,6 +55,13 @@ func openMain(base string) {
 		TitleBarStyle: mygo.TitleBarHidden, TitleBarHeight: 48,
 		// WebView2 hanya membaca opsi autoplay dari jendela pertama.
 		Page: mygo.PageOptions{Autoplay: mygo.AutoplayAllow, TrustedOrigins: []string{base}},
+	})
+	mainWindow.Store(win)
+	// Jendela utama tidak boleh pindah ke situs lain.
+	win.Page().OnWillNavigate(func(e *mygo.NavigateEvent) {
+		if !strings.HasPrefix(e.URL, base+"/") {
+			e.PreventDefault()
+		}
 	})
 	// Game terbuka di jendela sendiri; tautan lain ke browser.
 	win.Page().SetWindowOpenHandler(func(req mygo.WindowOpenRequest) *mygo.WindowOptions {

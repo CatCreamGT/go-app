@@ -44,6 +44,7 @@ func newHandler(baseURL string) http.Handler {
 	set := settings.NewStore(settings.DefaultFile())
 	return server.New(server.Config{
 		BaseURL:  baseURL,
+		AuthURL:  auth.URL,
 		Web:      web,
 		Games:    games.NewStore(web),
 		Settings: set,
