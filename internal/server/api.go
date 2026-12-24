@@ -21,6 +21,7 @@ func (s *server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/settings", s.saveSettings)
 	mux.HandleFunc("POST /api/license/session", s.login)
 	mux.HandleFunc("POST /api/license/logout", s.logout)
+	mux.HandleFunc("POST /api/license/redeem", s.redeem)
 }
 
 func (s *server) state(w http.ResponseWriter, _ *http.Request) {
@@ -54,8 +55,26 @@ func (s *server) saveSettings(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (s *server) login(w http.ResponseWriter, _ *http.Request) {
-	s.license(w, s.License.Login())
+func (s *server) login(w http.ResponseWriter, r *http.Request) {
+	var b struct {
+		RefreshToken string `json:"refreshToken"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&b); err != nil {
+		fail(w, http.StatusBadRequest, "JSON tidak valid")
+		return
+	}
+	s.license(w, s.License.SetSession(b.RefreshToken))
+}
+
+func (s *server) redeem(w http.ResponseWriter, r *http.Request) {
+	var b struct {
+		Code string `json:"code"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&b); err != nil {
+		fail(w, http.StatusBadRequest, "JSON tidak valid")
+		return
+	}
+	s.license(w, s.License.Redeem(b.Code))
 }
 
 func (s *server) logout(w http.ResponseWriter, _ *http.Request) {
@@ -64,7 +83,7 @@ func (s *server) logout(w http.ResponseWriter, _ *http.Request) {
 
 func (s *server) license(w http.ResponseWriter, err error) {
 	if err != nil {
-		fail(w, http.StatusInternalServerError, err.Error())
+		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	reply(w, http.StatusOK, s.License.View())

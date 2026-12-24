@@ -18,7 +18,7 @@ func TestGameSocket(t *testing.T) {
 	web := fstest.MapFS{"games/gerbang-kota/manifest.json": {Data: []byte(`{"id":"gerbang-kota","actions":[{"id":"vip","default":{"minDiamonds":1}}]}`)}}
 	srv := httptest.NewServer(New(Config{Web: web, Games: games.NewStore(web),
 		Settings: settings.NewStore(filepath.Join(t.TempDir(), "s.json")),
-		License:  license.NewStore(filepath.Join(t.TempDir(), "login"))}))
+		License:  license.NewStore(license.Config{File: filepath.Join(t.TempDir(), "session")})}))
 	defer srv.Close()
 	c, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(srv.URL, "http")+"/ws", nil)
 	if err != nil {

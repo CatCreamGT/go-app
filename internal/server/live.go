@@ -15,7 +15,7 @@ func (s *server) live(w http.ResponseWriter, r *http.Request) {
 	after, _ := strconv.ParseInt(r.URL.Query().Get("after"), 10, 64)
 	status, items, last := s.Live.Since(after)
 	reply(w, http.StatusOK, map[string]any{
-		"status": map[string]any{"tiktok": status}, "events": items, "last": last,
+		"status": map[string]any{"tiktok": status}, "events": items, "last": last, "license": s.License.View(),
 	})
 }
 

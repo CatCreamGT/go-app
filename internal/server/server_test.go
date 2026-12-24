@@ -15,7 +15,7 @@ import (
 func TestAPI(t *testing.T) {
 	web := fstest.MapFS{"games/warung-madura/manifest.json": {Data: []byte(`{"id":"warung-madura"}`)}}
 	h := New(Config{Web: web, Games: games.NewStore(web), Settings: settings.NewStore(filepath.Join(t.TempDir(), "settings.json")),
-		License: license.NewStore(filepath.Join(t.TempDir(), "login"))})
+		License: license.NewStore(license.Config{File: filepath.Join(t.TempDir(), "session")})})
 	call := func(method, url, body string) (int, string) {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest(method, url, strings.NewReader(body)))
@@ -29,7 +29,8 @@ func TestAPI(t *testing.T) {
 		}
 	}
 	check("GET", "/api/state", "", 200, `"locked":true`)
-	check("POST", "/api/license/session", "{}", 200, `"signedIn":true`)
+	check("POST", "/api/license/session", "{}", 400, "Sesi tidak valid")
+	check("POST", "/api/license/redeem", `{"code":"x"}`, 400, "Format kode")
 	check("POST", "/api/license/logout", "{}", 200, `"signedIn":false`)
 	check("PUT", "/api/settings", `{"voice":{"lang":"en"},"ai":{"apiKey":"x"}}`, 200, `"lang":"en"`)
 	check("PUT", "/api/settings", "bukan json", 400, "JSON")

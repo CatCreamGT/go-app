@@ -37,6 +37,7 @@ export function useCore() {
     let timer: number | undefined;
     let closed = false;
     let after = 0;
+    let license = '';
     let before: string | undefined;
     const announce = (tk: Status['tiktok']) => {
       const now = tk?.state;
@@ -50,9 +51,12 @@ export function useCore() {
     };
     const poll = async () => {
       try {
-        const m = await api<{ status: Status; events: (LiveEvent & { seq: number })[]; last: number }>('GET', `/api/live?after=${after}`);
+        const m = await api<{ status: Status; events: (LiveEvent & { seq: number })[]; last: number; license: unknown }>('GET', `/api/live?after=${after}`);
         if (closed) return;
         after = m.last;
+        const next = JSON.stringify(m.license);
+        if (license && next !== license) run(async () => setData(await api<AppData>('GET', '/api/state')));
+        license = next;
         announce(m.status.tiktok);
         setStatus(m.status);
         if (m.events.length) {
