@@ -271,3 +271,17 @@ func (s *Store) Username() string {
 	defer s.mu.Unlock()
 	return s.d.Username
 }
+
+// Mapping mengembalikan salinan pemetaan gift.
+func (s *Store) Mapping() map[string]map[string]Action {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.d.clone().Mapping
+}
+
+// Game mengembalikan salinan pengaturan tersimpan satu game.
+func (s *Store) Game(id string) Values {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.d.clone().GameSettings[id]
+}

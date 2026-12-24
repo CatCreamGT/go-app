@@ -1,0 +1,190 @@
+package server
+
+import (
+	"encoding/json"
+	"io/fs"
+	"net/http"
+	"path"
+	"reflect"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/gorilla/websocket"
+
+	"rolive/internal/events"
+	"rolive/internal/game"
+)
+
+var gameID = regexp.MustCompile(`^[a-z0-9-]{1,40}$`)
+
+type client struct {
+	game string
+	out  chan any
+}
+
+// hub menyimpan halaman game yang sedang tersambung.
+type hub struct {
+	mu      sync.Mutex
+	clients map[*client]bool
+}
+
+// send tidak menunggu: client yang macet kehilangan pesan, bukan menahan live.
+func send(c *client, msg any) {
+	select {
+	case c.out <- msg:
+	default:
+	}
+}
+
+func (s *server) manifest(id string) (game.Manifest, bool) {
+	var m game.Manifest
+	if !gameID.MatchString(id) {
+		return m, false
+	}
+	raw, err := fs.ReadFile(s.Web, path.Join("games", id, "manifest.json"))
+	return m, err == nil && json.Unmarshal(raw, &m) == nil
+}
+
+// dispatch meneruskan event ke semua game, plus aksi kalau gift-nya cocok.
+func (s *server) dispatch(e events.Event) {
+	mapping := s.Settings.Mapping()
+	s.hub.mu.Lock()
+	defer s.hub.mu.Unlock()
+	for c := range s.hub.clients {
+		send(c, map[string]any{"t": "event", "ev": e})
+		if m, ok := s.manifest(c.game); ok {
+			if id := m.Action(mapping[c.game], e); id != "" {
+				send(c, map[string]any{"t": "action", "id": id, "ev": e})
+			}
+		}
+	}
+}
+
+func (s *server) gameValues(c *client) {
+	if m, ok := s.manifest(c.game); ok && len(m.Settings) > 0 {
+		send(c, map[string]any{"t": "gamesettings", "game": c.game,
+			"values": m.Values(s.Settings.Game(c.game))})
+	}
+}
+
+// settingsChanged mengirim nilai baru ke game yang sedang jalan.
+func (s *server) settingsChanged() {
+	s.hub.mu.Lock()
+	defer s.hub.mu.Unlock()
+	for c := range s.hub.clients {
+		s.gameValues(c)
+	}
+}
+
+func (s *server) status() map[string]any {
+	view := s.Settings.View()
+	out := map[string]any{"ai": map[string]any{"provider": "lokal"}, "voice": view["voice"]}
+	if s.Live != nil {
+		out["tiktok"], _, _ = s.Live.Since(0)
+	}
+	return out
+}
+
+// ws melayani SDK game. Upgrader bawaan menolak Origin dari situs lain.
+func (s *server) ws(w http.ResponseWriter, r *http.Request) {
+	conn, err := (&websocket.Upgrader{}).Upgrade(w, r, nil)
+	if err != nil {
+		return
+	}
+	c := &client{out: make(chan any, 100)}
+	s.hub.mu.Lock()
+	s.hub.clients[c] = true
+	s.hub.mu.Unlock()
+	done := make(chan struct{})
+
+	go func() { // satu-satunya penulis
+		defer conn.Close()
+		tick := time.NewTicker(time.Second)
+		defer tick.Stop()
+		var last map[string]any
+		for {
+			var msg any
+			if now := s.status(); !reflect.DeepEqual(now, last) {
+				last = now
+				if conn.WriteJSON(map[string]any{"t": "status", "status": now}) != nil {
+					return
+				}
+			}
+			select {
+			case <-done:
+				return
+			case <-tick.C:
+				continue
+			case msg = <-c.out:
+			}
+			if conn.WriteJSON(msg) != nil {
+				return
+			}
+		}
+	}()
+
+	defer func() {
+		s.hub.mu.Lock()
+		delete(s.hub.clients, c)
+		s.hub.mu.Unlock()
+		close(done)
+		conn.Close()
+	}()
+	conn.SetReadLimit(8 << 10)
+	for {
+		var m struct {
+			T    string       `json:"t"`
+			Game string       `json:"game"`
+			ID   int          `json:"id"`
+			Ev   events.Event `json:"ev"`
+		}
+		if err := conn.ReadJSON(&m); err != nil {
+			return
+		}
+		switch m.T {
+		case "hello":
+			s.hub.mu.Lock()
+			c.game = m.Game
+			s.gameValues(c)
+			s.hub.mu.Unlock()
+		case "simulate":
+			s.simulate(m.Ev)
+		case "ai":
+			// Belum ada AI: teks null membuat game memakai aturan lokal.
+			send(c, map[string]any{"t": "ai", "id": m.ID, "ok": true, "text": nil})
+		}
+	}
+}
+
+// simulate memproses event uji lewat jalur yang sama dengan event asli.
+func (s *server) simulate(e events.Event) {
+	if e.SenderUID == "" {
+		e.SenderUID = e.Sender
+	}
+	e.Sim = true
+	e.IsFinal = true
+	if e, ok := events.Clean(e); ok {
+		s.dispatch(e)
+	}
+}
+
+// gameFiles menyajikan /games/<id>/..., dengan kunci langganan.
+func (s *server) gameFiles(w http.ResponseWriter, r *http.Request) {
+	id, file, _ := strings.Cut(strings.TrimPrefix(path.Clean(r.URL.Path), "/games/"), "/")
+	for _, g := range s.Games.List(s.License.View().Active) {
+		if g["id"] != id {
+			continue
+		}
+		if g["locked"] == true && file != g["thumb"] {
+			fail(w, http.StatusForbidden, "Game ini perlu berlangganan")
+			return
+		}
+		w.Header().Set("Content-Security-Policy", "script-src 'self'; object-src 'none'; base-uri 'none'")
+		// FileServer mengalihkan .../index.html ke folder, dan folder menyajikan index.html.
+		s.files.ServeHTTP(w, r)
+		return
+	}
+	http.NotFound(w, r)
+}

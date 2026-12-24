@@ -44,6 +44,7 @@ func (s *server) saveSettings(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		fail(w, http.StatusInternalServerError, "gagal menyimpan pengaturan")
 	default:
+		s.settingsChanged()
 		reply(w, http.StatusOK, view)
 	}
 }

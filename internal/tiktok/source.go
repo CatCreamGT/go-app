@@ -37,6 +37,9 @@ type Item struct {
 }
 
 type Source struct {
+	// OnEvent dipanggil untuk tiap event bersih. Isi sebelum Connect; jangan memblokir.
+	OnEvent func(events.Event)
+
 	dial   Dialer
 	wait   func(attempt int) time.Duration
 	mu     sync.Mutex
@@ -157,6 +160,9 @@ func (s *Source) add(m Message) {
 	e, ok := events.Clean(*m.Event)
 	if !ok {
 		return
+	}
+	if s.OnEvent != nil {
+		s.OnEvent(e)
 	}
 	s.seq++
 	s.items = append(s.items, Item{Event: e, Seq: s.seq})

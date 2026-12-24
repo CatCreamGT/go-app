@@ -24,11 +24,18 @@ type Config struct {
 type server struct {
 	Config
 	files http.Handler
+	hub   hub
 }
 
 func New(cfg Config) http.Handler {
 	s := &server{Config: cfg, files: http.FileServer(http.FS(cfg.Web))}
+	s.hub.clients = map[*client]bool{}
+	if cfg.Live != nil {
+		cfg.Live.OnEvent = s.dispatch
+	}
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /ws", s.ws)
+	mux.HandleFunc("GET /games/", s.gameFiles)
 	s.routes(mux)
 	mux.HandleFunc("/", s.static)
 	return mux
