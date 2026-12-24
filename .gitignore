@@ -1,3 +1,6 @@
 web/
 node_modules/
 *.exe
+
+ui/dist/
+tes.mp3
