@@ -11,6 +11,7 @@ import (
 	"rolive/internal/license"
 	"rolive/internal/settings"
 	"rolive/internal/tiktok"
+	"rolive/internal/tts"
 )
 
 type Config struct {
@@ -25,10 +26,11 @@ type server struct {
 	Config
 	files http.Handler
 	hub   hub
+	tts   *tts.Engine
 }
 
 func New(cfg Config) http.Handler {
-	s := &server{Config: cfg, files: http.FileServer(http.FS(cfg.Web))}
+	s := &server{Config: cfg, files: http.FileServer(http.FS(cfg.Web)), tts: tts.New()}
 	s.hub.clients = map[*client]bool{}
 	if cfg.Live != nil {
 		cfg.Live.OnEvent = s.dispatch

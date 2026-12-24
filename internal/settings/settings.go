@@ -285,3 +285,10 @@ func (s *Store) Game(id string) Values {
 	defer s.mu.Unlock()
 	return s.d.clone().GameSettings[id]
 }
+
+// Voice mengembalikan salinan pengaturan suara.
+func (s *Store) Voice() Voice {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.d.clone().Voice
+}

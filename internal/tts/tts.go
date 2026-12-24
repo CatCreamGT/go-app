@@ -1,0 +1,172 @@
+// Package tts membuat suara lewat layanan Edge TTS.
+package tts
+
+import (
+	"bytes"
+	"crypto/rand"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/xml"
+	"errors"
+	"fmt"
+	"net/http"
+	"regexp"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+	"unicode"
+
+	"github.com/gorilla/websocket"
+)
+
+const (
+	token    = "6A5AA1D4EAFF4E9FB37E23D68491D6F4"
+	endpoint = "wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1"
+	version  = "143.0.3650.96"
+	maxText  = 220
+	maxCache = 60
+	maxAudio = 2 << 20
+)
+
+var percent = regexp.MustCompile(`^[+-]\d{1,2}%$`)
+
+type Engine struct {
+	url   string
+	skew  time.Duration // selisih jam server, dilindungi mu
+	mu    sync.Mutex    // satu sintesis dalam satu waktu; juga melindungi cache
+	cache map[string][]byte
+	order []string
+}
+
+func New() *Engine { return &Engine{url: endpoint, cache: map[string][]byte{}} }
+
+// Preset membuat suara dengan preset karakter.
+func (e *Engine) Preset(text, id string) ([]byte, error) {
+	p, ok := find(id)
+	if !ok {
+		return nil, errors.New("suara tidak dikenal")
+	}
+	return e.Speak(text, p.voice, p.rate, p.pitch)
+}
+
+// Speak mengembalikan audio MP3.
+func (e *Engine) Speak(text, voice, rate, pitch string) ([]byte, error) {
+	if !slices.Contains([]string{ardi, gadis, guy, jenny}, voice) {
+		return nil, errors.New("suara tidak dikenal")
+	}
+	if !percent.MatchString(rate) {
+		rate = "+0%"
+	}
+	if !percent.MatchString(pitch) {
+		pitch = "+0%"
+	}
+	if text = speakable(text); text == "" {
+		return nil, errors.New("teks kosong")
+	}
+	key := strings.Join([]string{voice, rate, pitch, text}, "|")
+
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if audio, ok := e.cache[key]; ok {
+		return audio, nil
+	}
+	audio, err := e.synth(text, voice, rate, pitch)
+	if err != nil {
+		return nil, err
+	}
+	e.cache[key] = audio
+	if e.order = append(e.order, key); len(e.order) > maxCache {
+		delete(e.cache, e.order[0])
+		e.order = e.order[1:]
+	}
+	return audio, nil
+}
+
+// speakable membuang emoji, simbol, dan karakter kontrol.
+func speakable(s string) string {
+	s = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || unicode.Is(unicode.So, r) || r == '\u200d' || r == '\ufe0f' {
+			return ' '
+		}
+		return r
+	}, s)
+	r := []rune(strings.Join(strings.Fields(s), " "))
+	return string(r[:min(len(r), maxText)])
+}
+
+func id() string {
+	b := make([]byte, 16)
+	rand.Read(b)
+	return hex.EncodeToString(b)
+}
+
+var headers = http.Header{
+	"User-Agent": {"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0"},
+	"Origin":     {"chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold"},
+}
+
+func (e *Engine) address() string {
+	return e.url + "?TrustedClientToken=" + token + "&Sec-MS-GEC=" + secToken(time.Now().Add(e.skew)) +
+		"&Sec-MS-GEC-Version=2-" + version + "&ConnectionId=" + id()
+}
+
+func (e *Engine) synth(text, voice, rate, pitch string) ([]byte, error) {
+	dialer := websocket.Dialer{HandshakeTimeout: 5 * time.Second, Proxy: http.ProxyFromEnvironment}
+	conn, res, err := dialer.Dial(e.address(), headers)
+	// Jam komputer meleset membuat token ditolak (403): ikuti jam server, coba sekali lagi.
+	if err != nil && res != nil && res.StatusCode == http.StatusForbidden {
+		if server, perr := http.ParseTime(res.Header.Get("Date")); perr == nil {
+			e.skew = time.Until(server)
+			conn, res, err = dialer.Dial(e.address(), headers)
+		}
+	}
+	if err != nil {
+		if res != nil {
+			return nil, fmt.Errorf("Edge TTS menolak (HTTP %d)", res.StatusCode)
+		}
+		return nil, fmt.Errorf("tidak bisa menyambung ke Edge TTS: %w", err)
+	}
+	defer conn.Close()
+	deadline := time.Now().Add(8 * time.Second)
+	conn.SetReadDeadline(deadline)
+	conn.SetWriteDeadline(deadline)
+	conn.SetReadLimit(maxAudio)
+
+	config := "Content-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n" +
+		`{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}`
+	var safe bytes.Buffer
+	xml.EscapeText(&safe, []byte(text))
+	ssml := "X-RequestId:" + id() + "\r\nContent-Type:application/ssml+xml\r\nPath:ssml\r\n\r\n" +
+		"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xmlns:mstts='https://www.w3.org/2001/mstts' xml:lang='" + voice[:5] + "'>" +
+		"<voice name='" + voice + "'><prosody pitch='" + pitch + "' rate='" + rate + "' volume='100'>" + safe.String() +
+		"</prosody></voice></speak>"
+	for _, msg := range []string{config, ssml} {
+		if err := conn.WriteMessage(websocket.TextMessage, []byte(msg)); err != nil {
+			return nil, err
+		}
+	}
+
+	var audio []byte
+	for {
+		kind, data, err := conn.ReadMessage()
+		if err != nil {
+			return nil, fmt.Errorf("Edge TTS terputus: %w", err)
+		}
+		if kind == websocket.TextMessage && bytes.Contains(data, []byte("Path:turn.end")) {
+			if len(audio) == 0 {
+				return nil, errors.New("audio kosong")
+			}
+			return audio, nil
+		}
+		// Pesan biner: 2 byte panjang header, header, lalu audio.
+		if kind == websocket.BinaryMessage && len(data) >= 2 {
+			n := 2 + int(binary.BigEndian.Uint16(data))
+			if n <= len(data) && bytes.Contains(data[2:n], []byte("Path:audio")) {
+				if audio = append(audio, data[n:]...); len(audio) > maxAudio {
+					return nil, errors.New("audio terlalu besar")
+				}
+			}
+		}
+	}
+}

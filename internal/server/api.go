@@ -6,12 +6,14 @@ import (
 	"net/http"
 
 	"rolive/internal/settings"
+	"rolive/internal/tts"
 )
 
 // routes: satu baris per endpoint. Fitur baru ditambahkan di sini.
 func (s *server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/state", s.state)
 	mux.HandleFunc("GET /api/live", s.live)
+	mux.HandleFunc("POST /api/tts", s.speak)
 	mux.HandleFunc("POST /api/tiktok/connect", s.connect)
 	mux.HandleFunc("POST /api/tiktok/disconnect", s.disconnect)
 	mux.HandleFunc("PUT /api/settings", s.saveSettings)
@@ -27,7 +29,7 @@ func (s *server) state(w http.ResponseWriter, _ *http.Request) {
 		"games":        s.Games.List(lic.Active),
 		"license":      lic,
 		"settings":     s.Settings.View(),
-		"voiceCatalog": map[string]any{"presets": []any{}, "roles": []any{}},
+		"voiceCatalog": tts.Catalog(),
 	})
 }
 

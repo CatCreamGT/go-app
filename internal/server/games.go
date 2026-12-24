@@ -15,6 +15,7 @@ import (
 
 	"rolive/internal/events"
 	"rolive/internal/game"
+	"rolive/internal/tts"
 )
 
 var gameID = regexp.MustCompile(`^[a-z0-9-]{1,40}$`)
@@ -79,8 +80,9 @@ func (s *server) settingsChanged() {
 }
 
 func (s *server) status() map[string]any {
-	view := s.Settings.View()
-	out := map[string]any{"ai": map[string]any{"provider": "lokal"}, "voice": view["voice"]}
+	v := s.Settings.Voice()
+	out := map[string]any{"ai": map[string]any{"provider": "lokal"}, "voice": map[string]any{
+		"lang": v.Lang, "roles": tts.ResolveRoles(v.Roles, v.Lang), "fallback": v.Fallback}}
 	if s.Live != nil {
 		out["tiktok"], _, _ = s.Live.Since(0)
 	}

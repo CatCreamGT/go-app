@@ -1,0 +1,19 @@
+package tts
+
+import (
+	"testing"
+	"time"
+)
+
+// Nilai acuan dihasilkan msedge-tts 2.1.1.
+func TestSecToken(t *testing.T) {
+	for unix, want := range map[int64]string{
+		1700000000: "2CD23A2CA0B2595A-F3C846C370E05F9CC83ACC5F995C5F5D87A4D0F14CE8936A0F902E64099E38A2",
+		1798115513: "D97CC0F4687D9ABC-23FCDF799EC4C69926A6A81F3E08C5E84222AE49FD079D6C28D002298DD9625C",
+		1900000123: "35CB2860F259268E-7C6AC7AAFAF9ECFDEF5C38802D91759C088D45E6E8BDBC2EC1C78C22D51F1DF6",
+	} {
+		if got := secToken(time.Unix(unix, 0)); got != want {
+			t.Errorf("%d: %s", unix, got)
+		}
+	}
+}
