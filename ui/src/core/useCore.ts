@@ -1,4 +1,5 @@
 /* Location: ui/src/core/useCore.ts */
+import { setBase } from './open';
 import { useCallback, useEffect, useState } from 'react';
 import { CONFIG } from './config';
 import { t } from './i18n';
@@ -66,5 +67,6 @@ export function useCore() {
     return () => { closed = true; clearTimeout(timer); };
   }, [run]);
 
+  setBase(data?.url);
   return { data, status, feed, likes, run, save };
 }

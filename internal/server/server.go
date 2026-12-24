@@ -20,6 +20,8 @@ type Config struct {
 	Settings *settings.Store
 	License  *license.Store
 	Live     *tiktok.Source
+	// BaseURL adalah alamat server lokal untuk game dan overlay.
+	BaseURL string
 }
 
 type server struct {

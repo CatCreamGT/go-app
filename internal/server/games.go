@@ -160,16 +160,24 @@ func (s *server) ws(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// simulate memproses event uji lewat jalur yang sama dengan event asli.
-func (s *server) simulate(e events.Event) {
+// simulate memproses event uji lewat jalur yang sama dengan event asli,
+// sehingga muncul di game dan di feed aplikasi.
+func (s *server) simulate(e events.Event) bool {
 	if e.SenderUID == "" {
 		e.SenderUID = e.Sender
 	}
 	e.Sim = true
 	e.IsFinal = true
-	if e, ok := events.Clean(e); ok {
+	e, ok := events.Clean(e)
+	if !ok {
+		return false
+	}
+	if s.Live != nil {
+		s.Live.Emit(e)
+	} else {
 		s.dispatch(e)
 	}
+	return true
 }
 
 // gameFiles menyajikan /games/<id>/..., dengan kunci langganan.

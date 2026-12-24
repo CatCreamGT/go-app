@@ -19,12 +19,13 @@ import (
 var embedded embed.FS
 
 // newHandler merakit semua modul.
-func newHandler() http.Handler {
+func newHandler(baseURL string) http.Handler {
 	web, err := fs.Sub(embedded, "web")
 	if err != nil {
 		log.Fatal(err)
 	}
 	return server.New(server.Config{
+		BaseURL:  baseURL,
 		Web:      web,
 		Games:    games.NewStore(web),
 		Settings: settings.NewStore(settings.DefaultFile()),

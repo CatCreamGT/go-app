@@ -1,4 +1,5 @@
 /* Location: ui/src/features/subscription/Subscription.tsx */
+import { openExternal } from '../../core/open';
 import { useEffect, useState, type FormEvent } from 'react';
 import { FaDiscord, FaPaypal, FaQrcode } from 'react-icons/fa6';
 import plans from '../../../../core/plans.json';
@@ -99,8 +100,8 @@ export function SubscribeModal({ data, run, close }: Props & { close: () => void
                             <span style={{ ...MUTED, margin: '16px 0 4px' }}>{t('Bayar lewat PayPal, kirim bukti di Discord, lalu dapat kode.')}</span>
                             <div style={{ alignSelf: 'stretch', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                                 {QRIS && lang !== 'en' && <button className="btn" type="button" disabled={!agreed} style={{ ...pay, gridColumn: '1 / -1' }} onClick={() => setQris(o)}><FaQrcode aria-hidden="true" />QRIS {plans.prices[o.id].idr}</button>}
-                                <button className="btn primary" type="button" disabled={!agreed} style={pay} onClick={() => window.open(`${paypal}/${plans.prices[o.id].paypal}`, '_blank')}><FaPaypal aria-hidden="true" />PayPal {plans.prices[o.id].usd}</button>
-                                <button className="btn" type="button" disabled={!agreed} style={pay} onClick={() => window.open(discord, '_blank')}><FaDiscord aria-hidden="true" />Discord</button>
+                                <button className="btn primary" type="button" disabled={!agreed} style={pay} onClick={() => openExternal(`${paypal}/${plans.prices[o.id].paypal}`)}><FaPaypal aria-hidden="true" />PayPal {plans.prices[o.id].usd}</button>
+                                <button className="btn" type="button" disabled={!agreed} style={pay} onClick={() => openExternal(discord)}><FaDiscord aria-hidden="true" />Discord</button>
                             </div>
                         </section>
                     ))}
@@ -124,7 +125,7 @@ export function SubscribeModal({ data, run, close }: Props & { close: () => void
                             <strong>{t(qris.name)} · {plans.prices[qris.id].idr}</strong>
                             <img src={QRIS} alt="QRIS" style={{ width: '100%', maxHeight: '55vh', objectFit: 'contain', background: '#fff', borderRadius: 12 }} />
                             <small>{t('Scan, bayar sesuai nominal, lalu kirim bukti di Discord.')}</small>
-                            <button className="btn primary" type="button" style={pay} onClick={() => window.open(discord, '_blank')}><FaDiscord aria-hidden="true" />Discord</button>
+                            <button className="btn primary" type="button" style={pay} onClick={() => openExternal(discord)}><FaDiscord aria-hidden="true" />Discord</button>
                             <button className="btn" type="button" style={{ justifyContent: 'center' }} onClick={() => setQris(null)}>{t('Tutup')}</button>
                         </div>
                     </div>

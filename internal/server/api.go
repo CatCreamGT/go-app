@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 
+	"rolive/internal/events"
 	"rolive/internal/settings"
 	"rolive/internal/tts"
 )
@@ -14,6 +15,7 @@ func (s *server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/state", s.state)
 	mux.HandleFunc("GET /api/live", s.live)
 	mux.HandleFunc("POST /api/tts", s.speak)
+	mux.HandleFunc("POST /api/simulate", s.apiSimulate)
 	mux.HandleFunc("POST /api/tiktok/connect", s.connect)
 	mux.HandleFunc("POST /api/tiktok/disconnect", s.disconnect)
 	mux.HandleFunc("PUT /api/settings", s.saveSettings)
@@ -25,6 +27,7 @@ func (s *server) state(w http.ResponseWriter, _ *http.Request) {
 	lic := s.License.View()
 	reply(w, http.StatusOK, map[string]any{
 		"version":      "go-0.0.1",
+		"url":          s.BaseURL,
 		"update":       map[string]any{"status": "unsupported", "version": "", "percent": 0, "notes": "", "error": ""},
 		"games":        s.Games.List(lic.Active),
 		"license":      lic,
@@ -65,6 +68,16 @@ func (s *server) license(w http.ResponseWriter, err error) {
 		return
 	}
 	reply(w, http.StatusOK, s.License.View())
+}
+
+// apiSimulate dipakai halaman Tools untuk menguji tanpa live.
+func (s *server) apiSimulate(w http.ResponseWriter, r *http.Request) {
+	var e events.Event
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10)).Decode(&e); err != nil {
+		fail(w, http.StatusBadRequest, "JSON tidak valid")
+		return
+	}
+	reply(w, http.StatusOK, map[string]bool{"ok": s.simulate(e)})
 }
 
 func reply(w http.ResponseWriter, status int, v any) {

@@ -78,6 +78,13 @@ func (s *Source) Disconnect() {
 	s.status = Status{State: "idle", Username: s.status.Username}
 }
 
+// Emit memasukkan event dari luar koneksi, misalnya simulasi.
+func (s *Source) Emit(e events.Event) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.add(Message{Event: &e})
+}
+
 // Since mengembalikan status dan event setelah nomor after.
 func (s *Source) Since(after int64) (Status, []Item, int64) {
 	s.mu.Lock()
