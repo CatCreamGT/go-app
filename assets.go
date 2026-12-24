@@ -10,6 +10,7 @@ import (
 	"rolive/internal/license"
 	"rolive/internal/server"
 	"rolive/internal/settings"
+	"rolive/internal/tiktok"
 )
 
 // UI dan manifest game, diisi oleh copy-ui.js.
@@ -28,5 +29,6 @@ func newHandler() http.Handler {
 		Games:    games.NewStore(web),
 		Settings: settings.NewStore(settings.DefaultFile()),
 		License:  license.NewStore(license.DefaultMarker()),
+		Live:     tiktok.New(tiktok.Dial),
 	})
 }

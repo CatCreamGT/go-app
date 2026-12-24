@@ -33,5 +33,5 @@ func TestAPI(t *testing.T) {
 	check("POST", "/api/license/logout", "{}", 200, `"signedIn":false`)
 	check("PUT", "/api/settings", `{"voice":{"lang":"en"},"ai":{"apiKey":"x"}}`, 200, `"lang":"en"`)
 	check("PUT", "/api/settings", "bukan json", 400, "JSON")
-	check("POST", "/api/tiktok/connect", "{}", 400, "Belum ada")
+	check("POST", "/api/simulate", "{}", 400, "Belum ada")
 }

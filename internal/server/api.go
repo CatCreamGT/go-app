@@ -11,6 +11,9 @@ import (
 // routes: satu baris per endpoint. Fitur baru ditambahkan di sini.
 func (s *server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/state", s.state)
+	mux.HandleFunc("GET /api/live", s.live)
+	mux.HandleFunc("POST /api/tiktok/connect", s.connect)
+	mux.HandleFunc("POST /api/tiktok/disconnect", s.disconnect)
 	mux.HandleFunc("PUT /api/settings", s.saveSettings)
 	mux.HandleFunc("POST /api/license/session", s.login)
 	mux.HandleFunc("POST /api/license/logout", s.logout)

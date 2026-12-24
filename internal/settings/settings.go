@@ -264,3 +264,10 @@ func write(file string, d data) error {
 	}
 	return os.Rename(tmp, file)
 }
+
+// Username mengembalikan username TikTok tersimpan.
+func (s *Store) Username() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.d.Username
+}

@@ -10,6 +10,7 @@ import (
 	"rolive/internal/games"
 	"rolive/internal/license"
 	"rolive/internal/settings"
+	"rolive/internal/tiktok"
 )
 
 type Config struct {
@@ -17,6 +18,7 @@ type Config struct {
 	Games    *games.Store
 	Settings *settings.Store
 	License  *license.Store
+	Live     *tiktok.Source
 }
 
 type server struct {
