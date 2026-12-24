@@ -1,3 +1,4 @@
+// Location: internal/server/guard.go
 package server
 
 import (
@@ -12,7 +13,6 @@ const cookieName = "rolive_session"
 
 // Guard melindungi server yang mendengarkan di jaringan lokal.
 // addr adalah alamat listen, misalnya "127.0.0.1:17999".
-// Jendela Wails tidak membuka port, jadi tidak memakai Guard.
 func Guard(addr string, next http.Handler) http.Handler {
 	buf := make([]byte, 32)
 	if _, err := rand.Read(buf); err != nil {

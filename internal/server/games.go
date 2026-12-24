@@ -1,3 +1,4 @@
+// Location: internal/server/games.go
 package server
 
 import (
@@ -89,7 +90,7 @@ func (s *server) status() map[string]any {
 	return out
 }
 
-// ws melayani SDK game. Upgrader bawaan menolak Origin dari situs lain.
+// ws melayani lobby dan SDK game. Upgrader bawaan menolak Origin dari situs lain.
 func (s *server) ws(w http.ResponseWriter, r *http.Request) {
 	conn, err := (&websocket.Upgrader{}).Upgrade(w, r, nil)
 	if err != nil {
@@ -106,11 +107,19 @@ func (s *server) ws(w http.ResponseWriter, r *http.Request) {
 		tick := time.NewTicker(time.Second)
 		defer tick.Stop()
 		var last map[string]any
+		license := s.License.View()
 		for {
 			var msg any
 			if now := s.status(); !reflect.DeepEqual(now, last) {
 				last = now
 				if conn.WriteJSON(map[string]any{"t": "status", "status": now}) != nil {
+					return
+				}
+			}
+			// Lobby memuat ulang datanya saat status langganan berubah.
+			if now := s.License.View(); now != license {
+				license = now
+				if conn.WriteJSON(map[string]any{"t": "license"}) != nil {
 					return
 				}
 			}

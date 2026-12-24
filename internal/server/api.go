@@ -13,7 +13,6 @@ import (
 // routes: satu baris per endpoint. Fitur baru ditambahkan di sini.
 func (s *server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/state", s.state)
-	mux.HandleFunc("GET /api/live", s.live)
 	mux.HandleFunc("POST /api/tts", s.speak)
 	mux.HandleFunc("POST /api/ai/test", s.testAI)
 	mux.HandleFunc("POST /api/simulate", s.apiSimulate)

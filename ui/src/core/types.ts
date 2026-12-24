@@ -30,7 +30,7 @@ export interface UpdateState {
   version: string; percent: number; notes: string; error: string;
 }
 export interface License { signedIn: boolean; email: string; active: boolean; plan: '' | 'monthly' | 'yearly'; expiresAt: number }
-export interface AppData { url?: string; license: License; version: string; games: Game[]; settings: AppSettings; update: UpdateState; voiceCatalog: VoiceCatalog }
+export interface AppData { license: License; version: string; games: Game[]; settings: AppSettings; update: UpdateState; voiceCatalog: VoiceCatalog }
 export interface Status { tiktok?: { state?: string; detail?: string; username?: string; viewers?: number } }
 export type LiveEvent = { sender: string } & (
   | { type: 'chat'; message: string }

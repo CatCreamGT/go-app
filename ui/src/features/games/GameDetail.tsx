@@ -1,5 +1,4 @@
 /* Location: ui/src/features/games/GameDetail.tsx */
-import { fullUrl, openExternal, playGame } from '../../core/open';
 import { useState } from 'react';
 import { t } from '../../core/i18n';
 import { toast } from '../../components/Toasts';
@@ -82,7 +81,7 @@ function GiftsCard({ game, mapping, save }: { game: Game; mapping: Mappings; sav
 
 export function GameDetail({ game: g, data, favorite, toggle, save, back }: Props) {
   const url = gameUrl(g);
-  const overlay = g.type === 'web' ? fullUrl(`${url}?overlay=1`) : '';
+  const overlay = g.type === 'web' ? `${location.origin}${url}?overlay=1` : '';
   const copy = () => navigator.clipboard.writeText(overlay).then(() => toast('ok', t('Link overlay disalin')), () => toast('error', t('Gagal menyalin link')));
   return (
     <div className="gd">
@@ -103,8 +102,8 @@ export function GameDetail({ game: g, data, favorite, toggle, save, back }: Prop
             <div className="gd-actions"><button className="btn primary" onClick={subscribe}><Icon id="lock" />{t('Berlangganan untuk main')}</button></div>
           ) : (
             <div className="gd-actions">
-              <button className="btn primary" disabled={!url} onClick={() => playGame(url)}>{t('Mulai game')}</button>
-              {overlay && <button className="btn" onClick={() => openExternal(`${url}?overlay=1`)}>{t('Buka overlay TikTok')}</button>}
+              <button className="btn primary" disabled={!url} onClick={() => window.open(url, '_blank')}>{t('Mulai game')}</button>
+              {overlay && <button className="btn" onClick={() => window.open(`${url}?overlay=1`, '_blank')}>{t('Buka overlay TikTok')}</button>}
               {overlay && <button className="btn" onClick={copy}><Icon id="link" />{t('Salin link OBS')}</button>}
             </div>
           )}

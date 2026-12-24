@@ -1,10 +1,9 @@
 /* Location: ui/src/core/useCore.ts */
-import { setBase } from './open';
 import { useCallback, useEffect, useState } from 'react';
 import { CONFIG } from './config';
 import { t } from './i18n';
 import { toast } from '../components/Toasts';
-import type { AppData, AppSettings, FeedItem, LiveEvent, Run, Save, Status } from './types';
+import type { AppData, AppSettings, FeedItem, Run, Save, ServerMessage, Status } from './types';
 
 export async function api<T = unknown>(method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown): Promise<T> {
   const res = await fetch(url, {
@@ -34,10 +33,10 @@ export function useCore() {
   }), [run]);
 
   useEffect(() => {
+    let ws: WebSocket;
     let timer: number | undefined;
     let closed = false;
-    let after = 0;
-    let license = '';
+    let seq = 0;
     let before: string | undefined;
     const announce = (tk: Status['tiktok']) => {
       const now = tk?.state;
@@ -49,28 +48,30 @@ export function useCore() {
       }
       before = now;
     };
-    const poll = async () => {
-      try {
-        const m = await api<{ status: Status; events: (LiveEvent & { seq: number })[]; last: number; license: unknown }>('GET', `/api/live?after=${after}`);
-        if (closed) return;
-        after = m.last;
-        const next = JSON.stringify(m.license);
-        if (license && next !== license) run(async () => setData(await api<AppData>('GET', '/api/state')));
-        license = next;
-        announce(m.status.tiktok);
-        setStatus(m.status);
-        if (m.events.length) {
-          setLikes((n) => m.events.reduce((sum, ev) => sum + (ev.type === 'like' ? ev.count : 0), n));
-          setFeed((f) => [...m.events.map((ev) => ({ ...ev, key: ev.seq })).reverse(), ...f].slice(0, CONFIG.feedLimit));
+    const open = () => {
+      ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+      ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', game: '' }));
+      ws.onmessage = ({ data: raw }) => {
+        let m: ServerMessage;
+        try { m = JSON.parse(String(raw)); } catch { return; }
+        if (m.t === 'status') { announce(m.status.tiktok); setStatus(m.status); }
+        if (m.t === 'license') run(async () => setData(await api<AppData>('GET', '/api/state')));
+        if (m.t === 'update') {
+          const patch = m.update;
+          setData((d) => d && { ...d, update: { ...d.update, ...patch } });
         }
-      } catch { /* dicoba lagi pada putaran berikutnya */ }
-      if (!closed) timer = window.setTimeout(poll, 500);
+        if (m.t === 'event') {
+          const ev = m.ev;
+          if (ev.type === 'like') setLikes((n) => n + ev.count);
+          setFeed((f) => [{ ...ev, key: ++seq }, ...f].slice(0, CONFIG.feedLimit));
+        }
+      };
+      ws.onclose = () => { if (!closed) timer = window.setTimeout(open, CONFIG.reconnectMs); };
     };
     run(async () => setData(await api<AppData>('GET', '/api/state')));
-    poll();
-    return () => { closed = true; clearTimeout(timer); };
+    open();
+    return () => { closed = true; clearTimeout(timer); ws.close(); };
   }, [run]);
 
-  setBase(data?.url);
   return { data, status, feed, likes, run, save };
 }
