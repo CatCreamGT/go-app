@@ -35,14 +35,14 @@ func openMain(base string) {
 	win := mygo.NewWindow(mygo.WindowOptions{
 		Title: "RoLive (percobaan Go)", URL: base + "/app/",
 		Width: 1100, Height: 760, MinWidth: 720, MinHeight: 520,
+		// WebView2 hanya membaca opsi autoplay dari jendela pertama.
+		Page: mygo.PageOptions{Autoplay: mygo.AutoplayAllow},
 	})
 	// Game terbuka di jendela sendiri; tautan lain ke browser.
 	win.Page().SetWindowOpenHandler(func(req mygo.WindowOpenRequest) *mygo.WindowOptions {
 		if strings.HasPrefix(req.URL, base+"/games/") {
 			return &mygo.WindowOptions{
 				Width: 450, Height: 800,
-				// Suara NPC boleh bunyi tanpa harus klik dulu.
-				Page: mygo.PageOptions{Autoplay: mygo.AutoplayAllow},
 			}
 		}
 		if strings.HasPrefix(req.URL, "https://") {

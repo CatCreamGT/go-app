@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 
@@ -36,13 +37,16 @@ var percent = regexp.MustCompile(`^[+-]\d{1,2}%$`)
 
 type Engine struct {
 	url   string
-	skew  time.Duration // selisih jam server, dilindungi mu
-	mu    sync.Mutex    // satu sintesis dalam satu waktu; juga melindungi cache
+	skew  atomic.Int64  // selisih jam server (time.Duration)
+	slots chan struct{} // membatasi sintesis yang berjalan bersamaan
+	mu    sync.Mutex    // melindungi cache
 	cache map[string][]byte
 	order []string
 }
 
-func New() *Engine { return &Engine{url: endpoint, cache: map[string][]byte{}} }
+func New() *Engine {
+	return &Engine{url: endpoint, cache: map[string][]byte{}, slots: make(chan struct{}, 2)}
+}
 
 // Preset membuat suara dengan preset karakter.
 func (e *Engine) Preset(text, id string) ([]byte, error) {
@@ -69,14 +73,20 @@ func (e *Engine) Speak(text, voice, rate, pitch string) ([]byte, error) {
 	}
 	key := strings.Join([]string{voice, rate, pitch, text}, "|")
 
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	if audio, ok := e.cache[key]; ok {
+	if audio, ok := e.cached(key); ok {
 		return audio, nil
 	}
+	// Satu teks yang macet tidak boleh menahan semua antrean di belakangnya.
+	e.slots <- struct{}{}
+	defer func() { <-e.slots }()
 	audio, err := e.retry(text, voice, rate, pitch)
 	if err != nil {
 		return nil, err
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if _, ok := e.cache[key]; ok {
+		return audio, nil
 	}
 	e.cache[key] = audio
 	if e.order = append(e.order, key); len(e.order) > maxCache {
@@ -84,6 +94,13 @@ func (e *Engine) Speak(text, voice, rate, pitch string) ([]byte, error) {
 		e.order = e.order[1:]
 	}
 	return audio, nil
+}
+
+func (e *Engine) cached(key string) ([]byte, bool) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	audio, ok := e.cache[key]
+	return audio, ok
 }
 
 // retry mengulang dengan koneksi baru, karena server atau jaringan kadang memutus.
@@ -133,7 +150,7 @@ func handshake() http.Header {
 }
 
 func (e *Engine) address() string {
-	return e.url + "?TrustedClientToken=" + token + "&Sec-MS-GEC=" + secToken(time.Now().Add(e.skew)) +
+	return e.url + "?TrustedClientToken=" + token + "&Sec-MS-GEC=" + secToken(time.Now().Add(time.Duration(e.skew.Load()))) +
 		"&Sec-MS-GEC-Version=2-" + version + "&ConnectionId=" + id()
 }
 
@@ -143,7 +160,7 @@ func (e *Engine) synth(text, voice, rate, pitch string) ([]byte, error) {
 	// Jam komputer meleset membuat token ditolak (403): ikuti jam server, coba sekali lagi.
 	if err != nil && res != nil && res.StatusCode == http.StatusForbidden {
 		if server, perr := http.ParseTime(res.Header.Get("Date")); perr == nil {
-			e.skew = time.Until(server)
+			e.skew.Store(int64(time.Until(server)))
 			conn, res, err = dialer.Dial(e.address(), handshake())
 		}
 	}
@@ -154,9 +171,9 @@ func (e *Engine) synth(text, voice, rate, pitch string) ([]byte, error) {
 		return nil, fmt.Errorf("tidak bisa menyambung ke Edge TTS: %w", err)
 	}
 	defer conn.Close()
-	deadline := time.Now().Add(8 * time.Second)
-	conn.SetReadDeadline(deadline)
-	conn.SetWriteDeadline(deadline)
+	// Balasan pertama ditunggu sebentar saja supaya koneksi macet cepat diulang.
+	conn.SetReadDeadline(time.Now().Add(4 * time.Second))
+	conn.SetWriteDeadline(time.Now().Add(4 * time.Second))
 	conn.SetReadLimit(maxAudio)
 
 	config := "Content-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n" +
@@ -174,10 +191,15 @@ func (e *Engine) synth(text, voice, rate, pitch string) ([]byte, error) {
 	}
 
 	var audio []byte
+	first := true
 	for {
 		kind, data, err := conn.ReadMessage()
 		if err != nil {
 			return nil, fmt.Errorf("Edge TTS terputus: %w", err)
+		}
+		if first {
+			first = false
+			conn.SetReadDeadline(time.Now().Add(8 * time.Second))
 		}
 		if kind == websocket.TextMessage && bytes.Contains(data, []byte("Path:turn.end")) {
 			if len(audio) == 0 {
