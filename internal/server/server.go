@@ -1,0 +1,54 @@
+// Package server menyajikan UI React dan API yang dipakainya.
+package server
+
+import (
+	"io/fs"
+	"net/http"
+	"path"
+	"strings"
+
+	"rolive/internal/games"
+	"rolive/internal/license"
+	"rolive/internal/settings"
+)
+
+type Config struct {
+	Web      fs.FS
+	Games    *games.Store
+	Settings *settings.Store
+	License  *license.Store
+}
+
+type server struct {
+	Config
+	files http.Handler
+}
+
+func New(cfg Config) http.Handler {
+	s := &server{Config: cfg, files: http.FileServer(http.FS(cfg.Web))}
+	mux := http.NewServeMux()
+	s.routes(mux)
+	mux.HandleFunc("/", s.static)
+	return mux
+}
+
+func (s *server) static(w http.ResponseWriter, r *http.Request) {
+	p := r.URL.Path
+	// Halaman utama disajikan langsung, tanpa redirect.
+	if p == "/" || p == "/app" || p == "/app/" {
+		index, err := fs.ReadFile(s.Web, "app/index.html")
+		if err != nil {
+			http.Error(w, "UI belum di-build: jalankan node copy-ui.js", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Write(index)
+		return
+	}
+	if strings.HasPrefix(p, "/api/") {
+		fail(w, http.StatusBadRequest, "Belum ada di versi Go")
+		return
+	}
+	r.URL.Path = path.Clean(p)
+	s.files.ServeHTTP(w, r)
+}

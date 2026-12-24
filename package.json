@@ -1,0 +1,14 @@
+{
+  "name": "rolive-go-ui",
+  "private": true,
+  "scripts": {
+    "build": "node copy-ui.js"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "vite": "^8.4.5"
+  }
+}
