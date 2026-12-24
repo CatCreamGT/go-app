@@ -6,9 +6,12 @@ package main
 import (
 	"log"
 	"net/http"
+
+	"rolive/internal/server"
 )
 
 func main() {
-	log.Println("buka http://127.0.0.1:17999")
-	log.Fatal(http.ListenAndServe("127.0.0.1:17999", newHandler()))
+	const addr = "127.0.0.1:17999"
+	log.Println("buka http://" + addr)
+	log.Fatal(http.ListenAndServe(addr, server.Guard(addr, newHandler())))
 }
