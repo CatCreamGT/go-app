@@ -42,6 +42,16 @@ func Guard(addr string, next http.Handler) http.Handler {
 					HttpOnly: true, SameSite: http.SameSiteStrictMode})
 			}
 		default:
+			// Game di dalam jendela aplikasi berjalan dalam iframe lintas situs,
+			// jadi browser tidak mengirim cookie. Khusus suara, Origin yang sama
+			// sudah cukup; situs lain tetap ditolak oleh pemeriksaan di atas.
+			if r.Method == http.MethodPost && r.URL.Path == "/api/tts" && r.Header.Get("Origin") != "" {
+				if !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+					fail(w, http.StatusUnsupportedMediaType, "Harus JSON")
+					return
+				}
+				break
+			}
 			// Permintaan yang mengubah data butuh cookie sesi.
 			c, err := r.Cookie(cookieName)
 			if err != nil || subtle.ConstantTimeCompare([]byte(c.Value), []byte(token)) != 1 {

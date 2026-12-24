@@ -1,5 +1,5 @@
 /* Location: ui/src/features/games/GameDetail.tsx */
-import { fullUrl, openExternal } from '../../core/open';
+import { fullUrl, openExternal, playGame } from '../../core/open';
 import { useState } from 'react';
 import { t } from '../../core/i18n';
 import { toast } from '../../components/Toasts';
@@ -103,7 +103,7 @@ export function GameDetail({ game: g, data, favorite, toggle, save, back }: Prop
             <div className="gd-actions"><button className="btn primary" onClick={subscribe}><Icon id="lock" />{t('Berlangganan untuk main')}</button></div>
           ) : (
             <div className="gd-actions">
-              <button className="btn primary" disabled={!url} onClick={() => openExternal(url)}>{t('Mulai game')}</button>
+              <button className="btn primary" disabled={!url} onClick={() => playGame(url)}>{t('Mulai game')}</button>
               {overlay && <button className="btn" onClick={() => openExternal(`${url}?overlay=1`)}>{t('Buka overlay TikTok')}</button>}
               {overlay && <button className="btn" onClick={copy}><Icon id="link" />{t('Salin link OBS')}</button>}
             </div>

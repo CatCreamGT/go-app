@@ -7,32 +7,55 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"strings"
 
 	"rolive/internal/server"
 
-	"github.com/wailsapp/wails/v2"
-	"github.com/wailsapp/wails/v2/pkg/options"
-	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/egoist/mygo"
 )
 
 func main() {
-	// Server lokal untuk game di browser dan overlay. Dipakai juga oleh
-	// jendela aplikasi, supaya event dan pengaturannya sama.
+	// Server lokal untuk jendela aplikasi, jendela game, dan overlay OBS.
 	ln, err := listen(17999)
 	if err != nil {
 		log.Fatal(err)
 	}
 	addr := ln.Addr().String()
-	handler := newHandler("http://" + addr)
+	base := "http://" + addr
+	handler := newHandler(base)
 	go func() { log.Fatal(http.Serve(ln, server.Guard(addr, handler))) }()
 
-	err = wails.Run(&options.App{
-		Title: "RoLive (percobaan Go)", Width: 1100, Height: 760, MinWidth: 720, MinHeight: 520,
-		AssetServer: &assetserver.Options{Handler: handler},
-	})
-	if err != nil {
+	mygo.App.WhenReady(func() { openMain(base) })
+	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func openMain(base string) {
+	win := mygo.NewWindow(mygo.WindowOptions{
+		Title: "RoLive (percobaan Go)", URL: base + "/app/",
+		Width: 1100, Height: 760, MinWidth: 720, MinHeight: 520,
+	})
+	// Game terbuka di jendela sendiri; tautan lain ke browser.
+	win.Page().SetWindowOpenHandler(func(req mygo.WindowOpenRequest) *mygo.WindowOptions {
+		if strings.HasPrefix(req.URL, base+"/games/") {
+			return &mygo.WindowOptions{
+				Width: 450, Height: 800,
+				// Suara NPC boleh bunyi tanpa harus klik dulu.
+				Page: mygo.PageOptions{Autoplay: mygo.AutoplayAllow},
+			}
+		}
+		if strings.HasPrefix(req.URL, "https://") {
+			go func() {
+				if err := mygo.Shell.OpenExternal(req.URL); err != nil {
+					log.Println(err)
+				}
+			}()
+		}
+		return nil
+	})
+	// Menutup jendela utama ikut menutup jendela game.
+	win.OnClosed(func() { mygo.App.Quit() })
 }
 
 // listen mencoba port first dan 20 port sesudahnya.

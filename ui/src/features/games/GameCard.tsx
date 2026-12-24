@@ -1,5 +1,5 @@
 /* Location: ui/src/features/games/GameCard.tsx */
-import { openExternal } from '../../core/open';
+import { playGame } from '../../core/open';
 import type { KeyboardEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import { t } from '../../core/i18n';
@@ -26,7 +26,7 @@ export function GameCard({ game: g, favorite, toggle, open }: Props) {
         <small>{t(g.description)}</small>
         {g.locked
           ? <button type="button" className="btn" style={{ width: '100%', justifyContent: 'center', borderRadius: 8, marginTop: 8 }} onClick={(e) => { e.stopPropagation(); subscribe(); }}><Icon id="lock" />{t('Berlangganan untuk main')}</button>
-          : <div className="gmeta"><span>v{g.version}</span><button className="play" disabled={!url} onClick={(e) => { e.stopPropagation(); openExternal(url); }}>{t('Mulai')}</button></div>}
+          : <div className="gmeta"><span>v{g.version}</span><button className="play" disabled={!url} onClick={(e) => { e.stopPropagation(); playGame(url); }}>{t('Mulai')}</button></div>}
       </div>
     </article>
   );

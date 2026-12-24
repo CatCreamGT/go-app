@@ -36,6 +36,9 @@ func TestGuard(t *testing.T) {
 		{"PUT", base + "/api/settings", base, "application/json", nil, 403},
 		{"PUT", base + "/api/settings", "http://jahat.com", "application/json", c, 403},
 		{"PUT", base + "/api/settings", base, "text/plain", c, 415},
+		{"POST", base + "/api/tts", base, "application/json", nil, 200},
+		{"POST", base + "/api/tts", "", "application/json", nil, 403},
+		{"POST", base + "/api/tts", "http://jahat.com", "application/json", nil, 403},
 		{"GET", "http://jahat.com:17999/api/state", "", "", nil, 403},
 	} {
 		if got := call(x.method, x.url, x.origin, x.ctype, x.cookie).Code; got != x.want {
