@@ -13,6 +13,8 @@ import (
 // routes: satu baris per endpoint. Fitur baru ditambahkan di sini.
 func (s *server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/state", s.state)
+	mux.HandleFunc("POST /api/update/check", s.checkUpdate)
+	mux.HandleFunc("POST /api/update/install", s.installUpdate)
 	mux.HandleFunc("POST /api/tts", s.speak)
 	mux.HandleFunc("POST /api/ai/test", s.testAI)
 	mux.HandleFunc("POST /api/simulate", s.apiSimulate)
@@ -29,7 +31,7 @@ func (s *server) state(w http.ResponseWriter, _ *http.Request) {
 	reply(w, http.StatusOK, map[string]any{
 		"version":      s.Version,
 		"url":          s.BaseURL,
-		"update":       map[string]any{"status": "unsupported", "version": "", "percent": 0, "notes": "", "error": ""},
+		"update":       s.updateState(),
 		"games":        s.Games.List(lic.Active),
 		"license":      lic,
 		"settings":     s.Settings.View(),

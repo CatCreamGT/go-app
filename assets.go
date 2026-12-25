@@ -31,7 +31,7 @@ var authJSON []byte
 var publicKey []byte
 
 // newHandler merakit semua modul.
-func newHandler(baseURL string) http.Handler {
+func newHandler(baseURL string, upd server.Updater) http.Handler {
 	web, err := fs.Sub(embedded, "web")
 	if err != nil {
 		log.Fatal(err)
@@ -46,6 +46,7 @@ func newHandler(baseURL string) http.Handler {
 	set := settings.NewStore(settings.DefaultFile())
 	return server.New(server.Config{
 		BaseURL:  baseURL,
+		Updater:  upd,
 		Version:  mygo.App.Version(),
 		AuthURL:  auth.URL,
 		Web:      web,

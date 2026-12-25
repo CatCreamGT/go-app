@@ -108,6 +108,7 @@ func (s *server) ws(w http.ResponseWriter, r *http.Request) {
 		defer tick.Stop()
 		var last map[string]any
 		license := s.License.View()
+		update := s.updateState()
 		for {
 			var msg any
 			if now := s.status(); !reflect.DeepEqual(now, last) {
@@ -120,6 +121,12 @@ func (s *server) ws(w http.ResponseWriter, r *http.Request) {
 			if now := s.License.View(); now != license {
 				license = now
 				if conn.WriteJSON(map[string]any{"t": "license"}) != nil {
+					return
+				}
+			}
+			if now := s.updateState(); now != update {
+				update = now
+				if conn.WriteJSON(map[string]any{"t": "update", "update": now}) != nil {
 					return
 				}
 			}

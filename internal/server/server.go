@@ -23,6 +23,7 @@ type Config struct {
 	Live     *tiktok.Source
 	// BaseURL adalah alamat server lokal untuk game dan overlay.
 	BaseURL string
+	Updater Updater
 	// Version ditampilkan di lobby.
 	Version string
 	// AuthURL adalah alamat Supabase yang boleh dihubungi lobby.

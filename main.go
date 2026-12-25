@@ -35,10 +35,14 @@ func main() {
 	}
 	addr := ln.Addr().String()
 	base := "http://" + addr
-	handler := newHandler(base)
+	upd := &updater{state: server.UpdateState{Status: "idle"}}
+	handler := newHandler(base, upd)
 	go func() { log.Fatal(http.Serve(ln, server.Guard(addr, handler))) }()
 
-	mygo.App.WhenReady(func() { openMain(base) })
+	mygo.App.WhenReady(func() {
+		openMain(base)
+		upd.Check()
+	})
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)
 	}
