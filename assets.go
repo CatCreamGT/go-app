@@ -13,6 +13,8 @@ import (
 	"rolive/internal/server"
 	"rolive/internal/settings"
 	"rolive/internal/tiktok"
+
+	"github.com/egoist/mygo"
 )
 
 // UI dan manifest game, diisi oleh copy-ui.js.
@@ -44,6 +46,7 @@ func newHandler(baseURL string) http.Handler {
 	set := settings.NewStore(settings.DefaultFile())
 	return server.New(server.Config{
 		BaseURL:  baseURL,
+		Version:  mygo.App.Version(),
 		AuthURL:  auth.URL,
 		Web:      web,
 		Games:    games.NewStore(web),

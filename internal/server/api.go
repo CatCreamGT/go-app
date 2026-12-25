@@ -27,7 +27,7 @@ func (s *server) routes(mux *http.ServeMux) {
 func (s *server) state(w http.ResponseWriter, _ *http.Request) {
 	lic := s.License.View()
 	reply(w, http.StatusOK, map[string]any{
-		"version":      "go-0.0.1",
+		"version":      s.Version,
 		"url":          s.BaseURL,
 		"update":       map[string]any{"status": "unsupported", "version": "", "percent": 0, "notes": "", "error": ""},
 		"games":        s.Games.List(lic.Active),

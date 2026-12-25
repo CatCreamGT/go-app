@@ -1,0 +1,9 @@
+{
+  "name": "RoLive Go",
+  "identifier": "app.rolive.go",
+  "version": "0.1.0",
+  "copyright": "© 2026 RoLive",
+  "buildCommand": "node copy-ui.js",
+  "icon": "resources/icon.png",
+  "out": "dist"
+}
