@@ -21,7 +21,19 @@ export function Feed({ feed }: { feed: FeedItem[] }) {
     <section className="card feed fw">
       <div className="feed-h"><span><Icon id="live" />{t('Aktivitas live')}</span><span className="tag">{t('Terbaru di atas')}</span></div>
       {feed.length
-        ? <ul className="log">{feed.map((e) => <li key={e.key}><b>{e.sender}</b> {describe(e)}</li>)}</ul>
+        ? <ul className="log">{feed.map((e) => (
+          <li key={e.key}>
+            <span className="feed-av">
+              {e.sender.slice(0, 1).toUpperCase()}
+              {e.avatar && <img src={e.avatar} alt="" referrerPolicy="no-referrer" onError={(ev) => ev.currentTarget.remove()} />}
+            </span>
+            <b>{e.sender}</b>
+            <span className={`feed-text ${e.type}`}>
+              {describe(e)}
+              {e.type === 'gift' && e.giftImage && <img src={e.giftImage} alt="" referrerPolicy="no-referrer" onError={(ev) => ev.currentTarget.remove()} />}
+            </span>
+          </li>
+        ))}</ul>
         : <div className="empty">{t('Belum ada aktivitas. Hubungkan TikTok Live kamu untuk mulai.')}</div>}
     </section>
   );

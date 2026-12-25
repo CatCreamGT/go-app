@@ -26,3 +26,6 @@ require (
 	golang.org/x/text v0.43.0 // indirect
 	google.golang.org/protobuf v1.33.0 // indirect
 )
+
+// Salinan dengan perbaikan foto profil dan gambar gift.
+replace github.com/steampoweredtaco/gotiktoklive => ./third_party/gotiktoklive

@@ -4,6 +4,7 @@ package tiktok
 import (
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/steampoweredtaco/gotiktoklive"
 
@@ -75,6 +76,9 @@ func convert(raw any) (Message, int64) {
 		ev := from("gift", e.User)
 		ev.GiftName, ev.GiftID = e.Name, strconv.FormatInt(e.ID, 10)
 		ev.Count = max(1, e.RepeatCount)
+		if len(e.ImageURLs) > 0 {
+			ev.GiftImage = picture(e.ImageURLs)
+		}
 		ev.Diamonds = e.Diamonds * ev.Count
 		ev.IsFinal = e.Type != 1 || e.RepeatEnd
 		return Message{Event: &ev}, e.MessageID
@@ -99,13 +103,23 @@ func from(kind string, u *gotiktoklive.User) events.Event {
 	if u == nil {
 		return ev
 	}
-	// Username dari library berisi ID angka, jadi nama tampil diambil dari Nickname.
-	ev.SenderUID, ev.Sender = u.Username, u.Nickname
-	if u.ID != 0 {
+	// UID memakai username TikTok. ID angka hanya cadangan.
+	ev.SenderUID, ev.Sender = strings.ToLower(u.Username), u.Nickname
+	if ev.SenderUID == "" && u.ID != 0 {
 		ev.SenderUID = strconv.FormatInt(u.ID, 10)
 	}
-	if p := u.ProfilePicture; p != nil && len(p.Urls) > 0 {
-		ev.Avatar = p.Urls[0]
+	if p := u.ProfilePicture; p != nil {
+		ev.Avatar = picture(p.Urls)
 	}
 	return ev
+}
+
+// picture memilih URL gambar yang bisa ditampilkan. WebView2 tidak bisa membuka HEIC.
+func picture(urls []string) string {
+	for _, u := range urls {
+		if !strings.Contains(u, ".heic") {
+			return u
+		}
+	}
+	return ""
 }

@@ -3,7 +3,9 @@ package tiktok
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net/url"
 	"sync"
 	"time"
 
@@ -126,6 +128,11 @@ func (s *Source) run(ctx context.Context, username string) {
 		if err != nil {
 			why = err.Error()
 		}
+		var ue *url.Error
+		if errors.As(err, &ue) {
+			why = "tidak bisa menghubungi TikTok: " + ue.Err.Error()
+		}
+
 		why = string([]rune(why)[:min(len([]rune(why)), 160)])
 		if attempt++; attempt > maxRetry {
 			s.update(ctx, func() { s.status = Status{State: "error", Username: username, Detail: why} })

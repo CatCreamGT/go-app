@@ -19,6 +19,7 @@ type Event struct {
 	Message   string  `json:"message,omitempty"`
 	GiftName  string  `json:"giftName,omitempty"`
 	GiftID    string  `json:"giftId,omitempty"`
+	GiftImage string  `json:"giftImage,omitempty"`
 	Count     int     `json:"count,omitempty"`
 	Diamonds  int     `json:"diamonds,omitempty"` // total, bukan per gift
 	IsFinal   bool    `json:"isFinal"`
@@ -63,6 +64,9 @@ func Clean(e Event) (Event, bool) {
 	case "gift":
 		if e.GiftName = text(e.GiftName, 40); e.GiftName == "" {
 			e.GiftName = "Gift"
+		}
+		if !strings.HasPrefix(e.GiftImage, "https://") || len(e.GiftImage) > 500 {
+			e.GiftImage = ""
 		}
 		e.Count = max(1, min(e.Count, 99999))
 		e.Diamonds = max(0, min(e.Diamonds, 100_000_000))
