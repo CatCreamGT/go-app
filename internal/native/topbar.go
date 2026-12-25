@@ -1,0 +1,98 @@
+// Location: internal/native/topbar.go
+package native
+
+import (
+	"rolive/locales"
+
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+func (d *dashboard) topbar() {
+	bar := d.ctx.TitleBar()
+	ui.Row().DragWindow().Style(s.Height(56), s.Shrink(0), s.Align(s.Center), s.Gap(10),
+		s.Dynamic(func() s.Attr { return s.Padding(0, bar.Get().Right+10, 0, 16) })).Children(func() {
+		ui.Dynamic(func() {
+			label := "Offline"
+			if d.tiktok.Get().State == "live" {
+				label = "Live"
+			}
+			ui.Text("● "+label).Style(s.Padding(5, 12), s.Radius(99), paint(func(p palette) s.Attr {
+				return s.Of(s.Background(p.card), s.TextColor(p.muted))
+			}))
+		})
+		ui.Dynamic(func() {
+			d.state.Get()
+			ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+				if busy(d.tiktok.Get().State) {
+					d.connectButton(locales.Disconnect())
+					return
+				}
+				if !d.connectOpen.Get() {
+					d.connectButton(d.translate("Hubungkan TikTok LIVE"), func() { d.connectOpen.Set(true) })
+					return
+				}
+				ui.TextInput(d.name).Placeholder("@username").OnSubmit(d.connect).Style(s.Width(180), s.Height(38))
+				d.connectButton(locales.Connect())
+				ui.Button("×").Label(locales.Close()).OnClick(func() { d.connectOpen.Set(false) }).Style(ghost, s.FontSize(20))
+			})
+		})
+		ui.Box().Style(s.Grow(1))
+		theme := ui.Button("").Label(locales.ChangeTheme()).OnClick(func() { d.setDark(!isDark.Peek()) })
+		theme.Style(ghost, s.Padding(8))
+		theme.Children(func() {
+			ui.Dynamic(func() {
+				if isDark.Get() {
+					d.icons.show("sun")
+				} else {
+					d.icons.show("moon")
+				}
+			})
+		})
+		d.languageMenu()
+		ui.Dynamic(func() {
+			license := d.state.Get().License
+			plan := locales.Subscribe()
+			if license.Active {
+				plan = locales.SubscriptionActive()
+			}
+			if d.expiring() {
+				plan = locales.Renew()
+			}
+			ui.Button(plan).OnClick(func() {
+				if license.Active && !d.expiring() {
+					d.openPage("Paketku")
+				} else {
+					d.subscribe()
+				}
+			}).
+				Style(s.BorderWidth(0), s.Radius(8), s.Padding(9, 16), s.TextColor(s.Hex("#ffffff")), ui.GradientFill(grad))
+			d.account()
+		})
+	})
+}
+
+func (d *dashboard) languageMenu() {
+	button := ui.Button("").Label(locales.Language()).OnClick(func() { d.langOpen.Set(!d.langOpen.Peek()) })
+	button.Style(ghost, s.Padding(8))
+	button.Children(func() {
+		ui.Dynamic(func() {
+			lang, _ := d.state.Get().Settings.Voice["lang"].(string)
+			flag(lang)
+		})
+	})
+	ui.Popover(button, d.langOpen, func(panel ui.Element) {
+		panel.Style(s.Width(160), s.Padding(8), s.Gap(4), s.Radius(12))
+		for _, item := range [][2]string{{"id", "Indonesia"}, {"en", "English"}} {
+			choice := ui.Button("").Label(item[1]).OnClick(func() {
+				d.langOpen.Set(false)
+				d.setLang(item[0])
+			})
+			choice.Style(ghost, s.Width(s.Fill), s.Gap(10), s.Justify(s.Start))
+			choice.Children(func() {
+				flag(item[0])
+				ui.Text(item[1])
+			})
+		}
+	})
+}

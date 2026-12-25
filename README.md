@@ -9,21 +9,15 @@ menggerakkan game. Ini versi Go dari RoLive, memakai [MyGO](https://mygo.run).
 
 - Windows 10/11 dengan WebView2
 - Go 1.27.3 atau lebih baru
-- Node.js (untuk build tampilan)
 - GitHub CLI (`gh`), hanya untuk merilis
 
 ## Menjalankan
 
 ```powershell
-npm install
-npm run build
 go run .
 ```
 
-`npm run build` wajib diulang setiap kali `ui/`, `games/`, atau `sdk/` berubah.
-
-Mode browser, tanpa jendela app: `go run -tags preview .`, lalu buka
-`http://127.0.0.1:17999`.
+Tampilan app memakai native UI MyGO. Hanya game yang berjalan sebagai halaman web.
 
 ## Tes
 
@@ -31,8 +25,6 @@ Mode browser, tanpa jendela app: `go run -tags preview .`, lalu buka
 go test ./internal/...
 go run ./cmd/tiktok-test nama_akun   # cek baca TikTok LIVE
 ```
-
-`go test` membutuhkan folder `web/`, jadi jalankan `npm run build` dulu.
 
 ## Susunan folder
 
@@ -46,7 +38,9 @@ go run ./cmd/tiktok-test nama_akun   # cek baca TikTok LIVE
 | `internal/ai` | jawaban AI untuk NPC |
 | `internal/license` | login dan langganan (Supabase) |
 | `internal/settings` | pengaturan yang disimpan |
-| `ui/` | tampilan lobby (React + TypeScript) |
+| `internal/native` | tampilan app (native UI MyGO) |
+| `locales/` | teks bahasa Indonesia dan Inggris |
+| `resources/` | ikon dan gambar app |
 | `games/<id>/` | game (JavaScript + three.js) |
 | `sdk/` | pustaka yang dipakai game |
 | `third_party/gotiktoklive` | salinan library TikTok dengan perbaikan RoLive |
@@ -57,7 +51,7 @@ go run ./cmd/tiktok-test nama_akun   # cek baca TikTok LIVE
 1. Buat folder `games/nama-game/` berisi `manifest.json`, `index.html`, `game.js`,
    dan `thumb.png`.
 2. Game berkomunikasi lewat `window.RoLive` dari `sdk/rolive-sdk.js`.
-3. Jalankan `npm run build`.
+3. Jalankan ulang `go run .`.
 
 Game baru otomatis terkunci untuk pelanggan. Daftar game gratis ada di
 `internal/games/games.go`.

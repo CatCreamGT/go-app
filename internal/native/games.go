@@ -1,0 +1,140 @@
+// Location: internal/native/games.go
+package native
+
+import (
+	"slices"
+
+	"rolive/locales"
+
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+func (d *dashboard) play(g Game) {
+	if !d.signedIn() {
+		return
+	}
+	switch {
+	case g.Locked:
+		d.subscribe()
+	case g.Type == "roblox":
+		d.external(g.URL)
+	default:
+		d.external("/games/" + g.ID + "/" + g.Entry)
+	}
+}
+
+func (d *dashboard) arrow(label string, step int) {
+	ui.Button(label).OnClick(d.gated(func() {
+		d.offset.Set(max(0, min(d.offset.Peek()+step, len(d.favorites.Peek())-2)))
+	})).Style(s.Width(32), s.Height(32), s.Radius(99)).
+		Disabled(step < 0 && d.offset.Get() == 0 || step > 0 && d.offset.Get() >= len(d.favorites.Get())-2)
+}
+
+func (d *dashboard) gameCard(g Game) {
+	box := ui.Column()
+	box.Style(card, s.Grow(1), s.Width(0), s.Padding(0), s.Gap(0), s.Align(s.Stretch), s.Cursor(s.CursorPointer))
+	box.Label("Detail " + g.Name).OnClick(d.gated(func() { d.openGame(g.ID) }))
+	box.Children(func() {
+		ui.Box().Style(s.Height(230), s.Shrink(0), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+			if bitmap := d.thumbs.Get()[g.ID]; bitmap != nil {
+				ui.Image(bitmap).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(230), s.Radius(11))
+			} else if letters := []rune(g.Name); len(letters) > 0 {
+				ui.Text(string(letters[0])).Style(s.FontSize(48), s.FontWeight(s.Bold), muted())
+			}
+			ui.Box().Style(s.Position(s.Absolute), s.Left(0), s.Right(0), s.Bottom(0), s.Height(70),
+				paint(func(p palette) s.Attr {
+					return ui.GradientFill(ui.LinearGradient{Angle: 180, Stops: []ui.GradientStop{{Color: p.card.Alpha(0), At: 0}, {Color: p.card, At: 1}}})
+				}))
+			if g.Locked {
+				ui.Row().Style(s.Position(s.Absolute), s.Top(10), s.Right(10), s.Gap(6), s.Align(s.Center), s.Padding(4, 10), s.Radius(99),
+					s.Background(s.RGB(0, 0, 0).Alpha(0.75)), s.TextColor(s.Hex("#ffffff"))).Children(func() {
+					d.icons.show("lock")
+					ui.Text(locales.Locked()).Style(s.FontSize(12), s.FontWeight(s.Bold))
+				})
+			}
+		})
+		ui.Column().Style(s.Padding(14), s.Gap(8), s.Grow(1), s.Align(s.Stretch)).Children(func() {
+			ui.Row().Style(s.Align(s.Center), s.Gap(6)).Children(func() {
+				ui.Text(g.Name).Style(s.FontWeight(s.Bold), s.Grow(1))
+				star := "☆"
+				if slices.Contains(d.favorites.Get(), g.ID) {
+					star = "★"
+				}
+				ui.Button(star).Label("Favorit "+g.Name).OnClick(d.gated(func() { d.toggleFavorite(g.ID) })).
+					Style(ghost, s.Padding(2, 6), s.TextColor(s.Hex("#ffc83d")))
+			})
+			ui.Text(description(g)).Style(s.FontSize(12), s.Grow(1), muted())
+			if g.Locked {
+				ui.Button(locales.SubscribeToPlay()).OnClick(func() { d.play(g) })
+				return
+			}
+			ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
+				ui.Text("v"+g.Version).Style(s.FontSize(12), s.Grow(1), muted())
+				ui.Button(locales.Play()).OnClick(func() { d.play(g) })
+			})
+		})
+	})
+}
+
+func (d *dashboard) games() {
+	ui.Row().Style(s.Align(s.Center), s.Gap(10), s.Shrink(0)).Children(func() {
+		ui.Text(locales.FavoriteGames()).Style(title)
+		ui.Text(locales.PlayedOften()).Style(s.FontSize(12), s.Padding(4, 10), s.Radius(6),
+			paint(func(p palette) s.Attr { return s.Background(p.card) }))
+		ui.Box().Style(s.Grow(1))
+		ui.Dynamic(func() {
+			if len(d.favorites.Get()) > 2 {
+				ui.Row().Style(s.Gap(8)).Children(func() {
+					d.arrow("‹", -1)
+					d.arrow("›", 1)
+				})
+			}
+		})
+	})
+	ui.Row().Style(s.Gap(14), s.Align(s.Stretch), s.Shrink(0)).Children(func() {
+		ui.Dynamic(func() {
+			favorites := d.favorites.Get()
+			shown := []Game{}
+			for _, g := range d.state.Get().Games {
+				if slices.Contains(favorites, g.ID) {
+					shown = append(shown, g)
+				}
+			}
+			start := max(0, min(d.offset.Get(), len(shown)-2))
+			shown = shown[start:min(start+3, len(shown))]
+			for _, g := range shown {
+				d.gameCard(g)
+			}
+			if len(shown) == 3 {
+				return
+			}
+			label := locales.AddFavorite()
+			add := ui.Button("").Label(label).OnClick(d.gated(func() { d.openPage("Arcade") }))
+			add.Style(ghost, s.Grow(1), s.Width(0), s.MinHeight(180), s.Radius(12), s.BorderWidth(1), s.BorderStyle(s.Dashed),
+				s.Justify(s.Center), paint(func(p palette) s.Attr { return s.BorderColor(p.line) }))
+			add.Children(func() {
+				ui.Column().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
+					d.icons.show("spark")
+					ui.Text(label).Style(s.FontWeight(s.Bold))
+					ui.Text(locales.PickGame()).Style(s.FontSize(12), muted())
+				})
+			})
+			for range 2 - len(shown) {
+				ui.Box().Style(s.Grow(1), s.Width(0))
+			}
+		})
+	})
+}
+
+func description(g Game) string {
+	switch g.ID {
+	case "gerbang-kota":
+		return locales.DescGate()
+	case "penjual-pentol":
+		return locales.DescPentol()
+	case "warung-madura":
+		return locales.DescWarung()
+	}
+	return g.Description
+}

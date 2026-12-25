@@ -1,4 +1,4 @@
-// Package server menyajikan UI React dan API yang dipakainya.
+// Package server menyajikan game, SDK, dan API yang dipakai app.
 package server
 
 import (
@@ -24,10 +24,8 @@ type Config struct {
 	// BaseURL adalah alamat server lokal untuk game dan overlay.
 	BaseURL string
 	Updater Updater
-	// Version ditampilkan di lobby.
+	// Version ditampilkan di app.
 	Version string
-	// AuthURL adalah alamat Supabase yang boleh dihubungi lobby.
-	AuthURL string
 }
 
 type server struct {
@@ -59,18 +57,12 @@ func New(cfg Config) http.Handler {
 func (s *server) static(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; "+
 		"style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' data:; "+
-		"connect-src 'self' "+s.AuthURL+" "+strings.Replace(s.BaseURL, "http://", "ws://", 1)+"; "+
+		"connect-src 'self' "+strings.Replace(s.BaseURL, "http://", "ws://", 1)+"; "+
 		"object-src 'none'; base-uri 'none'; frame-ancestors 'self'")
 	p := r.URL.Path
-	// Halaman utama disajikan langsung, tanpa redirect.
-	if p == "/" || p == "/app" || p == "/app/" {
-		index, err := fs.ReadFile(s.Web, "app/index.html")
-		if err != nil {
-			http.Error(w, "UI belum di-build: jalankan node copy-ui.js", http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write(index)
+	// Tidak ada halaman utama; client native hanya mengambil cookie sesi di sini.
+	if p == "/" {
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 	if strings.HasPrefix(p, "/api/") {

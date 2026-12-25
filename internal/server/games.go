@@ -30,7 +30,11 @@ type client struct {
 type hub struct {
 	mu      sync.Mutex
 	clients map[*client]bool
+	recent  []events.Event
+	likes   int
 }
+
+const recentLimit = 50
 
 // send tidak menunggu: client yang macet kehilangan pesan, bukan menahan live.
 func send(c *client, msg any) {
@@ -54,6 +58,13 @@ func (s *server) dispatch(e events.Event) {
 	mapping := s.Settings.Mapping()
 	s.hub.mu.Lock()
 	defer s.hub.mu.Unlock()
+	s.hub.recent = append(s.hub.recent, e)
+	if extra := len(s.hub.recent) - recentLimit; extra > 0 {
+		s.hub.recent = s.hub.recent[extra:]
+	}
+	if e.Type == "like" {
+		s.hub.likes += e.Count
+	}
 	for c := range s.hub.clients {
 		send(c, map[string]any{"t": "event", "ev": e})
 		if m, ok := s.manifest(c.game); ok {
@@ -169,6 +180,9 @@ func (s *server) ws(w http.ResponseWriter, r *http.Request) {
 			s.hub.mu.Lock()
 			c.game = m.Game
 			s.gameValues(c)
+			if m.Game == "" {
+				send(c, map[string]any{"t": "history", "events": append([]events.Event{}, s.hub.recent...), "likes": s.hub.likes})
+			}
 			s.hub.mu.Unlock()
 		case "simulate":
 			s.simulate(m.Ev)

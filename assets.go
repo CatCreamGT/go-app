@@ -4,7 +4,6 @@ package main
 import (
 	"embed"
 	"encoding/json"
-	"io/fs"
 	"log"
 	"net/http"
 
@@ -17,9 +16,9 @@ import (
 	"github.com/egoist/mygo"
 )
 
-// UI dan manifest game, diisi oleh copy-ui.js.
+// Game dan SDK yang disajikan server lokal.
 //
-//go:embed all:web
+//go:embed all:games all:sdk
 var embedded embed.FS
 
 // Alamat Supabase (kunci anon memang publik) dan kunci publik lisensi.
@@ -32,10 +31,6 @@ var publicKey []byte
 
 // newHandler merakit semua modul.
 func newHandler(baseURL string, upd server.Updater) http.Handler {
-	web, err := fs.Sub(embedded, "web")
-	if err != nil {
-		log.Fatal(err)
-	}
 	var auth struct{ URL, AnonKey string }
 	if err := json.Unmarshal(authJSON, &auth); err != nil {
 		log.Fatal(err)
@@ -47,12 +42,23 @@ func newHandler(baseURL string, upd server.Updater) http.Handler {
 	return server.New(server.Config{
 		BaseURL:  baseURL,
 		Updater:  upd,
-		Version:  mygo.App.Version(),
-		AuthURL:  auth.URL,
-		Web:      web,
-		Games:    games.NewStore(web),
+		Version:  appVersion(),
+		Web:      embedded,
+		Games:    games.NewStore(embedded),
 		Settings: set,
 		License:  lic,
 		Live:     tiktok.New(tiktok.NewDialer(set.SignKey)),
 	})
+}
+
+//go:embed mygo.json
+var appConfig []byte
+
+func appVersion() string {
+	if v := mygo.App.Version(); v != "" {
+		return v
+	}
+	var config struct{ Version string }
+	_ = json.Unmarshal(appConfig, &config)
+	return config.Version
 }
