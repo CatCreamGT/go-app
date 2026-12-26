@@ -1,0 +1,136 @@
+// Location: internal/native/game_settings.go
+package native
+
+import (
+	"fmt"
+	"maps"
+	"rolive/internal/native/kit"
+	"strconv"
+
+	"rolive/locales"
+
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+type gameForm struct {
+	id    string
+	texts map[string]*ui.Signal[string]
+	bools map[string]*ui.Signal[bool]
+}
+
+func (d *dashboard) gameSettings(g Game, form *gameForm) {
+	values := func() map[string]any {
+		out := map[string]any{}
+		for _, def := range g.Settings {
+			key := "set." + def.ID
+			switch def.Type {
+			case "boolean":
+				out[def.ID] = form.bools[key].Get()
+			case "number":
+				if n, err := strconv.ParseFloat(form.texts[key].Get(), 64); err == nil {
+					out[def.ID] = n
+				} else {
+					out[def.ID] = def.Default
+				}
+			default:
+				out[def.ID] = form.texts[key].Get()
+			}
+		}
+		return out
+	}
+	ui.Column().Style(kit.Card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
+		d.cardTitle("gear", locales.GameSettings())
+		ui.Row().Style(s.Gap(14), s.Wrap(true), s.Align(s.Start)).Children(func() {
+			for _, def := range g.Settings {
+				key := "set." + def.ID
+				if def.Type == "boolean" {
+					continue
+				}
+				ui.Column().Style(s.Width(220), s.Grow(1), s.Gap(4), s.Align(s.Stretch)).Children(func() {
+					ui.Text(d.translate(def.Label)).Style(s.FontSize(12), kit.Muted())
+					if def.Type == "select" {
+						options, names := []string{}, map[string]string{}
+						for _, o := range def.Options {
+							options = append(options, o.Value)
+							names[o.Value] = d.translate(o.Label)
+						}
+						ui.SelectNamed(form.texts[key], options, func(v string) string { return names[v] })
+					} else {
+						field(form.texts[key], "")
+					}
+					if def.Hint != "" {
+						ui.Text(d.translate(def.Hint)).Style(s.FontSize(12), kit.Muted())
+					}
+				})
+			}
+		})
+		for _, def := range g.Settings {
+			if def.Type == "boolean" {
+				kit.Divider()
+				ui.Switch(form.bools["set."+def.ID], d.translate(def.Label))
+			}
+		}
+		ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+			kit.Button(locales.SaveSettingsBtn(), true, d.gated(func() {
+				d.saveSettings(map[string]any{"gameSettings": map[string]any{g.ID: values()}})
+			}))
+			kit.Button(locales.Restore(), false, d.gated(func() {
+				for _, def := range g.Settings {
+					key := "set." + def.ID
+					if def.Type == "boolean" {
+						form.bools[key].Set(def.Default == true)
+					} else {
+						form.texts[key].Set(fmt.Sprint(def.Default))
+					}
+				}
+			}))
+			ui.Dynamic(func() {
+				saved := maps.Clone(d.state.Get().Settings.GameSettings[g.ID])
+				for _, def := range g.Settings {
+					base, ok := saved[def.ID]
+					if !ok {
+						base = def.Default
+					}
+					if fmt.Sprint(values()[def.ID]) != fmt.Sprint(base) {
+						ui.Text(locales.Unsaved()).Style(s.FontSize(12), s.TextColor(s.Hex("#f59e0b")))
+						return
+					}
+				}
+			})
+		})
+		ui.Text(locales.SettingsNote()).Style(s.FontSize(11), kit.Muted())
+	})
+}
+
+func (d *dashboard) gameGifts(g Game, form *gameForm) {
+	ui.Column().Style(kit.Card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
+		d.cardTitle("gift", locales.ActionsGifts())
+		for i, a := range g.Actions {
+			if i > 0 {
+				kit.Divider()
+			}
+			ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+				ui.Text(d.translate(a.Label)).Style(s.Grow(1))
+				field(form.texts["gift."+a.ID], locales.GiftName()).Style(s.Width(150))
+				field(form.texts["min."+a.ID], "diamond").Style(s.Width(90))
+				ui.Switch(form.bools["on."+a.ID], "")
+			})
+		}
+		ui.Row().Children(func() {
+			kit.Button(locales.SaveGifts(), true, d.gated(func() {
+				mapping := maps.Clone(d.state.Peek().Settings.Mapping)
+				if mapping == nil {
+					mapping = map[string]map[string]GiftRow{}
+				}
+				rows := map[string]GiftRow{}
+				for _, a := range g.Actions {
+					least, _ := strconv.Atoi(form.texts["min."+a.ID].Peek())
+					rows[a.ID] = GiftRow{form.texts["gift."+a.ID].Peek(), least, form.bools["on."+a.ID].Peek()}
+				}
+				mapping[g.ID] = rows
+				d.saveSettings(map[string]any{"mapping": mapping})
+			}))
+		})
+	})
+}
