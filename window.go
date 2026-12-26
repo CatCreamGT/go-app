@@ -18,6 +18,8 @@ import (
 var nativeFiles embed.FS
 
 func openMain(base string) {
+	// Di Android app dikunci portrait; hanya game yang boleh diputar.
+	mygo.SetOrientations(mygo.OrientationPortrait)
 	var open func(path string)
 	open = func(path string) {
 		url := path
@@ -77,6 +79,8 @@ func openPage(base, url string, opts mygo.WindowOptions, open func(string)) *myg
 	win := mygo.NewWindow(opts)
 	guard(base, win.Page(), open)
 	if main := mainWindow.Load(); push && main != nil {
+		mygo.SetOrientations(mygo.OrientationAny)
+		win.OnClosed(func() { mygo.SetOrientations(mygo.OrientationPortrait) })
 		main.Push(win)
 	}
 	return win
