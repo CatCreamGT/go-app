@@ -6,3 +6,6 @@ ui/dist/
 tes.mp3
 
 dist/
+.mygo/
+*.patch
+rolive-log.txt
