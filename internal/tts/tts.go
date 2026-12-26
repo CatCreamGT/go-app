@@ -25,7 +25,7 @@ import (
 
 const (
 	token    = "6A5AA1D4EAFF4E9FB37E23D68491D6F4"
-	endpoint = "wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1"
+	endpoint = "wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1"
 	version  = "143.0.3650.96"
 	maxText  = 220
 	maxCache = 60
@@ -158,7 +158,7 @@ func handshake() http.Header {
 }
 
 func (e *Engine) address() string {
-	return e.url + "?TrustedClientToken=" + token + "&Sec-MS-GEC=" + secToken(time.Now().Add(time.Duration(e.skew.Load()))) +
+	return e.url + "?Ocp-Apim-Subscription-Key=" + token + "&Sec-MS-GEC=" + secToken(time.Now().Add(time.Duration(e.skew.Load()))) +
 		"&Sec-MS-GEC-Version=2-" + version + "&ConnectionId=" + id()
 }
 
