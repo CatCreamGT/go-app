@@ -87,6 +87,7 @@ type TikTok struct {
 
 type Event struct {
 	Type, Sender, Message, GiftName string
+	SenderUID                       string
 	Count                           int
 	Avatar, GiftImage               string
 }

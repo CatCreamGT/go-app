@@ -11,6 +11,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/netimage"
+	_ "golang.org/x/image/webp" // foto profil TikTok sering berformat webp
 )
 
 const feedLimit = 50
@@ -74,7 +75,17 @@ func feedRow(r row) {
 				netimage.Image(r.Avatar).Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Width(32), s.Height(32), s.Radius(99))
 			}
 		})
-		ui.Text(r.Sender).Style(s.FontWeight(s.Bold))
+		ui.Column().Style(s.Shrink(1), s.Gap(2)).Children(func() {
+			// Username tampil utama; nama tampilan (sering penuh emoji) di bawahnya.
+			name := r.SenderUID
+			if name == "" {
+				name = r.Sender
+			}
+			ui.Text("@" + name).Style(s.FontWeight(s.Bold))
+			if r.Sender != name {
+				ui.Text(r.Sender).Style(s.FontSize(11), muted())
+			}
+		})
 		ui.Row().Style(s.Grow(1), s.Justify(s.End)).Children(func() {
 			text := ui.Text(describe(r.Event))
 			if r.Type == "chat" {

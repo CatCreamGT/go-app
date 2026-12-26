@@ -6,6 +6,7 @@ require (
 	github.com/egoist/mygo v1.0.0-beta.15
 	github.com/gorilla/websocket v1.5.3
 	github.com/steampoweredtaco/gotiktoklive v0.0.4
+	golang.org/x/image v0.46.0
 	golang.org/x/sys v0.50.0
 )
 
@@ -27,7 +28,6 @@ require (
 	go.digitalxero.dev/rpm v0.3.4 // indirect
 	go.uber.org/ratelimit v0.3.1 // indirect
 	golang.org/x/crypto v0.57.0 // indirect
-	golang.org/x/image v0.46.0 // indirect
 	golang.org/x/net v0.59.0 // indirect
 	golang.org/x/text v0.43.0 // indirect
 	google.golang.org/protobuf v1.33.0 // indirect
