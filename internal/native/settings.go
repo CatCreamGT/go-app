@@ -1,3 +1,4 @@
+// Location: internal/native/settings.go
 package native
 
 import (
@@ -51,41 +52,49 @@ func field(value *ui.Signal[string], hint string) *ui.TextInputElement {
 
 func (d *dashboard) settings() {
 	d.gamePage(func() {
+		d.tiktokAccountCard()
+		d.eulerCard()
 		d.lookSettings()
-		ui.Column().Style(card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
-			d.cardTitle("live", d.translate("Akun TikTok"))
-			ui.Text(d.translate("Simpan username TikTok kamu. Kamu bisa terhubung ke live dari sini atau dari bar atas.")).Style(muted())
-			ui.Text("Username TikTok").Style(s.FontWeight(s.Bold))
-			ui.Row().Style(s.Gap(12), s.Align(s.Center)).Children(func() {
-				ui.TextInput(d.name).Placeholder("@username").OnSubmit(d.connect).Style(s.Width(420), s.Height(38))
-				ui.Box().Style(s.Grow(1))
-				ui.Show(ui.NewMemo(func() bool { return busy(d.tiktok.Get().State) }), func() {
-					d.connectButton(locales.Disconnect())
-				}, func() {
-					d.connectButton(locales.Connect())
-				})
+	})
+}
+
+func (d *dashboard) tiktokAccountCard() {
+	ui.Column().Style(card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
+		d.cardTitle("live", d.translate("Akun TikTok"))
+		ui.Text(d.translate("Simpan username TikTok kamu. Kamu bisa terhubung ke live dari sini atau dari bar atas.")).Style(muted())
+		ui.Text(d.translate("Username TikTok")).Style(s.FontWeight(s.Bold))
+		ui.Row().Style(s.Gap(12), s.Align(s.Center)).Children(func() {
+			ui.TextInput(d.name).Placeholder("@username").OnSubmit(d.connect).Style(s.Width(420), s.Height(38))
+			ui.Box().Style(s.Grow(1))
+			ui.Show(ui.NewMemo(func() bool { return busy(d.tiktok.Get().State) }), func() {
+				d.connectButton(locales.Disconnect())
+			}, func() {
+				d.connectButton(locales.Connect())
 			})
 		})
-		ui.Column().Style(card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
-			ui.Text("Euler Stream").Style(s.FontWeight(s.Bold))
-			ui.Dynamic(func() {
-				has := d.state.Get().Settings.Tiktok.HasSignApiKey
-				hint := locales.ApiKeyOptional()
-				if has {
-					hint = locales.KeySaved()
+	})
+}
+
+func (d *dashboard) eulerCard() {
+	ui.Column().Style(card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
+		ui.Text("Euler Stream").Style(s.FontWeight(s.Bold))
+		ui.Dynamic(func() {
+			has := d.state.Get().Settings.Tiktok.HasSignApiKey
+			hint := locales.ApiKeyOptional()
+			if has {
+				hint = locales.KeySaved()
+			}
+			field(d.form.euler, hint).Password(true)
+			ui.Button(locales.SaveKey()).OnClick(d.gated(func() {
+				if key := d.form.euler.Peek(); key != "" {
+					d.saveSettings(map[string]any{"tiktok": map[string]any{"signApiKey": key}})
 				}
-				field(d.form.euler, hint).Password(true)
-				ui.Button(locales.SaveKey()).OnClick(d.gated(func() {
-					if key := d.form.euler.Peek(); key != "" {
-						d.saveSettings(map[string]any{"tiktok": map[string]any{"signApiKey": key}})
-					}
+			}))
+			if has {
+				ui.Button(locales.DeleteKey()).OnClick(d.gated(func() {
+					d.saveSettings(map[string]any{"tiktok": map[string]any{"clearSignApiKey": true}})
 				}))
-				if has {
-					ui.Button(locales.DeleteKey()).OnClick(d.gated(func() {
-						d.saveSettings(map[string]any{"tiktok": map[string]any{"clearSignApiKey": true}})
-					}))
-				}
-			})
+			}
 		})
 	})
 }
