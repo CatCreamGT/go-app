@@ -7,4 +7,9 @@ tes.mp3
 
 dist/
 .mygo/
+<<<<<<< HEAD
 *.patch
+=======
+*.patch
+rolive-log.txt
+>>>>>>> main
