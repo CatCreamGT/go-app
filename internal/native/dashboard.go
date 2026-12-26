@@ -5,33 +5,32 @@ import (
 	"encoding/json"
 	"time"
 
-	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 type dashboard struct {
-	ctx        *ui.Context
-	client     *Client
-	external   func(path string)
-	current    *ui.Signal[string]
-	state      *ui.Signal[State]
-	tiktok     *ui.Signal[TikTok]
-	feed       *ui.Signal[[]row]
-	likes      *ui.Signal[int]
-	name       *ui.Signal[string]
-	notes      *ui.Signal[[]Note]
-	form       settingsForm
-	game       *ui.Signal[*gameForm]
-	news       *ui.Signal[[]News]
-	newsFailed *ui.Signal[bool]
-	auth       []byte
-	tools      *toolsForm
+	ctx         *ui.Context
+	client      *Client
+	external    func(path string)
+	current     *ui.Signal[string]
+	state       *ui.Signal[State]
+	tiktok      *ui.Signal[TikTok]
+	feed        *ui.Signal[[]row]
+	likes       *ui.Signal[int]
+	name        *ui.Signal[string]
+	notes       *ui.Signal[[]Note]
+	form        settingsForm
+	game        *ui.Signal[*gameForm]
+	news        *ui.Signal[[]News]
+	newsFailed  *ui.Signal[bool]
+	auth        []byte
+	tools       *toolsForm
 	connectOpen *ui.Signal[bool]
-	installing bool
-	splash     *ui.Signal[bool]
-	login      loginForm
-	plan       planForm
-	seq        int
+	installing  bool
+	splash      *ui.Signal[bool]
+	login       loginForm
+	plan        planForm
+	seq         int
 
 	thumbs    *ui.Signal[map[string]*ui.Bitmap]
 	favorites *ui.Signal[[]string]
@@ -59,24 +58,24 @@ func Dashboard(base string, assets Assets, external func(path string), hooks *Ho
 		logo = nil
 	}
 	d := &dashboard{
-		client:     NewClient(base),
-		external:   external,
-		login:      newLoginForm(),
-		plan:       newPlanForm(assets.Plans, assets.QRIS),
-		current:    ui.NewSignal("Dashboard"),
-		state:      ui.NewSignalFunc(State{}, nil),
-		tiktok:     ui.NewSignal(TikTok{}),
-		feed:       ui.NewSignalFunc([]row(nil), nil),
-		likes:      ui.NewSignal(0),
-		name:       ui.NewSignal(""),
-		notes:      ui.NewSignalFunc([]Note(nil), nil),
-		splash:     ui.NewSignal(true),
-		form:       newSettingsForm(),
-		game:       ui.NewSignal[*gameForm](nil),
-		news:       ui.NewSignalFunc([]News(nil), nil),
-		newsFailed: ui.NewSignal(false),
-		auth:       assets.Auth,
-		tools:      newToolsForm(),
+		client:      NewClient(base),
+		external:    external,
+		login:       newLoginForm(),
+		plan:        newPlanForm(assets.Plans, assets.QRIS),
+		current:     ui.NewSignal("Dashboard"),
+		state:       ui.NewSignalFunc(State{}, nil),
+		tiktok:      ui.NewSignal(TikTok{}),
+		feed:        ui.NewSignalFunc([]row(nil), nil),
+		likes:       ui.NewSignal(0),
+		name:        ui.NewSignal(""),
+		notes:       ui.NewSignalFunc([]Note(nil), nil),
+		splash:      ui.NewSignal(true),
+		form:        newSettingsForm(),
+		game:        ui.NewSignal[*gameForm](nil),
+		news:        ui.NewSignalFunc([]News(nil), nil),
+		newsFailed:  ui.NewSignal(false),
+		auth:        assets.Auth,
+		tools:       newToolsForm(),
 		connectOpen: ui.NewSignal(false),
 
 		thumbs:    ui.NewSignalFunc(map[string]*ui.Bitmap{}, nil),
@@ -120,49 +119,41 @@ func Dashboard(base string, assets Assets, external func(path string), hooks *Ho
 				d.splashView()
 				return
 			}
-			ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch),
-				paint(func(p palette) s.Attr { return s.Of(s.Background(p.bg), s.TextColor(p.text)) })).Children(func() {
-				d.sidebar()
-				ui.Column().Style(s.Grow(1), s.Align(s.Stretch)).Children(func() {
-					d.topbar()
-					ui.Dynamic(func() {
-						switch d.current.Get() {
-						case "Suara & Tes":
-							d.toolsPage()
-							return
-						case "Aksi & Event":
-							d.gamePage(d.activity)
-							return
-						case "Arcade":
-							d.arcade()
-							return
-						case "Game":
-							d.gameNews()
-							return
-						case "App", "Minecraft", "Roblox", "Steam", "Perangkat", "Undangan":
-							d.soon(d.current.Get())
-							return
-						case "Alert":
-							d.alerts()
-							return
-						case "Paketku":
-							d.myPlan()
-							return
-						case "Preferensi":
-							d.settings()
-							return
-						}
-						ui.ScrollView().Style(s.Grow(1), s.Padding(28), s.Gap(16)).Children(func() {
-							d.header()
-							d.stats()
-							d.games()
-							d.activity()
-						})
-					})
-				})
-			})
+			d.shell()
 		})
 	}
+}
+
+func (d *dashboard) pages() {
+	ui.Dynamic(func() {
+		switch d.current.Get() {
+		case "Suara & Tes":
+			d.toolsPage()
+			return
+		case "Aksi & Event":
+			d.gamePage(d.activity)
+			return
+		case "Arcade":
+			d.arcade()
+			return
+		case "Game":
+			d.gameNews()
+			return
+		case "App", "Minecraft", "Roblox", "Steam", "Perangkat", "Undangan":
+			d.soon(d.current.Get())
+			return
+		case "Alert":
+			d.alerts()
+			return
+		case "Paketku":
+			d.myPlan()
+			return
+		case "Preferensi":
+			d.settings()
+			return
+		}
+		d.homePage()
+	})
 }
 
 func (d *dashboard) listen() {

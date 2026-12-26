@@ -1,0 +1,29 @@
+//go:build !android
+
+// Location: internal/native/shell_desktop.go
+package native
+
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+func (d *dashboard) shell() {
+	ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch),
+		paint(func(p palette) s.Attr { return s.Of(s.Background(p.bg), s.TextColor(p.text)) })).Children(func() {
+		d.sidebar()
+		ui.Column().Style(s.Grow(1), s.Align(s.Stretch)).Children(func() {
+			d.topbar()
+			d.pages()
+		})
+	})
+}
+
+func (d *dashboard) homePage() {
+	ui.ScrollView().Style(s.Grow(1), s.Padding(28), s.Gap(16)).Children(func() {
+		d.header()
+		d.stats()
+		d.games()
+		d.activity()
+	})
+}

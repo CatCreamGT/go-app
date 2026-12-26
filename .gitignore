@@ -6,3 +6,5 @@ ui/dist/
 tes.mp3
 
 dist/
+.mygo/
+*.patch
