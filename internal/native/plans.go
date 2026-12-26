@@ -80,7 +80,7 @@ func (d *dashboard) redeemForm() {
 // myPlan is the status of the subscription.
 func (d *dashboard) myPlan() {
 	d.gamePage(func() {
-		ui.Column().Style(card, s.Width(520), s.Shrink(0), s.Gap(12), s.Align(s.Stretch)).Children(func() {
+		ui.Column().Style(card, s.Width(520), s.MaxWidth(s.Fill), s.Shrink(0), s.Gap(12), s.Align(s.Stretch)).Children(func() {
 			ui.Dynamic(func() {
 				license := d.state.Get().License
 				if !license.Active {
@@ -167,6 +167,7 @@ func (d *dashboard) plansDialog() {
 			paint(func(p palette) s.Attr {
 				return s.Of(s.Background(p.card), s.BorderColor(p.line), s.TextColor(p.text))
 			}))
+		dialogPlace(backdrop, panel)
 		ui.ScrollView().Style(s.Shrink(1), s.Padding(24), s.Gap(12), s.Align(s.Stretch)).Children(func() {
 			ui.Row().Style(s.Justify(s.Center), s.Shrink(0)).Children(func() {
 				d.badge("spark", 48, paint(func(p palette) s.Attr { return s.Of(s.Background(p.accentBg), s.TextColor(p.accent)) }))
@@ -199,7 +200,7 @@ func (d *dashboard) plansDialog() {
 			})
 		})
 		x := ui.Button("×").Label(locales.Close()).OnClick(func() { d.plan.open.Set(false) })
-		x.Style(ghost, s.Position(s.Absolute), s.Top(12), s.Right(14), s.Padding(0, 6), s.FontSize(24))
+		x.Style(ghost, s.Position(s.Absolute), s.Top(closeTop), s.Right(14), s.Padding(0, 6), s.FontSize(24))
 	})
 }
 

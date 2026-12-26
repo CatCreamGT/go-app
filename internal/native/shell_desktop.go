@@ -27,3 +27,17 @@ func (d *dashboard) homePage() {
 		d.activity()
 	})
 }
+
+// dialogFrame: di desktop panel itu sendiri yang jadi kartu dialog.
+func dialogFrame(_, panel ui.Element, look []s.Attr, body func()) {
+	panel.Style(look...)
+	panel.Children(body)
+}
+
+// closeTop: jarak tombol × dari atas dialog.
+const closeTop = 10
+
+func (d *dashboard) arcadePage() { d.arcade() }
+
+// dialogPlace: di desktop dialog tetap di tengah.
+func dialogPlace(_, _ ui.Element) {}

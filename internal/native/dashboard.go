@@ -34,6 +34,7 @@ type dashboard struct {
 
 	thumbs    *ui.Signal[map[string]*ui.Bitmap]
 	favorites *ui.Signal[[]string]
+	recent    *ui.Signal[[]string] // game terakhir dimainkan
 	offset    *ui.Signal[int]
 
 	update      *ui.Signal[Update]
@@ -43,6 +44,7 @@ type dashboard struct {
 	icons     icons
 	logo      *ui.Bitmap
 	collapsed *ui.Signal[bool]
+	drawer    *ui.Signal[bool] // menu samping di Android
 	newsOpen  *ui.Signal[bool]
 	gamesOpen *ui.Signal[bool]
 }
@@ -89,6 +91,8 @@ func Dashboard(base string, assets Assets, external func(path string), hooks *Ho
 		icons:     set,
 		logo:      logo,
 		collapsed: ui.NewSignal(false),
+		drawer:    ui.NewSignal(false),
+		recent:    ui.NewSignalFunc([]string(nil), nil),
 		newsOpen:  ui.NewSignal(false),
 		gamesOpen: ui.NewSignal(true),
 	}
@@ -133,8 +137,8 @@ func (d *dashboard) pages() {
 		case "Aksi & Event":
 			d.gamePage(d.activity)
 			return
-		case "Arcade":
-			d.arcade()
+		case "Arcade", "Favorit":
+			d.arcadePage()
 			return
 		case "Game":
 			d.gameNews()

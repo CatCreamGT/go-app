@@ -1,5 +1,8 @@
 {
   "@@locale": "id",
+  "recentlyPlayed": "Terakhir dimainkan",
+  "noRecent": "Belum ada game yang dimainkan.",
+  "browseGames": "Lihat semua game",
   "subtitle": "Panel kontrol untuk live kamu",
   "unlimited": "Pesan tanpa batas",
   "connect": "Hubungkan",

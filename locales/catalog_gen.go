@@ -31,6 +31,42 @@ type Messages struct{ locale string }
 // source language.
 func In(locale string) Messages { return Messages{locale} }
 
+// RecentlyPlayed says "Terakhir dimainkan"
+// in the language the app shows.
+func RecentlyPlayed() string {
+	return Catalog.Say("recentlyPlayed", nil)
+}
+
+// RecentlyPlayed says "Terakhir dimainkan"
+// in the language of msgs.
+func (msgs Messages) RecentlyPlayed() string {
+	return Catalog.Format(msgs.locale, "recentlyPlayed", nil)
+}
+
+// NoRecent says "Belum ada game yang dimainkan."
+// in the language the app shows.
+func NoRecent() string {
+	return Catalog.Say("noRecent", nil)
+}
+
+// NoRecent says "Belum ada game yang dimainkan."
+// in the language of msgs.
+func (msgs Messages) NoRecent() string {
+	return Catalog.Format(msgs.locale, "noRecent", nil)
+}
+
+// BrowseGames says "Lihat semua game"
+// in the language the app shows.
+func BrowseGames() string {
+	return Catalog.Say("browseGames", nil)
+}
+
+// BrowseGames says "Lihat semua game"
+// in the language of msgs.
+func (msgs Messages) BrowseGames() string {
+	return Catalog.Format(msgs.locale, "browseGames", nil)
+}
+
 // Subtitle says "Panel kontrol untuk live kamu"
 // in the language the app shows.
 func Subtitle() string {

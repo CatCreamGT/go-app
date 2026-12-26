@@ -1,5 +1,8 @@
 {
   "@@locale": "en",
+  "recentlyPlayed": "Recently played",
+  "noRecent": "No games played yet.",
+  "browseGames": "Browse games",
   "subtitle": "Control panel for your live",
   "unlimited": "Unlimited messages",
   "connect": "Connect",

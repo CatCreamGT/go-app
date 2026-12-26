@@ -38,17 +38,7 @@ func (d *dashboard) topbar() {
 			})
 		})
 		ui.Box().Style(s.Grow(1))
-		theme := ui.Button("").Label(locales.ChangeTheme()).OnClick(func() { d.setDark(!isDark.Peek()) })
-		theme.Style(ghost, s.Padding(8))
-		theme.Children(func() {
-			ui.Dynamic(func() {
-				if isDark.Get() {
-					d.icons.show("sun")
-				} else {
-					d.icons.show("moon")
-				}
-			})
-		})
+		d.themeButton()
 		d.languageMenu()
 		ui.Dynamic(func() {
 			license := d.state.Get().License
@@ -94,5 +84,19 @@ func (d *dashboard) languageMenu() {
 				ui.Text(item[1])
 			})
 		}
+	})
+}
+
+func (d *dashboard) themeButton() {
+	theme := ui.Button("").Label(locales.ChangeTheme()).OnClick(func() { d.setDark(!isDark.Peek()) })
+	theme.Style(ghost, s.Padding(8))
+	theme.Children(func() {
+		ui.Dynamic(func() {
+			if isDark.Get() {
+				d.icons.show("sun")
+			} else {
+				d.icons.show("moon")
+			}
+		})
 	})
 }

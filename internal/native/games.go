@@ -14,6 +14,9 @@ func (d *dashboard) play(g Game) {
 	if !d.signedIn() {
 		return
 	}
+	if !g.Locked {
+		d.addRecent(g.ID)
+	}
 	switch {
 	case g.Locked:
 		d.subscribe()

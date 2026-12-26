@@ -38,6 +38,7 @@ func (d *dashboard) load() {
 		d.applyLook()
 		d.update.Set(got.Update)
 		d.favorites.Set(saved.Favs)
+		d.recent.Set(saved.Recent)
 		d.notes.Set(saved.Notes)
 		lang, _ := got.Settings.Voice["lang"].(string)
 		if lang == "" {

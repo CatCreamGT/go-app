@@ -159,10 +159,11 @@ func (d *dashboard) resetLogin() {
 func (d *dashboard) loginDialog() {
 	ui.DialogBase(d.login.open, func(backdrop, panel ui.Element) {
 		backdrop.Style(s.Background(s.RGBA(0, 0, 0, 0.6)))
-		panel.Style(s.Width(360), s.MaxWidth(s.Fill), s.Padding(24), s.Gap(12), s.Radius(12), s.BorderWidth(1), s.Align(s.Stretch),
+		look := []s.Attr{s.Width(360), s.MaxWidth(s.Fill), s.Padding(24), s.Gap(12), s.Radius(12), s.BorderWidth(1), s.Align(s.Stretch),
 			paint(func(p palette) s.Attr {
 				return s.Of(s.Background(p.card), s.BorderColor(p.line), s.TextColor(p.text))
-			}))
+			})}
+		dialogFrame(backdrop, panel, look, func() {
 		ui.Text(locales.SignIn()).Style(s.FontSize(21), s.FontWeight(s.Bold))
 		ui.Text(locales.LoginNote()).Style(s.FontSize(14))
 		ui.Dynamic(func() {
@@ -170,6 +171,7 @@ func (d *dashboard) loginDialog() {
 		})
 		x := ui.Button("×").Label(locales.Close()).OnClick(func() { d.login.open.Set(false) })
 		x.Style(ghost, s.Position(s.Absolute), s.Top(10), s.Right(10), s.Padding(0, 6), s.FontSize(22))
+		})
 	})
 }
 
@@ -197,22 +199,26 @@ func (d *dashboard) loginFields() {
 	if fault := d.login.fault.Get(); fault != "" {
 		ui.Text(fault).Style(s.FontSize(14))
 	}
-	label, action := locales.SendCode(), d.sendCode
-	ready := strings.TrimSpace(d.login.email.Get()) != ""
-	if sent {
-		label, action = locales.Verify(), d.verifyCode
-		ready = len(d.login.code.Get()) == codeLength
-	}
-	if busy {
-		label = locales.Processing()
-	}
-	off := busy || !ready
-	submit := ui.Button(label).OnClick(action).Disabled(off)
-	submit.Style(s.BorderWidth(0), s.Radius(8), s.Padding(10, 16), s.FontWeight(s.Bold),
-		s.Background(s.Hex("#16a34a")), s.TextColor(s.Hex("#ffffff")))
-	if off {
-		submit.Style(s.Opacity(0.5))
-	}
+	// Dynamic sendiri: kalau isi email dibaca di luar, tiap ketikan membuat ulang
+	// input, fokus hilang, dan keyboard menutup.
+	ui.Dynamic(func() {
+		label, action := locales.SendCode(), d.sendCode
+		ready := strings.TrimSpace(d.login.email.Get()) != ""
+		if sent {
+			label, action = locales.Verify(), d.verifyCode
+			ready = len(d.login.code.Get()) == codeLength
+		}
+		if busy {
+			label = locales.Processing()
+		}
+		off := busy || !ready
+		submit := ui.Button(label).OnClick(action).Disabled(off)
+		submit.Style(s.BorderWidth(0), s.Radius(8), s.Padding(10, 16), s.FontWeight(s.Bold),
+			s.Background(s.Hex("#16a34a")), s.TextColor(s.Hex("#ffffff")))
+		if off {
+			submit.Style(s.Opacity(0.5))
+		}
+	})
 	if sent {
 		ui.Dynamic(func() {
 			label, wait := locales.ChangeEmail(), d.login.wait.Get()

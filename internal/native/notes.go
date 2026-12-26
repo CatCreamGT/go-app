@@ -23,6 +23,7 @@ type Note struct {
 
 type UIState struct {
 	Favs       []string `json:"favs"`
+	Recent     []string `json:"recent"`
 	Notes      []Note   `json:"notes"`
 	KnownGames []string `json:"knownGames"`
 }

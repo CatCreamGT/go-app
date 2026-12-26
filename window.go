@@ -4,6 +4,7 @@ package main
 import (
 	"embed"
 	"log"
+	"runtime"
 	"strings"
 	"time"
 
@@ -67,9 +68,17 @@ func openMain(base string) {
 
 func openPage(base, url string, opts mygo.WindowOptions, open func(string)) *mygo.Window {
 	opts.URL = url
+	// Di Android game ditumpuk di atas app, lengkap dengan bar dan tombol kembali.
+	push := runtime.GOOS == "android"
+	if push {
+		opts.Title, opts.Hidden = "RoLive", true
+	}
 	opts.Page = mygo.PageOptions{Autoplay: mygo.AutoplayAllow, TrustedOrigins: []string{base}}
 	win := mygo.NewWindow(opts)
 	guard(base, win.Page(), open)
+	if main := mainWindow.Load(); push && main != nil {
+		main.Push(win)
+	}
 	return win
 }
 

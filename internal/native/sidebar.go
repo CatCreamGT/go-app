@@ -21,7 +21,12 @@ type navItem struct {
 func muted() s.Attr { return paint(func(p palette) s.Attr { return s.TextColor(p.muted) }) }
 
 func (d *dashboard) item(n navItem, action func()) {
-	b := ui.Button("").Label(n.label).OnClick(action)
+	b := ui.Button("").Label(n.label).OnClick(func() {
+		action()
+		if n.chevron == nil {
+			d.drawer.Set(false)
+		}
+	})
 	b.Style(ghost, s.Width(s.Fill), s.Height(38), s.Padding(0, 14, 0, 0), s.Gap(12), s.Justify(s.Start),
 		paint(func(p palette) s.Attr {
 			if n.page != "" && d.current.Get() == n.page {
