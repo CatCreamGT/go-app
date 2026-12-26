@@ -11,7 +11,7 @@ type UpdateState struct {
 	Error   string `json:"error"`
 }
 
-// Updater disediakan oleh aplikasi desktop. Kosong di mode preview dan tes.
+// Updater disediakan oleh aplikasi desktop. Kosong di tes.
 type Updater interface {
 	State() UpdateState
 	Check() UpdateState

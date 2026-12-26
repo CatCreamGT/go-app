@@ -55,30 +55,6 @@ func (msgs Messages) Unlimited() string {
 	return Catalog.Format(msgs.locale, "unlimited", nil)
 }
 
-// HeroTitle says "Hubungkan TikTok LIVE"
-// in the language the app shows.
-func HeroTitle() string {
-	return Catalog.Say("heroTitle", nil)
-}
-
-// HeroTitle says "Hubungkan TikTok LIVE"
-// in the language of msgs.
-func (msgs Messages) HeroTitle() string {
-	return Catalog.Format(msgs.locale, "heroTitle", nil)
-}
-
-// HeroText says "Masukkan username, lalu mulai live. Game dan alert langsung aktif."
-// in the language the app shows.
-func HeroText() string {
-	return Catalog.Say("heroText", nil)
-}
-
-// HeroText says "Masukkan username, lalu mulai live. Game dan alert langsung aktif."
-// in the language of msgs.
-func (msgs Messages) HeroText() string {
-	return Catalog.Format(msgs.locale, "heroText", nil)
-}
-
 // Connect says "Hubungkan"
 // in the language the app shows.
 func Connect() string {
@@ -295,18 +271,6 @@ func (msgs Messages) PickGame() string {
 	return Catalog.Format(msgs.locale, "pickGame", nil)
 }
 
-// Done says "Selesai"
-// in the language the app shows.
-func Done() string {
-	return Catalog.Say("done", nil)
-}
-
-// Done says "Selesai"
-// in the language of msgs.
-func (msgs Messages) Done() string {
-	return Catalog.Format(msgs.locale, "done", nil)
-}
-
 // Play says "Mulai"
 // in the language the app shows.
 func Play() string {
@@ -401,18 +365,6 @@ func Actions() string {
 // in the language of msgs.
 func (msgs Messages) Actions() string {
 	return Catalog.Format(msgs.locale, "actions", nil)
-}
-
-// VoiceTest says "Suara & Tes"
-// in the language the app shows.
-func VoiceTest() string {
-	return Catalog.Say("voiceTest", nil)
-}
-
-// VoiceTest says "Suara & Tes"
-// in the language of msgs.
-func (msgs Messages) VoiceTest() string {
-	return Catalog.Format(msgs.locale, "voiceTest", nil)
 }
 
 // Preferences says "Preferensi"
@@ -1217,18 +1169,6 @@ func ComingSoon() string {
 // in the language of msgs.
 func (msgs Messages) ComingSoon() string {
 	return Catalog.Format(msgs.locale, "comingSoon", nil)
-}
-
-// CharVoice says "Suara karakter"
-// in the language the app shows.
-func CharVoice() string {
-	return Catalog.Say("charVoice", nil)
-}
-
-// CharVoice says "Suara karakter"
-// in the language of msgs.
-func (msgs Messages) CharVoice() string {
-	return Catalog.Format(msgs.locale, "charVoice", nil)
 }
 
 // Try says "Coba"

@@ -1,5 +1,3 @@
-//go:build !preview
-
 // Location: window.go
 package main
 

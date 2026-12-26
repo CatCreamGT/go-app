@@ -53,8 +53,8 @@ go run ./cmd/tiktok-test nama_akun   # cek baca TikTok LIVE
 2. Game berkomunikasi lewat `window.RoLive` dari `sdk/rolive-sdk.js`.
 3. Jalankan ulang `go run .`.
 
-Game baru otomatis terkunci untuk pelanggan. Daftar game gratis ada di
-`internal/games/games.go`.
+Game baru otomatis terkunci untuk pelanggan. Status gratis diatur di katalog
+backend.
 
 ## Build installer
 

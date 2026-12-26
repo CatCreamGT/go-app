@@ -10,15 +10,14 @@ import (
 // Game adalah isi manifest.json apa adanya, ditambah type dan locked.
 type Game = map[string]any
 
-// free harus sama dengan freeGames di core/plans.json.
-var free = map[string]bool{"gerbang-kota": true}
-
 type Store struct{ files fs.FS }
 
 func NewStore(files fs.FS) *Store { return &Store{files: files} }
 
 // List mengembalikan semua game, urut menurut nama folder.
 func (s *Store) List(subscribed bool) []Game {
+	// Status gratis datang dari katalog server. Tanpa katalog, semua terkunci.
+	catalog, _ := s.files.(interface{ Free(id string) bool })
 	list := []Game{}
 	dirs, _ := fs.ReadDir(s.files, "games")
 	for _, d := range dirs {
@@ -36,7 +35,7 @@ func (s *Store) List(subscribed bool) []Game {
 			}
 		}
 		g["type"] = "web"
-		g["locked"] = !subscribed && !free[d.Name()]
+		g["locked"] = !subscribed && (catalog == nil || !catalog.Free(d.Name()))
 		list = append(list, g)
 	}
 	return list

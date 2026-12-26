@@ -48,8 +48,8 @@ type Update struct {
 }
 
 type VoiceRole struct {
-	ID, Label, LabelEn string
-	Defs               map[string]string
+	ID, Label string
+	Defs      map[string]string
 }
 
 type State struct {
@@ -196,7 +196,6 @@ func (c *Client) Listen(handle func(Message)) {
 		if err != nil {
 			continue
 		}
-		conn.WriteJSON(map[string]string{"t": "hello", "game": ""})
 		for {
 			var m Message
 			if conn.ReadJSON(&m) != nil {

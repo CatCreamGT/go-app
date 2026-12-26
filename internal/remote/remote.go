@@ -49,9 +49,13 @@ type Store struct {
 	base   fs.FS
 	client *http.Client
 
-	load    sync.Mutex
+	// Katalog dan unduhan punya kunci sendiri, supaya membaca manifest tidak
+	// menunggu game lain selesai diunduh.
+	index   sync.Mutex // melindungi pengisian entries
 	entries map[string]entry
-	loaded  map[string]bool
+
+	load   sync.Mutex // satu unduhan game pada satu waktu
+	loaded map[string]bool
 
 	mu    sync.RWMutex
 	files fstest.MapFS
@@ -87,8 +91,6 @@ func (s *Store) Open(name string) (fs.File, error) {
 }
 
 func (s *Store) ensure(name string) error {
-	s.load.Lock()
-	defer s.load.Unlock()
 	if err := s.catalog(); err != nil {
 		return err
 	}
@@ -97,16 +99,31 @@ func (s *Store) ensure(name string) error {
 		return nil
 	}
 	e, ok := s.entries[parts[1]]
-	if !ok || s.loaded[e.ID] {
+	if !ok {
 		return nil
 	}
 	if len(parts) == 3 && (parts[2] == "manifest.json" || parts[2] == "thumb.png") {
 		return nil
 	}
+	s.load.Lock()
+	defer s.load.Unlock()
+	if s.loaded[e.ID] {
+		return nil
+	}
 	return s.game(e)
 }
 
+// Free melaporkan apakah katalog menandai game ini gratis.
+func (s *Store) Free(id string) bool {
+	if err := s.catalog(); err != nil {
+		return false
+	}
+	return s.entries[id].Free
+}
+
 func (s *Store) catalog() error {
+	s.index.Lock()
+	defer s.index.Unlock()
 	if s.entries != nil {
 		return nil
 	}

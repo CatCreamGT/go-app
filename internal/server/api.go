@@ -32,7 +32,6 @@ func (s *server) state(w http.ResponseWriter, _ *http.Request) {
 	lic := s.License.View()
 	reply(w, http.StatusOK, map[string]any{
 		"version":      s.Version,
-		"url":          s.BaseURL,
 		"update":       s.updateState(),
 		"games":        s.Games.List(lic.Active),
 		"license":      lic,
