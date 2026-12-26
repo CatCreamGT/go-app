@@ -1,6 +1,9 @@
 package tts
 
-import "slices"
+import (
+	"math/rand/v2"
+	"slices"
+)
 
 // Preset dan Role sama dengan core/voices.js di app lama.
 type Preset struct {
@@ -57,6 +60,39 @@ func find(id string) (Preset, bool) {
 		return Preset{}, false
 	}
 	return presets[i], true
+}
+
+// Options adalah pilihan suara pengguna, berlaku untuk semua game.
+type Options struct {
+	Default string
+	Random  bool
+	Speed   int
+	Volume  int
+}
+
+// Choose menentukan preset untuk satu ucapan. Suara acak diambil dari bahasa
+// suara default, atau bahasa preset yang diminta game.
+func Choose(requested string, o Options) string {
+	if _, ok := find(o.Default); ok {
+		requested = o.Default
+	}
+	base, ok := find(requested)
+	if !o.Random || !ok {
+		return requested
+	}
+	var same []string
+	for _, p := range presets {
+		if p.Lang == base.Lang {
+			same = append(same, p.ID)
+		}
+	}
+	return same[rand.IntN(len(same))]
+}
+
+// Lang adalah bahasa preset, atau kosong kalau preset tidak dikenal.
+func Lang(id string) string {
+	p, _ := find(id)
+	return p.Lang
 }
 
 // ResolveRoles memilih preset tiap karakter sesuai bahasa.

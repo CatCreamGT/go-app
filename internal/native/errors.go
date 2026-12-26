@@ -1,6 +1,22 @@
 package native
 
 var english = map[string]string{
+	"Warna aplikasi": "App color",
+	"Pilih warna utama tampilan. Perubahan langsung terlihat.": "Pick the main color. Changes apply right away.",
+	"Skala tampilan": "Display scale",
+	"Ubah ukuran semua elemen. 125% cocok untuk layar 2K, 150% untuk 4K.": "Resize everything. 125% suits 2K screens, 150% suits 4K.",
+	"Berlangganan untuk membuka": "Subscribe to unlock",
+	"Safir": "Sapphire",
+	"Zamrud": "Emerald",
+	"Hijau limau": "Lime",
+	"Emas": "Gold",
+	"Merah": "Red",
+	"Merah muda": "Pink",
+	"Ungu": "Purple",
+	"Sesuai karakter": "Per character",
+	"Suara default": "Default voice",
+	"Suara acak": "Random voice",
+	"Kecepatan": "Speed",
 	"JSON tidak valid":                                        "Invalid JSON",
 	"Username TikTok tidak valid":                             "Invalid TikTok username",
 	"username TikTok tidak valid":                             "Invalid TikTok username",

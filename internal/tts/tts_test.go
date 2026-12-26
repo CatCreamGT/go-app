@@ -32,7 +32,7 @@ func TestSpeak(t *testing.T) {
 	e := New()
 	e.url = "ws" + strings.TrimPrefix(srv.URL, "http")
 	for range 2 {
-		audio, err := e.Preset("a <b 😀", "ardi")
+		audio, err := e.Preset("a <b 😀", "ardi", 0, 100)
 		if err != nil || string(audio) != "MP3" {
 			t.Fatal(string(audio), err)
 		}

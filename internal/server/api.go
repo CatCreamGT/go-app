@@ -94,7 +94,7 @@ func (s *server) license(w http.ResponseWriter, err error) {
 
 func (s *server) testAI(w http.ResponseWriter, _ *http.Request) {
 	system, user := "Balas satu kalimat pendek dalam bahasa Indonesia.", "Sapa penonton live."
-	if s.Settings.Voice().Lang == "en" {
+	if s.speechLang() == "en" {
 		system, user = "Reply with one short sentence in English.", "Greet the live audience."
 	}
 	text, err := s.ai.Complete(system, user)

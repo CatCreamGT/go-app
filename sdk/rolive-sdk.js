@@ -279,7 +279,7 @@
     var synth = window.speechSynthesis, voices = [], on = true;
     var refreshers = [], curStop = null;
     var errHandlers = [], lastErrAt = 0;
-    var CFG = { prepareMs: 7000, retry: 0, retryDelayMs: 300, maxText: 220, winFallback: true, lang: 'id' };
+    var CFG = { prepareMs: 15000, retry: 0, retryDelayMs: 300, maxText: 220, winFallback: true, lang: 'id' };
     try {
       if (localStorage.getItem('rolive.voice') === '0') on = false;
       Object.assign(CFG, JSON.parse(localStorage.getItem('rolive.voiceCfg') || '{}'));

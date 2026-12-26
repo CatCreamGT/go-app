@@ -15,19 +15,20 @@ import (
 )
 
 type toolsForm struct {
-	roles                              map[string]*ui.Signal[string]
-	fallback                           *ui.Signal[bool]
+	fallback, random                   *ui.Signal[bool]
+	speed, volume                      *ui.Signal[float64]
 	reply, user, message, gift, amount *ui.Signal[string]
 	playing                            *audio.Player
 	voice                              *ui.Signal[string]
-	showVoice, showAI                  *ui.Signal[bool]
+	showVoice, showAI, picking         *ui.Signal[bool]
 }
 
 func newToolsForm() *toolsForm {
-	return &toolsForm{roles: map[string]*ui.Signal[string]{}, fallback: ui.NewSignal(true),
+	return &toolsForm{fallback: ui.NewSignal(true), random: ui.NewSignal(false),
+		speed: ui.NewSignal(0.0), volume: ui.NewSignal(100.0),
 		reply: ui.NewSignal(""), user: ui.NewSignal("penonton1"), message: ui.NewSignal(""),
 		gift: ui.NewSignal("Rose"), amount: ui.NewSignal("1"),
-		voice: ui.NewSignal("ardi"), showVoice: ui.NewSignal(false), showAI: ui.NewSignal(false)}
+		voice: ui.NewSignal(""), showVoice: ui.NewSignal(false), showAI: ui.NewSignal(false), picking: ui.NewSignal(false)}
 }
 
 func (d *dashboard) voiceLang() string {
@@ -58,29 +59,27 @@ func (d *dashboard) openTools() {
 	d.form.endpoint.Set(ai.Endpoint)
 	d.form.apiKey.Set("")
 	state := d.state.Peek()
-	lang := d.voiceLang()
-	saved, _ := state.Settings.Voice["roles"].(map[string]any)
-	for _, role := range d.voiceRoles() {
-		preset, _ := saved[role.ID].(string)
-		if !slices.ContainsFunc(state.VoiceCatalog.Presets, func(p struct{ ID, Label, Lang string }) bool { return p.ID == preset && p.Lang == lang }) {
-			preset = role.Defs[lang]
-		}
-		if preset == "" {
-			preset = map[string]string{"id": "ardi", "en": "guy"}[lang]
-		}
-		d.tools.roles[role.ID] = ui.NewSignal(preset)
+	preset, _ := state.Settings.Voice["default"].(string)
+	d.tools.voice.Set(preset)
+	d.tools.picking.Set(false)
+	d.tools.random.Set(state.Settings.Voice["random"] == true)
+	speed, _ := state.Settings.Voice["speed"].(float64)
+	d.tools.speed.Set(speed)
+	volume, ok := state.Settings.Voice["volume"].(float64)
+	if !ok {
+		volume = 100
 	}
-	if roles := d.voiceRoles(); len(roles) > 0 {
-		d.tools.voice.Set(d.tools.roles[roles[0].ID].Peek())
-	}
+	d.tools.volume.Set(volume)
 	d.tools.fallback.Set(state.Settings.Voice["fallback"] != false)
 	d.tools.reply.Set("")
 	d.openPage("Suara & Tes")
 }
 
 func (d *dashboard) preview(preset, text string) {
+	body := map[string]any{"preset": preset, "text": text, "preview": true,
+		"speed": int(d.tools.speed.Peek()), "volume": int(d.tools.volume.Peek())}
 	go func() {
-		data, err := d.client.Fetch("/api/tts", map[string]string{"preset": preset, "text": text})
+		data, err := d.client.Fetch("/api/tts", body)
 		var sound *audio.Sound
 		if err == nil {
 			sound, err = audio.DecodeSound(data)
@@ -137,6 +136,62 @@ func (d *dashboard) sendChat() {
 	}
 }
 
+// voicePicker adalah daftar suara dengan bendera bahasanya.
+func (d *dashboard) voicePicker() {
+	presets := d.state.Peek().VoiceCatalog.Presets
+	row := func(id, name, lang string, click func()) {
+		b := ui.Button("").Label(name).OnClick(click)
+		b.Style(ghost, s.Padding(8, 10), s.Gap(8), s.Radius(8), s.Justify(s.Start), s.Shrink(0))
+		b.Children(func() {
+			if lang != "" {
+				flag(lang)
+			}
+			ui.Text(name).Style(s.Grow(1))
+			if id == d.tools.voice.Get() {
+				ui.Box().Style(s.Width(8), s.Height(8), s.Shrink(0), s.Radius(99),
+					paint(func(p palette) s.Attr { return s.Background(p.accent) }))
+			}
+		})
+	}
+	ui.Dynamic(func() {
+		name, lang := d.translate("Sesuai karakter"), ""
+		for _, p := range presets {
+			if p.ID == d.tools.voice.Get() {
+				name, lang = p.Label, p.Lang
+			}
+		}
+		selected := ui.Button("").Label(name).OnClick(func() { d.tools.picking.Set(!d.tools.picking.Peek()) })
+		selected.Style(s.Padding(8, 10), s.Gap(8), s.Radius(8), s.Justify(s.Start))
+		selected.Children(func() {
+			if lang != "" {
+				flag(lang)
+			}
+			ui.Text(name).Style(s.Grow(1))
+			ui.Text("▾")
+		})
+		if !d.tools.picking.Get() {
+			return
+		}
+		choose := func(id string) func() {
+			return func() {
+				d.tools.voice.Set(id)
+				d.tools.picking.Set(false)
+			}
+		}
+		ui.ScrollView().Style(s.Height(200), s.Shrink(0), s.Gap(2), s.Align(s.Stretch)).Children(func() {
+			row("", d.translate("Sesuai karakter"), "", choose(""))
+			for _, group := range []struct{ lang, title string }{{"id", "Indonesia"}, {"en", "English"}} {
+				ui.Text(group.title).Style(s.FontSize(12), s.FontWeight(s.Bold), s.Padding(10, 10, 4, 10), s.Shrink(0), muted())
+				for _, p := range presets {
+					if p.Lang == group.lang {
+						row(p.ID, p.Label, p.Lang, choose(p.ID))
+					}
+				}
+			}
+		})
+	})
+}
+
 func (d *dashboard) toolsPage() {
 	box := func(title string, body func()) {
 		ui.Column().Style(card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
@@ -150,9 +205,11 @@ func (d *dashboard) toolsPage() {
 				paint(func(p palette) s.Attr {
 					return s.Of(s.Background(p.card), s.BorderColor(p.line), s.TextColor(p.text))
 				}))
-			ui.Text(name).Style(title)
+			ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
+				ui.Text(name).Style(title, s.Grow(1))
+				ui.Button("✕").Label(locales.Close()).OnClick(func() { open.Set(false) }).Style(ghost, s.Padding(4, 10))
+			})
 			body()
-			ui.Button(locales.Close()).OnClick(func() { open.Set(false) })
 		})
 	}
 	summary := func(open *ui.Signal[bool], icon, name, text, action string) {
@@ -188,29 +245,37 @@ func (d *dashboard) toolsPage() {
 		})
 	})
 	dialog(d.tools.showVoice, d.translate("Suara NPC"), func() {
-		lang := d.voiceLang()
-		options, names := []string{}, map[string]string{}
-		for _, p := range d.state.Peek().VoiceCatalog.Presets {
-			if p.Lang == lang {
-				options = append(options, p.ID)
-				names[p.ID] = p.Label
-			}
-		}
-		ui.SelectNamed(d.tools.voice, options, func(v string) string { return names[v] })
+		ui.Text(d.translate("Suara default")).Style(s.FontSize(12), muted())
+		d.voicePicker()
+		ui.Switch(d.tools.random, d.translate("Suara acak"))
+		ui.Dynamic(func() {
+			ui.Text(d.translate("Kecepatan") + " " + strconv.Itoa(int(d.tools.speed.Get())) + "%")
+		})
+		ui.Slider(d.tools.speed, -50, 50)
+		ui.Dynamic(func() {
+			ui.Text("Volume " + strconv.Itoa(int(d.tools.volume.Get())))
+		})
+		ui.Slider(d.tools.volume, 0, 100)
 		ui.Button(locales.Try()).OnClick(d.gated(func() {
+			preset := d.tools.voice.Peek()
+			if preset == "" {
+				preset = map[string]string{"id": "ardi", "en": "guy"}[d.voiceLang()]
+			}
 			text := "Halo, ini suara NPC."
-			if lang == "en" {
+			if strings.HasPrefix(preset, "guy") || strings.HasPrefix(preset, "jenny") {
 				text = "Hello, this is the NPC voice."
 			}
-			d.preview(d.tools.voice.Peek(), text)
+			d.preview(preset, text)
 		}))
 		ui.Checkbox(d.tools.fallback, locales.FallbackVoice())
 		ui.PrimaryButton(locales.SaveVoice()).OnClick(d.gated(func() {
-			roles := map[string]string{}
+			roles := map[string]string{} // hapus pilihan lama per karakter
 			for _, role := range d.voiceRoles() {
-				roles[role.ID] = d.tools.voice.Peek()
+				roles[role.ID] = ""
 			}
-			d.saveSettings(map[string]any{"voice": map[string]any{"lang": d.voiceLang(), "fallback": d.tools.fallback.Peek(), "roles": roles}})
+			d.saveSettings(map[string]any{"voice": map[string]any{"fallback": d.tools.fallback.Peek(), "roles": roles,
+				"default": d.tools.voice.Peek(), "random": d.tools.random.Peek(),
+				"speed": int(d.tools.speed.Peek()), "volume": int(d.tools.volume.Peek())}})
 		}))
 	})
 	dialog(d.tools.showAI, "AI", func() {

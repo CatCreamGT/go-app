@@ -28,10 +28,7 @@ func (d *dashboard) setDark(dark bool) {
 	if dark {
 		theme = ui.DarkTheme()
 	}
-	p := lightPalette
-	if dark {
-		p = darkPalette
-	}
+	p := paletteFor(dark, accentID.Peek())
 	theme.Background, theme.Surface, theme.Border = p.bg, p.line, p.line
 	theme.SurfaceHover, theme.SurfacePressed = p.accentBg, p.accentBg
 	theme.Text, theme.TextMuted, theme.Accent = p.text, p.muted, p.accent

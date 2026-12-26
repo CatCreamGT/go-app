@@ -80,10 +80,20 @@ func (s *server) settingsChanged() {
 	}
 }
 
-func (s *server) status() map[string]any {
+// speechLang adalah bahasa NPC: mengikuti suara default kalau dipilih,
+// kalau tidak mengikuti bahasa tampilan.
+func (s *server) speechLang() string {
 	v := s.Settings.Voice()
+	if lang := tts.Lang(v.Default); lang != "" {
+		return lang
+	}
+	return v.Lang
+}
+
+func (s *server) status() map[string]any {
+	v, lang := s.Settings.Voice(), s.speechLang()
 	out := map[string]any{"ai": map[string]any{"provider": s.ai.Provider()}, "voice": map[string]any{
-		"lang": v.Lang, "roles": tts.ResolveRoles(v.Roles, v.Lang), "fallback": v.Fallback}}
+		"lang": lang, "roles": tts.ResolveRoles(v.Roles, lang), "fallback": v.Fallback}}
 	if s.Live != nil {
 		out["tiktok"], _, _ = s.Live.Since(0)
 	}
@@ -203,7 +213,7 @@ const englishNote = "\n\nLANGUAGE: Write every spoken line and any free text in 
 	"Keep JSON keys and fixed decision words exactly as specified above, unchanged."
 
 func (s *server) askAI(c *client, id int, system, user string) {
-	if s.Settings.Voice().Lang == "en" {
+	if s.speechLang() == "en" {
 		system += englishNote
 	}
 	text, err := s.ai.Complete(system, user)

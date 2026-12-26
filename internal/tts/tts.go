@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -48,17 +49,24 @@ func New() *Engine {
 	return &Engine{url: endpoint, cache: map[string][]byte{}, slots: make(chan struct{}, 2)}
 }
 
-// Preset membuat suara dengan preset karakter.
-func (e *Engine) Preset(text, id string) ([]byte, error) {
+// Preset membuat suara dengan preset karakter, ditambah kecepatan dan volume
+// pilihan pengguna.
+func (e *Engine) Preset(text, id string, speed, volume int) ([]byte, error) {
 	p, ok := find(id)
 	if !ok {
 		return nil, errors.New("suara tidak dikenal")
 	}
-	return e.Speak(text, p.voice, p.rate, p.pitch)
+	base, _ := strconv.Atoi(strings.TrimSuffix(p.rate, "%"))
+	rate := fmt.Sprintf("%+d%%", max(-99, min(base+speed, 99)))
+	return e.speak(text, p.voice, rate, p.pitch, max(0, min(volume, 100)))
 }
 
 // Speak mengembalikan audio MP3.
 func (e *Engine) Speak(text, voice, rate, pitch string) ([]byte, error) {
+	return e.speak(text, voice, rate, pitch, 100)
+}
+
+func (e *Engine) speak(text, voice, rate, pitch string, volume int) ([]byte, error) {
 	if !slices.Contains([]string{ardi, gadis, guy, jenny}, voice) {
 		return nil, errors.New("suara tidak dikenal")
 	}
@@ -71,7 +79,7 @@ func (e *Engine) Speak(text, voice, rate, pitch string) ([]byte, error) {
 	if text = speakable(text); text == "" {
 		return nil, errors.New("teks kosong")
 	}
-	key := strings.Join([]string{voice, rate, pitch, text}, "|")
+	key := strings.Join([]string{voice, rate, pitch, strconv.Itoa(volume), text}, "|")
 
 	if audio, ok := e.cached(key); ok {
 		return audio, nil
@@ -79,7 +87,7 @@ func (e *Engine) Speak(text, voice, rate, pitch string) ([]byte, error) {
 	// Satu teks yang macet tidak boleh menahan semua antrean di belakangnya.
 	e.slots <- struct{}{}
 	defer func() { <-e.slots }()
-	audio, err := e.retry(text, voice, rate, pitch)
+	audio, err := e.retry(text, voice, rate, pitch, volume)
 	if err != nil {
 		return nil, err
 	}
@@ -104,9 +112,9 @@ func (e *Engine) cached(key string) ([]byte, bool) {
 }
 
 // retry mengulang dengan koneksi baru, karena server atau jaringan kadang memutus.
-func (e *Engine) retry(text, voice, rate, pitch string) (audio []byte, err error) {
+func (e *Engine) retry(text, voice, rate, pitch string, volume int) (audio []byte, err error) {
 	for i := 1; i <= attempts; i++ {
-		if audio, err = e.synth(text, voice, rate, pitch); err == nil {
+		if audio, err = e.synth(text, voice, rate, pitch, volume); err == nil {
 			return audio, nil
 		}
 		log.Printf("[TTS] gagal (%d/%d): %v", i, attempts, err)
@@ -154,7 +162,7 @@ func (e *Engine) address() string {
 		"&Sec-MS-GEC-Version=2-" + version + "&ConnectionId=" + id()
 }
 
-func (e *Engine) synth(text, voice, rate, pitch string) ([]byte, error) {
+func (e *Engine) synth(text, voice, rate, pitch string, volume int) ([]byte, error) {
 	dialer := websocket.Dialer{HandshakeTimeout: 5 * time.Second, Proxy: http.ProxyFromEnvironment}
 	conn, res, err := dialer.Dial(e.address(), handshake())
 	// Jam komputer meleset membuat token ditolak (403): ikuti jam server, coba sekali lagi.
@@ -171,8 +179,8 @@ func (e *Engine) synth(text, voice, rate, pitch string) ([]byte, error) {
 		return nil, fmt.Errorf("tidak bisa menyambung ke Edge TTS: %w", err)
 	}
 	defer conn.Close()
-	// Balasan pertama ditunggu sebentar saja supaya koneksi macet cepat diulang.
-	conn.SetReadDeadline(time.Now().Add(4 * time.Second))
+	// Batas tunggu balasan, supaya koneksi macet tetap diulang.
+	conn.SetReadDeadline(time.Now().Add(8 * time.Second))
 	conn.SetWriteDeadline(time.Now().Add(4 * time.Second))
 	conn.SetReadLimit(maxAudio)
 
@@ -182,7 +190,7 @@ func (e *Engine) synth(text, voice, rate, pitch string) ([]byte, error) {
 	xml.EscapeText(&safe, []byte(text))
 	ssml := "X-RequestId:" + id() + "\r\nContent-Type:application/ssml+xml\r\nPath:ssml\r\n\r\n" +
 		"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xmlns:mstts='https://www.w3.org/2001/mstts' xml:lang='" + voice[:5] + "'>" +
-		"<voice name='" + voice + "'><prosody pitch='" + pitch + "' rate='" + rate + "' volume='100'>" + safe.String() +
+		"<voice name='" + voice + "'><prosody pitch='" + pitch + "' rate='" + rate + "' volume='" + fmt.Sprintf("%+d%%", volume-100) + "'>" + safe.String() +
 		"</prosody></voice></speak>"
 	for _, msg := range []string{config, ssml} {
 		if err := conn.WriteMessage(websocket.TextMessage, []byte(msg)); err != nil {

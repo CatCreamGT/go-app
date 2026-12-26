@@ -207,7 +207,7 @@ func button(label string, primary bool, action func()) ui.Element {
 	b := ui.Button(label).OnClick(action)
 	b.Style(s.Padding(9, 16), s.Radius(8), s.BorderWidth(1), s.FontWeight(s.Semibold))
 	if primary {
-		b.Style(ui.GradientFill(grad), s.TextColor(s.Hex("#ffffff")), s.BorderColor(s.RGB(0, 0, 0).Alpha(0)))
+		b.Style(gradientFill(), s.TextColor(s.Hex("#ffffff")), s.BorderColor(s.RGB(0, 0, 0).Alpha(0)))
 	} else {
 		b.Style(paint(func(p palette) s.Attr {
 			return s.Of(s.Background(p.card), s.BorderColor(p.line), s.TextColor(p.text))
@@ -419,7 +419,7 @@ func (d *dashboard) gameNews() {
 func (d *dashboard) soon(title string) {
 	ui.ScrollView().Style(s.Grow(1), s.Padding(24, 28, 40), s.Align(s.Stretch)).Children(func() {
 		ui.Column().Style(card, s.MinHeight(320), s.Shrink(0), s.Gap(10), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-			d.badge("spark", 48, s.Of(ui.GradientFill(grad), s.TextColor(s.Hex("#ffffff"))))
+			d.badge("spark", 48, s.Of(gradientFill(), s.TextColor(s.Hex("#ffffff"))))
 			ui.Text(d.translate(title)).Style(s.FontSize(26), s.FontWeight(s.Bold))
 			ui.Text(locales.ComingSoon()).Style(muted())
 		})

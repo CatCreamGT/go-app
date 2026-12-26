@@ -35,6 +35,7 @@ func (d *dashboard) load() {
 			return
 		}
 		d.state.Set(got)
+		d.applyLook()
 		d.update.Set(got.Update)
 		d.favorites.Set(saved.Favs)
 		d.notes.Set(saved.Notes)

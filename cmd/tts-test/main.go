@@ -9,7 +9,7 @@ import (
 )
 
 func main() {
-	audio, err := tts.New().Preset("Halo, ini tes suara.", "ardi")
+	audio, err := tts.New().Preset("Halo, ini tes suara.", "ardi", 0, 100)
 	if err != nil {
 		log.Fatal(err)
 	}

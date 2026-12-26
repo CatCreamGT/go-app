@@ -12,7 +12,7 @@ func (d *dashboard) connectButton(label string, click ...func()) {
 		action = click[0]
 	}
 	b := ui.Button("").Label(label).OnClick(action)
-	b.Style(s.Height(34), s.Padding(0, 16), s.Gap(8), s.Radius(8), s.BorderWidth(0), s.TextColor(s.Hex("#ffffff")), ui.GradientFill(grad))
+	b.Style(s.Height(34), s.Padding(0, 16), s.Gap(8), s.Radius(8), s.BorderWidth(0), s.TextColor(s.Hex("#ffffff")), gradientFill())
 	b.Children(func() {
 		d.icons.show("live")
 		ui.Text(label).Style(s.FontWeight(s.Bold))

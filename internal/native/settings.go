@@ -51,6 +51,7 @@ func field(value *ui.Signal[string], hint string) *ui.TextInputElement {
 
 func (d *dashboard) settings() {
 	d.gamePage(func() {
+		d.lookSettings()
 		ui.Column().Style(card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
 			d.cardTitle("live", d.translate("Akun TikTok"))
 			ui.Text(d.translate("Simpan username TikTok kamu. Kamu bisa terhubung ke live dari sini atau dari bar atas.")).Style(muted())

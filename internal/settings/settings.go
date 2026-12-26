@@ -36,6 +36,11 @@ type Voice struct {
 	Lang     string            `json:"lang"`
 	Roles    map[string]string `json:"roles"`
 	Fallback bool              `json:"fallback"`
+	// Default dipakai semua karakter di semua game. Kosong = ikut karakter.
+	Default string `json:"default"`
+	Random  bool   `json:"random"` // tiap ucapan memakai suara berbeda
+	Speed   int    `json:"speed"`  // tambahan kecepatan, persen
+	Volume  int    `json:"volume"` // 0 sampai 100
 }
 
 // AI adalah pengaturan penyedia AI. APIKey tersimpan terenkripsi.
@@ -66,7 +71,7 @@ type data struct {
 func defaults() data {
 	return data{
 		AI:           AI{Provider: "lokal", Model: defaultModel, Endpoint: defaultEndpoint},
-		Voice:        Voice{Lang: "id", Roles: map[string]string{}, Fallback: true},
+		Voice:        Voice{Lang: "id", Roles: map[string]string{}, Fallback: true, Volume: 100},
 		Mapping:      map[string]map[string]Action{},
 		GameSettings: map[string]Values{},
 	}
@@ -210,6 +215,10 @@ func (d *data) apply(patch map[string]json.RawMessage) error {
 			Lang     *string           `json:"lang"`
 			Fallback *bool             `json:"fallback"`
 			Roles    map[string]string `json:"roles"`
+			Default  *string           `json:"default"`
+			Random   *bool             `json:"random"`
+			Speed    *int              `json:"speed"`
+			Volume   *int              `json:"volume"`
 		}
 		if err := json.Unmarshal(raw, &v); err != nil {
 			return err
@@ -222,6 +231,21 @@ func (d *data) apply(patch map[string]json.RawMessage) error {
 		}
 		if v.Fallback != nil {
 			d.Voice.Fallback = *v.Fallback
+		}
+		if v.Default != nil {
+			if *v.Default != "" && !presetRe.MatchString(*v.Default) {
+				return errors.New("suara tidak valid")
+			}
+			d.Voice.Default = *v.Default
+		}
+		if v.Random != nil {
+			d.Voice.Random = *v.Random
+		}
+		if v.Speed != nil {
+			d.Voice.Speed = max(-50, min(*v.Speed, 50))
+		}
+		if v.Volume != nil {
+			d.Voice.Volume = max(0, min(*v.Volume, 100))
 		}
 		for role, preset := range v.Roles {
 			switch {
