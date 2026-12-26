@@ -17,6 +17,7 @@ func (d *dashboard) homePage() {
 	ui.ScrollView().Style(s.Grow(1), s.Padding(12), s.Gap(12), s.Align(s.Stretch)).Children(func() {
 		pageTitle(locales.Home())
 		d.connectCard()
+		d.mobileStats()
 		d.recentGames()
 	})
 }
