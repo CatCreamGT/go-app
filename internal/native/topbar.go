@@ -2,6 +2,7 @@
 package native
 
 import (
+	"rolive/internal/native/kit"
 	"rolive/locales"
 
 	s "github.com/egoist/mygo/style"
@@ -17,8 +18,8 @@ func (d *dashboard) topbar() {
 			if d.tiktok.Get().State == "live" {
 				label = "Live"
 			}
-			ui.Text("● "+label).Style(s.Padding(5, 12), s.Radius(99), paint(func(p palette) s.Attr {
-				return s.Of(s.Background(p.card), s.TextColor(p.muted))
+			ui.Text("● "+label).Style(s.Padding(5, 12), s.Radius(99), kit.Paint(func(p kit.Palette) s.Attr {
+				return s.Of(s.Background(p.Card), s.TextColor(p.Muted))
 			}))
 		})
 		ui.Dynamic(func() {
@@ -34,7 +35,7 @@ func (d *dashboard) topbar() {
 				}
 				ui.TextInput(d.name).Placeholder("@username").OnSubmit(d.connect).Style(s.Width(180), s.Height(38))
 				d.connectButton(locales.Connect())
-				ui.Button("×").Label(locales.Close()).OnClick(func() { d.connectOpen.Set(false) }).Style(ghost, s.FontSize(20))
+				ui.Button("×").Label(locales.Close()).OnClick(func() { d.connectOpen.Set(false) }).Style(kit.Ghost, s.FontSize(20))
 			})
 		})
 		ui.Box().Style(s.Grow(1))
@@ -56,7 +57,7 @@ func (d *dashboard) topbar() {
 					d.subscribe()
 				}
 			}).
-				Style(s.BorderWidth(0), s.Radius(8), s.Padding(9, 16), s.TextColor(s.Hex("#ffffff")), gradientFill())
+				Style(s.BorderWidth(0), s.Radius(8), s.Padding(9, 16), s.TextColor(s.Hex("#ffffff")), kit.GradientFill())
 			d.account()
 		})
 	})
@@ -64,7 +65,7 @@ func (d *dashboard) topbar() {
 
 func (d *dashboard) languageMenu() {
 	button := ui.Button("").Label(locales.Language()).OnClick(func() { d.langOpen.Set(!d.langOpen.Peek()) })
-	button.Style(ghost, s.Padding(8))
+	button.Style(kit.Ghost, s.Padding(8))
 	button.Children(func() {
 		ui.Dynamic(func() {
 			lang, _ := d.state.Get().Settings.Voice["lang"].(string)
@@ -78,7 +79,7 @@ func (d *dashboard) languageMenu() {
 				d.langOpen.Set(false)
 				d.setLang(item[0])
 			})
-			choice.Style(ghost, s.Width(s.Fill), s.Gap(10), s.Justify(s.Start))
+			choice.Style(kit.Ghost, s.Width(s.Fill), s.Gap(10), s.Justify(s.Start))
 			choice.Children(func() {
 				flag(item[0])
 				ui.Text(item[1])
@@ -88,11 +89,11 @@ func (d *dashboard) languageMenu() {
 }
 
 func (d *dashboard) themeButton() {
-	theme := ui.Button("").Label(locales.ChangeTheme()).OnClick(func() { d.setDark(!isDark.Peek()) })
-	theme.Style(ghost, s.Padding(8))
+	theme := ui.Button("").Label(locales.ChangeTheme()).OnClick(func() { d.setDark(!kit.IsDark.Peek()) })
+	theme.Style(kit.Ghost, s.Padding(8))
 	theme.Children(func() {
 		ui.Dynamic(func() {
-			if isDark.Get() {
+			if kit.IsDark.Get() {
 				d.icons.show("sun")
 			} else {
 				d.icons.show("moon")

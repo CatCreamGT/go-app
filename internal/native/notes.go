@@ -3,6 +3,7 @@ package native
 import (
 	"encoding/json"
 	"regexp"
+	"rolive/internal/native/kit"
 	"slices"
 	"strings"
 	"time"
@@ -122,8 +123,8 @@ func toasts() {
 		v.Style(s.Position(s.Absolute), s.Right(16), s.Bottom(16), s.Width(340), s.Gap(8), s.Align(s.Stretch))
 	}, func(t ui.ToastParts) {
 		t.Root.Style(s.Padding(12, 14), s.Gap(4), s.Radius(12), s.BorderWidth(1),
-			paint(func(p palette) s.Attr {
-				return s.Of(s.Background(p.card), s.BorderColor(p.line), s.TextColor(p.text))
+			kit.Paint(func(p kit.Palette) s.Attr {
+				return s.Of(s.Background(p.Card), s.BorderColor(p.Line), s.TextColor(p.Text))
 			}))
 		t.Root.Children(func() {
 			title := ui.Text(t.Title).Style(s.FontWeight(s.Bold))
@@ -131,7 +132,7 @@ func toasts() {
 				title.Style(s.TextColor(s.Hex("#ef4444")))
 			}
 			if t.Description != "" {
-				ui.Text(t.Description).Style(s.FontSize(12), muted())
+				ui.Text(t.Description).Style(s.FontSize(12), kit.Muted())
 			}
 		})
 	})

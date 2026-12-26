@@ -3,6 +3,7 @@ package native
 
 import (
 	"fmt"
+	"rolive/internal/native/kit"
 
 	"rolive/locales"
 
@@ -39,15 +40,15 @@ func (d *dashboard) stats() {
 				{"Viewers", fmt.Sprint(tk.Viewers), locales.Watching()},
 				{"Likes", fmt.Sprint(d.likes.Get()), locales.SessionTotal()},
 			} {
-				ui.Column().Style(card, s.Grow(1)).Children(func() {
+				ui.Column().Style(kit.Card, s.Grow(1)).Children(func() {
 					ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
-						d.badge([]string{"link", "users", "spark"}[i], 34, paint(func(p palette) s.Attr {
-							return s.Of(s.Background(p.accentBg), s.TextColor(p.accent))
+						d.badge([]string{"link", "users", "spark"}[i], 34, kit.Paint(func(p kit.Palette) s.Attr {
+							return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent))
 						}))
-						ui.Text(stat[0]).Style(muted())
+						ui.Text(stat[0]).Style(kit.Muted())
 					})
 					ui.Text(stat[1]).Style(s.FontSize(24), s.FontWeight(s.Bold))
-					ui.Text(stat[2]).Style(muted())
+					ui.Text(stat[2]).Style(kit.Muted())
 				})
 			}
 		})

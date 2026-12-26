@@ -3,6 +3,7 @@ package native
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+	"rolive/internal/native/kit"
 )
 
 var flags = map[string]*ui.SVG{
@@ -24,7 +25,7 @@ func flag(lang string) {
 		svg = flags["id"]
 	}
 	ui.Box().Style(s.Width(20), s.Height(20), s.Shrink(0), s.Radius(99),
-		paint(func(p palette) s.Attr { return s.Of(s.BorderWidth(1), s.BorderColor(p.line)) })).Children(func() {
+		kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.BorderWidth(1), s.BorderColor(p.Line)) })).Children(func() {
 		ui.Image(svg).Fit(ui.Cover).Style(s.Width(18), s.Height(18), s.Radius(99))
 	})
 }

@@ -2,6 +2,7 @@ package native
 
 import (
 	"encoding/json"
+	"rolive/internal/native/kit"
 	"slices"
 	"strconv"
 	"strings"
@@ -78,55 +79,47 @@ func (d *dashboard) openTools() {
 func (d *dashboard) preview(preset, text string) {
 	body := map[string]any{"preset": preset, "text": text, "preview": true,
 		"speed": int(d.tools.speed.Peek()), "volume": int(d.tools.volume.Peek())}
-	go func() {
+	var sound *audio.Sound
+	d.request(func() error {
 		data, err := d.client.Fetch("/api/tts", body)
-		var sound *audio.Sound
 		if err == nil {
 			sound, err = audio.DecodeSound(data)
 		}
-		d.ctx.Post(func() {
-			if err != nil {
-				d.fail(err.Error())
-				return
-			}
-			if d.tools.playing != nil {
-				d.tools.playing.Pause()
-			}
-			d.tools.playing = sound.Play()
-		})
-	}()
+		return err
+	}, func() {
+		if d.tools.playing != nil {
+			d.tools.playing.Pause()
+		}
+		d.tools.playing = sound.Play()
+	})
 }
 
 func (d *dashboard) testAI() {
 	d.tools.reply.Set(locales.WaitingAi())
-	go func() {
+	var answer struct{ Text string }
+	d.async(func() error {
 		data, err := d.client.Fetch("/api/ai/test", map[string]string{})
-		var answer struct{ Text string }
 		if err == nil {
 			err = json.Unmarshal(data, &answer)
 		}
-		d.ctx.Post(func() {
-			if err != nil {
-				d.tools.reply.Set("")
-				d.fail(err.Error())
-				return
-			}
-			if answer.Text == "" {
-				answer.Text = locales.LocalMode()
-			}
-			d.tools.reply.Set(answer.Text)
-			d.toast("", locales.TestAi(), answer.Text)
-		})
-	}()
+		return err
+	}, func(err error) {
+		if err != nil {
+			d.tools.reply.Set("")
+			d.fail(err.Error())
+			return
+		}
+		if answer.Text == "" {
+			answer.Text = locales.LocalMode()
+		}
+		d.tools.reply.Set(answer.Text)
+		d.toast("", locales.TestAi(), answer.Text)
+	})
 }
 
 func (d *dashboard) simulate(event map[string]any) {
 	event["senderUid"], event["sender"] = d.tools.user.Peek(), d.tools.user.Peek()
-	go func() {
-		if err := d.client.Post("/api/simulate", event); err != nil {
-			d.ctx.Post(func() { d.fail(err.Error()) })
-		}
-	}()
+	d.request(func() error { return d.client.Post("/api/simulate", event) }, nil)
 }
 
 func (d *dashboard) sendChat() {
@@ -141,7 +134,7 @@ func (d *dashboard) voicePicker() {
 	presets := d.state.Peek().VoiceCatalog.Presets
 	row := func(id, name, lang string, click func()) {
 		b := ui.Button("").Label(name).OnClick(click)
-		b.Style(ghost, s.Padding(8, 10), s.Gap(8), s.Radius(8), s.Justify(s.Start), s.Shrink(0))
+		b.Style(kit.Ghost, s.Padding(8, 10), s.Gap(8), s.Radius(8), s.Justify(s.Start), s.Shrink(0))
 		b.Children(func() {
 			if lang != "" {
 				flag(lang)
@@ -149,7 +142,7 @@ func (d *dashboard) voicePicker() {
 			ui.Text(name).Style(s.Grow(1))
 			if id == d.tools.voice.Get() {
 				ui.Box().Style(s.Width(8), s.Height(8), s.Shrink(0), s.Radius(99),
-					paint(func(p palette) s.Attr { return s.Background(p.accent) }))
+					kit.Paint(func(p kit.Palette) s.Attr { return s.Background(p.Accent) }))
 			}
 		})
 	}
@@ -181,7 +174,7 @@ func (d *dashboard) voicePicker() {
 		ui.ScrollView().Style(s.Height(200), s.Shrink(0), s.Gap(2), s.Align(s.Stretch)).Children(func() {
 			row("", d.translate("Sesuai karakter"), "", choose(""))
 			for _, group := range []struct{ lang, title string }{{"id", "Indonesia"}, {"en", "English"}} {
-				ui.Text(group.title).Style(s.FontSize(12), s.FontWeight(s.Bold), s.Padding(10, 10, 4, 10), s.Shrink(0), muted())
+				ui.Text(group.title).Style(s.FontSize(12), s.FontWeight(s.Bold), s.Padding(10, 10, 4, 10), s.Shrink(0), kit.Muted())
 				for _, p := range presets {
 					if p.Lang == group.lang {
 						row(p.ID, p.Label, p.Lang, choose(p.ID))
@@ -194,7 +187,7 @@ func (d *dashboard) voicePicker() {
 
 func (d *dashboard) toolsPage() {
 	box := func(title string, body func()) {
-		ui.Column().Style(card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
+		ui.Column().Style(kit.Card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
 			ui.Text(title).Style(s.FontWeight(s.Bold))
 			body()
 		})
@@ -202,21 +195,21 @@ func (d *dashboard) toolsPage() {
 	dialog := func(open *ui.Signal[bool], name string, body func()) {
 		ui.Dialog(open, func(panel ui.Element) {
 			panel.Style(s.Width(460), s.Padding(20), s.Gap(10), s.Radius(14), s.Align(s.Stretch),
-				paint(func(p palette) s.Attr {
-					return s.Of(s.Background(p.card), s.BorderColor(p.line), s.TextColor(p.text))
+				kit.Paint(func(p kit.Palette) s.Attr {
+					return s.Of(s.Background(p.Card), s.BorderColor(p.Line), s.TextColor(p.Text))
 				}))
 			ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
-				ui.Text(name).Style(title, s.Grow(1))
-				ui.Button("✕").Label(locales.Close()).OnClick(func() { open.Set(false) }).Style(ghost, s.Padding(4, 10))
+				ui.Text(name).Style(kit.Title, s.Grow(1))
+				ui.Button("✕").Label(locales.Close()).OnClick(func() { open.Set(false) }).Style(kit.Ghost, s.Padding(4, 10))
 			})
 			body()
 		})
 	}
 	summary := func(open *ui.Signal[bool], icon, name, text, action string) {
-		ui.Column().Style(card, s.Grow(1), s.Width(0), s.Gap(10), s.Align(s.Start)).Children(func() {
-			d.badge(icon, 40, paint(func(p palette) s.Attr { return s.Of(s.Background(p.accentBg), s.TextColor(p.accent)) }))
-			ui.Text(name).Style(title)
-			ui.Text(text).Style(s.FontSize(13), muted())
+		ui.Column().Style(kit.Card, s.Grow(1), s.Width(0), s.Gap(10), s.Align(s.Start)).Children(func() {
+			d.badge(icon, 40, kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) }))
+			ui.Text(name).Style(kit.Title)
+			ui.Text(text).Style(s.FontSize(13), kit.Muted())
 			ui.Button(action + " →").OnClick(d.gated(func() { open.Set(true) }))
 		})
 	}
@@ -245,7 +238,7 @@ func (d *dashboard) toolsPage() {
 		})
 	})
 	dialog(d.tools.showVoice, d.translate("Suara NPC"), func() {
-		ui.Text(d.translate("Suara default")).Style(s.FontSize(12), muted())
+		ui.Text(d.translate("Suara default")).Style(s.FontSize(12), kit.Muted())
 		d.voicePicker()
 		ui.Switch(d.tools.random, d.translate("Suara acak"))
 		ui.Dynamic(func() {

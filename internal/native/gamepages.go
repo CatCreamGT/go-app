@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"net/http"
+	"rolive/internal/native/kit"
 	"slices"
 	"strconv"
 	"strings"
@@ -49,21 +50,9 @@ func (d *dashboard) gamePage(body func()) {
 		}
 		ui.Dynamic(func() {
 			d.state.Get() // follow the language
-			pageHead(d.translate(title), d.translate(note))
+			kit.PageHead(d.translate(title), d.translate(note))
 		})
 		body()
-	})
-}
-
-// pageHead is the title of a page with the line under it.
-func pageHead(title, note string) {
-	ui.Column().Style(s.Shrink(0), s.Gap(6), s.Align(s.Stretch)).Children(func() {
-		ui.Text(title).Style(s.FontSize(26), s.FontWeight(s.Bold))
-		if note != "" {
-			ui.Text(note).Style(muted())
-		}
-		ui.Box().Style(s.Height(1), s.Shrink(0), s.Margin(14, 0, 0, 0),
-			paint(func(p palette) s.Attr { return s.Background(p.line) }))
 	})
 }
 
@@ -110,7 +99,7 @@ func (d *dashboard) arcade() {
 				}
 			}
 			if len(games) == 0 {
-				ui.Text(locales.NoGames()).Style(muted())
+				ui.Text(locales.NoGames()).Style(kit.Muted())
 				return
 			}
 			for i := 0; i < len(games); i += 3 {
@@ -138,13 +127,13 @@ func (d *dashboard) launch(url string) {
 func (d *dashboard) detail(g Game, form *gameForm) {
 	ui.Row().Style(s.Gap(8), s.Align(s.Center), s.Shrink(0), s.FontSize(13)).Children(func() {
 		back := ui.Button("‹ " + locales.Games()).OnClick(func() { d.game.Set(nil) })
-		back.Style(ghost, s.Padding(2, 4), s.FontWeight(s.Semibold), muted())
-		ui.Text("/").Style(muted())
+		back.Style(kit.Ghost, s.Padding(2, 4), s.FontWeight(s.Semibold), kit.Muted())
+		ui.Text("/").Style(kit.Muted())
 		ui.Text(g.Name).Style(s.FontWeight(s.Bold))
 	})
-	ui.Row().Style(card, s.Padding(16), s.Shrink(0), s.Gap(20), s.Align(s.Center)).Children(func() {
+	ui.Row().Style(kit.Card, s.Padding(16), s.Shrink(0), s.Gap(20), s.Align(s.Center)).Children(func() {
 		ui.Box().Style(s.Width(400), s.Height(225), s.Radius(10), s.Align(s.Center), s.Justify(s.Center),
-			paint(func(p palette) s.Attr { return s.Background(p.accentBg) })).Children(func() {
+			kit.Paint(func(p kit.Palette) s.Attr { return s.Background(p.AccentBG) })).Children(func() {
 			if bitmap := d.thumbs.Get()[g.ID]; bitmap != nil {
 				ui.Image(bitmap).Fit(ui.Cover).Style(s.Width(400), s.Height(225), s.Radius(10))
 			} else if g.Name != "" {
@@ -155,7 +144,7 @@ func (d *dashboard) detail(g Game, form *gameForm) {
 				color = s.Hex("#ffc83d")
 			}
 			star := ui.Button("★").Label("Favorit").OnClick(d.gated(func() { d.toggleFavorite(g.ID) }))
-			star.Style(ghost, s.Position(s.Absolute), s.Top(8), s.Right(8), s.Width(30), s.Height(30), s.Padding(0),
+			star.Style(kit.Ghost, s.Position(s.Absolute), s.Top(8), s.Right(8), s.Width(30), s.Height(30), s.Padding(0),
 				s.Radius(99), s.FontSize(15), s.Background(s.RGB(0, 0, 0).Alpha(0.38)), s.TextColor(color))
 		})
 		ui.Column().Style(s.Grow(1), s.Width(0), s.Gap(8), s.Align(s.Start)).Children(func() {
@@ -164,29 +153,29 @@ func (d *dashboard) detail(g Game, form *gameForm) {
 			if g.Aspect != "" {
 				meta += " · " + locales.Screen() + " " + g.Aspect
 			}
-			ui.Text(meta).Style(s.FontSize(13), muted())
+			ui.Text(meta).Style(s.FontSize(13), kit.Muted())
 			if len(g.Tags) > 0 {
 				ui.Row().Style(s.Gap(6), s.Wrap(true)).Children(func() {
 					for _, tag := range g.Tags {
 						ui.Text(d.translate(tag)).Style(s.FontSize(12), s.Padding(2, 10), s.Radius(99),
-							paint(func(p palette) s.Attr { return s.Of(s.Background(p.accentBg), s.TextColor(p.accent)) }))
+							kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) }))
 					}
 				})
 			}
-			ui.Text(d.translate(g.Description)).Style(s.FontSize(14), muted())
+			ui.Text(d.translate(g.Description)).Style(s.FontSize(14), kit.Muted())
 			url := g.URL
 			if g.Type != "roblox" {
 				url = "/games/" + g.ID + "/" + g.Entry
 			}
 			ui.Row().Style(s.Gap(8), s.Wrap(true), s.Margin(6, 0, 0, 0)).Children(func() {
 				if g.Locked {
-					button(locales.SubscribeToPlay(), true, d.gated(d.subscribe))
+					kit.Button(locales.SubscribeToPlay(), true, d.gated(d.subscribe))
 					return
 				}
-				button(locales.StartGame(), true, d.gated(func() { d.launch(url) }))
+				kit.Button(locales.StartGame(), true, d.gated(func() { d.launch(url) }))
 				if g.Type == "web" {
-					button(locales.OpenOverlay(), false, d.gated(func() { d.launch(url + "?overlay=1") }))
-					button(locales.CopyObs(), false, d.gated(func() {
+					kit.Button(locales.OpenOverlay(), false, d.gated(func() { d.launch(url + "?overlay=1") }))
+					kit.Button(locales.CopyObs(), false, d.gated(func() {
 						mygo.Clipboard.WriteText(d.client.base + url + "?overlay=1")
 						d.toast("", locales.Success(), locales.Copied())
 					}))
@@ -202,24 +191,10 @@ func (d *dashboard) detail(g Game, form *gameForm) {
 	}
 }
 
-// button is the React ".btn", blue when primary.
-func button(label string, primary bool, action func()) ui.Element {
-	b := ui.Button(label).OnClick(action)
-	b.Style(s.Padding(9, 16), s.Radius(8), s.BorderWidth(1), s.FontWeight(s.Semibold))
-	if primary {
-		b.Style(gradientFill(), s.TextColor(s.Hex("#ffffff")), s.BorderColor(s.RGB(0, 0, 0).Alpha(0)))
-	} else {
-		b.Style(paint(func(p palette) s.Attr {
-			return s.Of(s.Background(p.card), s.BorderColor(p.line), s.TextColor(p.text))
-		}))
-	}
-	return b
-}
-
 func (d *dashboard) cardTitle(icon, text string) {
 	ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
 		d.icons.show(icon)
-		ui.Text(text).Style(title)
+		ui.Text(text).Style(kit.Title)
 	})
 }
 
@@ -243,7 +218,7 @@ func (d *dashboard) gameSettings(g Game, form *gameForm) {
 		}
 		return out
 	}
-	ui.Column().Style(card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
+	ui.Column().Style(kit.Card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
 		d.cardTitle("gear", locales.GameSettings())
 		ui.Row().Style(s.Gap(14), s.Wrap(true), s.Align(s.Start)).Children(func() {
 			for _, def := range g.Settings {
@@ -252,7 +227,7 @@ func (d *dashboard) gameSettings(g Game, form *gameForm) {
 					continue
 				}
 				ui.Column().Style(s.Width(220), s.Grow(1), s.Gap(4), s.Align(s.Stretch)).Children(func() {
-					ui.Text(d.translate(def.Label)).Style(s.FontSize(12), muted())
+					ui.Text(d.translate(def.Label)).Style(s.FontSize(12), kit.Muted())
 					if def.Type == "select" {
 						options, names := []string{}, map[string]string{}
 						for _, o := range def.Options {
@@ -264,22 +239,22 @@ func (d *dashboard) gameSettings(g Game, form *gameForm) {
 						field(form.texts[key], "")
 					}
 					if def.Hint != "" {
-						ui.Text(d.translate(def.Hint)).Style(s.FontSize(12), muted())
+						ui.Text(d.translate(def.Hint)).Style(s.FontSize(12), kit.Muted())
 					}
 				})
 			}
 		})
 		for _, def := range g.Settings {
 			if def.Type == "boolean" {
-				divider()
+				kit.Divider()
 				ui.Switch(form.bools["set."+def.ID], d.translate(def.Label))
 			}
 		}
 		ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
-			button(locales.SaveSettingsBtn(), true, d.gated(func() {
+			kit.Button(locales.SaveSettingsBtn(), true, d.gated(func() {
 				d.saveSettings(map[string]any{"gameSettings": map[string]any{g.ID: values()}})
 			}))
-			button(locales.Restore(), false, d.gated(func() {
+			kit.Button(locales.Restore(), false, d.gated(func() {
 				for _, def := range g.Settings {
 					key := "set." + def.ID
 					if def.Type == "boolean" {
@@ -303,16 +278,16 @@ func (d *dashboard) gameSettings(g Game, form *gameForm) {
 				}
 			})
 		})
-		ui.Text(locales.SettingsNote()).Style(s.FontSize(11), muted())
+		ui.Text(locales.SettingsNote()).Style(s.FontSize(11), kit.Muted())
 	})
 }
 
 func (d *dashboard) gameGifts(g Game, form *gameForm) {
-	ui.Column().Style(card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
+	ui.Column().Style(kit.Card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
 		d.cardTitle("gift", locales.ActionsGifts())
 		for i, a := range g.Actions {
 			if i > 0 {
-				divider()
+				kit.Divider()
 			}
 			ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
 				ui.Text(d.translate(a.Label)).Style(s.Grow(1))
@@ -322,7 +297,7 @@ func (d *dashboard) gameGifts(g Game, form *gameForm) {
 			})
 		}
 		ui.Row().Children(func() {
-			button(locales.SaveGifts(), true, d.gated(func() {
+			kit.Button(locales.SaveGifts(), true, d.gated(func() {
 				mapping := maps.Clone(d.state.Peek().Settings.Mapping)
 				if mapping == nil {
 					mapping = map[string]map[string]GiftRow{}
@@ -376,13 +351,13 @@ func (d *dashboard) gameNews() {
 			items := d.news.Get()
 			switch {
 			case d.newsFailed.Get():
-				ui.Text(locales.NewsFailed()).Style(muted())
+				ui.Text(locales.NewsFailed()).Style(kit.Muted())
 				return
 			case items == nil:
-				ui.Text(locales.Loading()).Style(muted())
+				ui.Text(locales.Loading()).Style(kit.Muted())
 				return
 			case len(items) == 0:
-				ui.Text(locales.NoNews()).Style(muted())
+				ui.Text(locales.NoNews()).Style(kit.Muted())
 				return
 			}
 			en := d.state.Get().Settings.Voice["lang"] == "en"
@@ -401,12 +376,12 @@ func (d *dashboard) gameNews() {
 				if en && n.BodyEn != "" {
 					body = n.BodyEn
 				}
-				ui.Column().Style(card, s.Shrink(0), s.Gap(8), s.Align(s.Start)).Children(func() {
+				ui.Column().Style(kit.Card, s.Shrink(0), s.Gap(8), s.Align(s.Start)).Children(func() {
 					if strings.HasPrefix(n.Image, "https://") {
 						netimage.Image(n.Image).Style(s.Width(420), s.Height(236), s.Radius(10))
 					}
 					ui.Text(title).Style(s.FontWeight(s.Bold))
-					ui.Text(body).Style(muted())
+					ui.Text(body).Style(kit.Muted())
 					if slices.ContainsFunc(d.state.Get().Games, func(g Game) bool { return g.ID == n.Game }) {
 						ui.Button(locales.ViewGame()).OnClick(d.gated(func() { d.openGame(n.Game) }))
 					}
@@ -418,10 +393,10 @@ func (d *dashboard) gameNews() {
 
 func (d *dashboard) soon(title string) {
 	ui.ScrollView().Style(s.Grow(1), s.Padding(24, 28, 40), s.Align(s.Stretch)).Children(func() {
-		ui.Column().Style(card, s.MinHeight(320), s.Shrink(0), s.Gap(10), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-			d.badge("spark", 48, s.Of(gradientFill(), s.TextColor(s.Hex("#ffffff"))))
+		ui.Column().Style(kit.Card, s.MinHeight(320), s.Shrink(0), s.Gap(10), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+			d.badge("spark", 48, s.Of(kit.GradientFill(), s.TextColor(s.Hex("#ffffff"))))
 			ui.Text(d.translate(title)).Style(s.FontSize(26), s.FontWeight(s.Bold))
-			ui.Text(locales.ComingSoon()).Style(muted())
+			ui.Text(locales.ComingSoon()).Style(kit.Muted())
 		})
 	})
 }

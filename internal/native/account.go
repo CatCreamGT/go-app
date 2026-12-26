@@ -4,6 +4,7 @@ package native
 import (
 	"fmt"
 	"math"
+	"rolive/internal/native/kit"
 	"strings"
 	"time"
 
@@ -37,14 +38,14 @@ func (d *dashboard) account() {
 	})
 	ui.Popover(button, open, func(panel ui.Element) {
 		panel.Style(s.Width(280), s.Padding(6), s.Gap(2), s.Radius(12), s.Align(s.Stretch),
-			paint(func(p palette) s.Attr {
-				return s.Of(s.Background(p.card), s.BorderColor(p.line), s.TextColor(p.text))
+			kit.Paint(func(p kit.Palette) s.Attr {
+				return s.Of(s.Background(p.Card), s.BorderColor(p.Line), s.TextColor(p.Text))
 			}))
 		ui.Row().Style(s.Gap(10), s.Padding(10), s.Align(s.Center)).Children(func() {
 			avatar(name, 36)
 			ui.Column().Style(s.Grow(1)).Children(func() {
 				ui.Text(name).Style(s.FontWeight(s.Bold))
-				ui.Text(license.Email).Style(s.FontSize(12), muted())
+				ui.Text(license.Email).Style(s.FontSize(12), kit.Muted())
 			})
 		})
 		days := int(math.Ceil(time.Until(time.UnixMilli(license.ExpiresAt)).Hours() / 24))
@@ -56,19 +57,19 @@ func (d *dashboard) account() {
 			open.Set(false)
 			d.subscribe()
 		})
-		sub.Style(ghost, s.Height(40), s.Padding(0, 12), s.Gap(10), s.Justify(s.Start),
-			paint(func(p palette) s.Attr { return s.Of(s.Background(p.accentBg), s.TextColor(p.accent)) }))
+		sub.Style(kit.Ghost, s.Height(40), s.Padding(0, 12), s.Gap(10), s.Justify(s.Start),
+			kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) }))
 		sub.Children(func() {
 			d.icons.show("spark")
 			ui.Text(label).Style(s.FontWeight(s.Bold), s.Grow(1))
-			ui.Text(hint).Style(s.FontSize(12), muted())
+			ui.Text(hint).Style(s.FontSize(12), kit.Muted())
 		})
-		divider()
+		kit.Divider()
 		out := ui.Button("").Label(locales.SignOut()).OnClick(func() {
 			open.Set(false)
 			d.logout()
 		})
-		out.Style(ghost, s.Height(38), s.Padding(0, 12), s.Gap(10), s.Justify(s.Start), s.TextColor(s.Hex("#ef4444")))
+		out.Style(kit.Ghost, s.Height(38), s.Padding(0, 12), s.Gap(10), s.Justify(s.Start), s.TextColor(s.Hex("#ef4444")))
 		out.Children(func() {
 			d.icons.show("logout")
 			ui.Text(locales.SignOut())

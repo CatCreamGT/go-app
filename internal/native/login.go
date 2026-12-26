@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"rolive/internal/native/kit"
 	"strconv"
 	"strings"
 	"time"
@@ -101,17 +102,14 @@ func (d *dashboard) supabase(path string, body any) (refresh string, err error) 
 func (d *dashboard) submit(task func() error, done func()) {
 	d.login.busy.Set(true)
 	d.login.fault.Set("")
-	go func() {
-		err := task()
-		d.ctx.Post(func() {
-			d.login.busy.Set(false)
-			if err != nil {
-				d.login.fault.Set(d.translate(err.Error()))
-				return
-			}
-			done()
-		})
-	}()
+	d.async(task, func(err error) {
+		d.login.busy.Set(false)
+		if err != nil {
+			d.login.fault.Set(d.translate(err.Error()))
+			return
+		}
+		done()
+	})
 }
 
 func (d *dashboard) sendCode() {
@@ -160,17 +158,17 @@ func (d *dashboard) loginDialog() {
 	ui.DialogBase(d.login.open, func(backdrop, panel ui.Element) {
 		backdrop.Style(s.Background(s.RGBA(0, 0, 0, 0.6)))
 		look := []s.Attr{s.Width(360), s.MaxWidth(s.Fill), s.Padding(24), s.Gap(12), s.Radius(12), s.BorderWidth(1), s.Align(s.Stretch),
-			paint(func(p palette) s.Attr {
-				return s.Of(s.Background(p.card), s.BorderColor(p.line), s.TextColor(p.text))
+			kit.Paint(func(p kit.Palette) s.Attr {
+				return s.Of(s.Background(p.Card), s.BorderColor(p.Line), s.TextColor(p.Text))
 			})}
 		dialogFrame(backdrop, panel, look, func() {
-		ui.Text(locales.SignIn()).Style(s.FontSize(21), s.FontWeight(s.Bold))
-		ui.Text(locales.LoginNote()).Style(s.FontSize(14))
-		ui.Dynamic(func() {
-			ui.Column().Style(s.Gap(12), s.Align(s.Stretch)).Children(d.loginFields)
-		})
-		x := ui.Button("×").Label(locales.Close()).OnClick(func() { d.login.open.Set(false) })
-		x.Style(ghost, s.Position(s.Absolute), s.Top(10), s.Right(10), s.Padding(0, 6), s.FontSize(22))
+			ui.Text(locales.SignIn()).Style(s.FontSize(21), s.FontWeight(s.Bold))
+			ui.Text(locales.LoginNote()).Style(s.FontSize(14))
+			ui.Dynamic(func() {
+				ui.Column().Style(s.Gap(12), s.Align(s.Stretch)).Children(d.loginFields)
+			})
+			x := ui.Button("×").Label(locales.Close()).OnClick(func() { d.login.open.Set(false) })
+			x.Style(kit.Ghost, s.Position(s.Absolute), s.Top(10), s.Right(10), s.Padding(0, 6), s.FontSize(22))
 		})
 	})
 }
@@ -181,17 +179,19 @@ func (d *dashboard) loginFields() {
 	email.OnSubmit(d.sendCode)
 	email.Disabled(sent)
 	email.Style(s.Padding(8, 10), s.Radius(8), s.BorderWidth(1),
-		paint(func(p palette) s.Attr { return s.Of(s.Background(p.panel), s.BorderColor(p.line)) }))
+		kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.Panel), s.BorderColor(p.Line)) }))
 	if sent {
 		// The boxes fill with the theme's Surface; match them to the card.
 		theme := *d.ctx.Theme()
-		theme.Surface = colors().card
-		ui.Themed(&theme).Style(s.Align(s.Stretch), s.Background(colors().card)).Children(func() {
+		theme.Surface = kit.Colors().Card
+		ui.Themed(&theme).Style(s.Align(s.Stretch), s.Background(kit.Colors().Card)).Children(func() {
 			ui.Row().Style(s.Justify(s.Center)).Children(func() {
 				code := ui.OneTimeCodeInput(d.login.code).Length(codeLength).OnSubmit(d.verifyCode)
 				code.Label(locales.EmailCode()).AutoFocus()
 				code.Style(s.Gap(6), s.Radius(6), s.FontSize(17),
-					paint(func(p palette) s.Attr { return s.Of(s.Background(p.card), s.BorderColor(p.text), s.TextColor(p.text)) }))
+					kit.Paint(func(p kit.Palette) s.Attr {
+						return s.Of(s.Background(p.Card), s.BorderColor(p.Text), s.TextColor(p.Text))
+					}))
 			})
 		})
 		outline(locales.PasteCode(), busy, func() { d.login.code.Set(digits(mygo.Clipboard.ReadText())) })
@@ -234,5 +234,5 @@ func (d *dashboard) loginFields() {
 func outline(label string, off bool, action func()) {
 	b := ui.Button(label).OnClick(action).Disabled(off)
 	b.Style(s.Radius(8), s.Padding(8, 14), s.BorderWidth(1), s.FontWeight(s.Semibold),
-		paint(func(p palette) s.Attr { return s.Of(s.Background(p.card), s.BorderColor(p.line)) }))
+		kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.Card), s.BorderColor(p.Line)) }))
 }

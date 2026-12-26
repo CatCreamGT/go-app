@@ -2,6 +2,7 @@
 package native
 
 import (
+	"rolive/internal/native/kit"
 	"slices"
 
 	"rolive/locales"
@@ -36,18 +37,18 @@ func (d *dashboard) arrow(label string, step int) {
 
 func (d *dashboard) gameCard(g Game) {
 	box := ui.Column()
-	box.Style(card, s.Grow(1), s.Width(0), s.Padding(0), s.Gap(0), s.Align(s.Stretch), s.Cursor(s.CursorPointer))
+	box.Style(kit.Card, s.Grow(1), s.Width(0), s.Padding(0), s.Gap(0), s.Align(s.Stretch), s.Cursor(s.CursorPointer))
 	box.Label("Detail " + g.Name).OnClick(d.gated(func() { d.openGame(g.ID) }))
 	box.Children(func() {
 		ui.Box().Style(s.Height(230), s.Shrink(0), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 			if bitmap := d.thumbs.Get()[g.ID]; bitmap != nil {
 				ui.Image(bitmap).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(230), s.Radius(11))
 			} else if letters := []rune(g.Name); len(letters) > 0 {
-				ui.Text(string(letters[0])).Style(s.FontSize(48), s.FontWeight(s.Bold), muted())
+				ui.Text(string(letters[0])).Style(s.FontSize(48), s.FontWeight(s.Bold), kit.Muted())
 			}
 			ui.Box().Style(s.Position(s.Absolute), s.Left(0), s.Right(0), s.Bottom(0), s.Height(70),
-				paint(func(p palette) s.Attr {
-					return ui.GradientFill(ui.LinearGradient{Angle: 180, Stops: []ui.GradientStop{{Color: p.card.Alpha(0), At: 0}, {Color: p.card, At: 1}}})
+				kit.Paint(func(p kit.Palette) s.Attr {
+					return ui.GradientFill(ui.LinearGradient{Angle: 180, Stops: []ui.GradientStop{{Color: p.Card.Alpha(0), At: 0}, {Color: p.Card, At: 1}}})
 				}))
 			if g.Locked {
 				ui.Row().Style(s.Position(s.Absolute), s.Top(10), s.Right(10), s.Gap(6), s.Align(s.Center), s.Padding(4, 10), s.Radius(99),
@@ -65,15 +66,15 @@ func (d *dashboard) gameCard(g Game) {
 					star = "★"
 				}
 				ui.Button(star).Label("Favorit "+g.Name).OnClick(d.gated(func() { d.toggleFavorite(g.ID) })).
-					Style(ghost, s.Padding(2, 6), s.TextColor(s.Hex("#ffc83d")))
+					Style(kit.Ghost, s.Padding(2, 6), s.TextColor(s.Hex("#ffc83d")))
 			})
-			ui.Text(description(g)).Style(s.FontSize(12), s.Grow(1), muted())
+			ui.Text(description(g)).Style(s.FontSize(12), s.Grow(1), kit.Muted())
 			if g.Locked {
 				ui.Button(locales.SubscribeToPlay()).OnClick(func() { d.play(g) })
 				return
 			}
 			ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
-				ui.Text("v"+g.Version).Style(s.FontSize(12), s.Grow(1), muted())
+				ui.Text("v"+g.Version).Style(s.FontSize(12), s.Grow(1), kit.Muted())
 				ui.Button(locales.Play()).OnClick(func() { d.play(g) })
 			})
 		})
@@ -82,9 +83,9 @@ func (d *dashboard) gameCard(g Game) {
 
 func (d *dashboard) games() {
 	ui.Row().Style(s.Align(s.Center), s.Gap(10), s.Shrink(0)).Children(func() {
-		ui.Text(locales.FavoriteGames()).Style(title)
+		ui.Text(locales.FavoriteGames()).Style(kit.Title)
 		ui.Text(locales.PlayedOften()).Style(s.FontSize(12), s.Padding(4, 10), s.Radius(6),
-			paint(func(p palette) s.Attr { return s.Background(p.card) }))
+			kit.Paint(func(p kit.Palette) s.Attr { return s.Background(p.Card) }))
 		ui.Box().Style(s.Grow(1))
 		ui.Dynamic(func() {
 			if len(d.favorites.Get()) > 2 {
@@ -114,13 +115,13 @@ func (d *dashboard) games() {
 			}
 			label := locales.AddFavorite()
 			add := ui.Button("").Label(label).OnClick(d.gated(func() { d.openPage("Arcade") }))
-			add.Style(ghost, s.Grow(1), s.Width(0), s.MinHeight(180), s.Radius(12), s.BorderWidth(1), s.BorderStyle(s.Dashed),
-				s.Justify(s.Center), paint(func(p palette) s.Attr { return s.BorderColor(p.line) }))
+			add.Style(kit.Ghost, s.Grow(1), s.Width(0), s.MinHeight(180), s.Radius(12), s.BorderWidth(1), s.BorderStyle(s.Dashed),
+				s.Justify(s.Center), kit.Paint(func(p kit.Palette) s.Attr { return s.BorderColor(p.Line) }))
 			add.Children(func() {
 				ui.Column().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
 					d.icons.show("spark")
 					ui.Text(label).Style(s.FontWeight(s.Bold))
-					ui.Text(locales.PickGame()).Style(s.FontSize(12), muted())
+					ui.Text(locales.PickGame()).Style(s.FontSize(12), kit.Muted())
 				})
 			})
 			for range 2 - len(shown) {

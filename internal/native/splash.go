@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"math"
+	"rolive/internal/native/kit"
 
 	"github.com/egoist/mygo/audio"
 	s "github.com/egoist/mygo/style"
@@ -62,7 +63,7 @@ func chime(notes []note) {
 
 func (d *dashboard) splashView() {
 	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(14),
-		paint(func(p palette) s.Attr { return s.Of(s.Background(p.bg), s.TextColor(p.text)) })).Children(func() {
+		kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.BG), s.TextColor(p.Text)) })).Children(func() {
 		if d.logo != nil {
 			ui.Image(d.logo).Fit(ui.Contain).Style(s.Width(120), s.Height(120))
 		}

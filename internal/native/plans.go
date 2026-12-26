@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"rolive/internal/native/kit"
 	"strings"
 	"time"
 
@@ -52,21 +53,21 @@ func (d *dashboard) redeem() {
 		return
 	}
 	d.plan.redeeming.Set(true)
-	go func() {
+	d.async(func() error {
 		err := d.client.Post("/api/license/redeem", map[string]string{"code": code})
 		if err == nil {
 			d.load()
 		}
-		d.ctx.Post(func() {
-			d.plan.redeeming.Set(false)
-			if err != nil {
-				d.fail(err.Error())
-				return
-			}
-			d.plan.code.Set("")
-			d.toast("", locales.Success(), locales.SubscriptionActive())
-		})
-	}()
+		return err
+	}, func(err error) {
+		d.plan.redeeming.Set(false)
+		if err != nil {
+			d.fail(err.Error())
+			return
+		}
+		d.plan.code.Set("")
+		d.toast("", locales.Success(), locales.SubscriptionActive())
+	})
 }
 
 func (d *dashboard) redeemForm() {
@@ -74,13 +75,13 @@ func (d *dashboard) redeemForm() {
 		field(d.plan.code, "RL-XXXXXXXXXXXX").OnSubmit(d.redeem).Style(s.Grow(1))
 		ui.PrimaryButton(locales.Activate()).OnClick(d.redeem).Disabled(d.plan.redeeming.Get())
 	})
-	ui.Text(locales.CarryOver()).Style(s.FontSize(12), muted())
+	ui.Text(locales.CarryOver()).Style(s.FontSize(12), kit.Muted())
 }
 
 // myPlan is the status of the subscription.
 func (d *dashboard) myPlan() {
 	d.gamePage(func() {
-		ui.Column().Style(card, s.Width(520), s.MaxWidth(s.Fill), s.Shrink(0), s.Gap(12), s.Align(s.Stretch)).Children(func() {
+		ui.Column().Style(kit.Card, s.Width(520), s.MaxWidth(s.Fill), s.Shrink(0), s.Gap(12), s.Align(s.Stretch)).Children(func() {
 			ui.Dynamic(func() {
 				license := d.state.Get().License
 				if !license.Active {
@@ -110,13 +111,13 @@ func (d *dashboard) planCard(id, name, tagline, unit, oldIDR, oldUSD string, bes
 	if english {
 		amount, old = cost.USD, oldUSD
 	}
-	accent := paint(func(p palette) s.Attr { return s.Of(s.Background(p.accentBg), s.TextColor(p.accent)) })
+	accent := kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) })
 	ui.Column().Style(s.Width(300), s.Grow(1), s.Padding(20), s.Gap(6), s.Radius(14), s.BorderWidth(1), s.Align(s.Center),
-		paint(func(p palette) s.Attr {
+		kit.Paint(func(p kit.Palette) s.Attr {
 			if best {
-				return s.Of(s.Background(p.panel), s.BorderColor(p.accent), s.BorderWidth(2))
+				return s.Of(s.Background(p.Panel), s.BorderColor(p.Accent), s.BorderWidth(2))
 			}
-			return s.BorderColor(p.line)
+			return s.BorderColor(p.Line)
 		})).Children(func() {
 		icon := "★"
 		if best {
@@ -126,13 +127,13 @@ func (d *dashboard) planCard(id, name, tagline, unit, oldIDR, oldUSD string, bes
 			ui.Text(icon)
 		})
 		ui.Text(name).Style(s.FontWeight(s.Bold))
-		ui.Text(tagline).Style(s.FontSize(12), muted())
+		ui.Text(tagline).Style(s.FontSize(12), kit.Muted())
 		ui.Row().Style(s.Gap(6), s.Align(s.Center), s.Margin(8, 0)).Children(func() {
 			if old != "" {
-				ui.Text(old).Style(s.FontSize(12), s.Strikethrough(true), muted())
+				ui.Text(old).Style(s.FontSize(12), s.Strikethrough(true), kit.Muted())
 			}
 			ui.Text(amount).Style(s.FontSize(26), s.FontWeight(s.Bold))
-			ui.Text(unit).Style(s.FontSize(12), muted())
+			ui.Text(unit).Style(s.FontSize(12), kit.Muted())
 		})
 		ui.Column().Style(s.Gap(6), s.Align(s.Stretch), s.FontSize(13), s.Width(s.Fill)).Children(func() {
 			ui.Text(locales.AllGames()).Style(s.Padding(6, 8), s.Radius(8), s.FontWeight(s.Bold), accent)
@@ -140,20 +141,20 @@ func (d *dashboard) planCard(id, name, tagline, unit, oldIDR, oldUSD string, bes
 				ui.Text("✓ " + feature)
 			}
 		})
-		ui.Text(locales.PayHow()).Style(s.FontSize(12), s.Margin(16, 0, 4, 0), muted())
+		ui.Text(locales.PayHow()).Style(s.FontSize(12), s.Margin(16, 0, 4, 0), kit.Muted())
 		blocked := !d.plan.refund.Get() || !d.plan.terms.Get()
 		ui.Column().Style(s.Gap(8), s.Align(s.Stretch), s.Width(s.Fill)).Children(func() {
 			if d.plan.qris != nil && !english {
-				button("QRIS "+cost.IDR, false, func() {
+				kit.Button("QRIS "+cost.IDR, false, func() {
 					d.plan.qrPlan.Set(name + " · " + cost.IDR)
 					d.plan.showQR.Set(true)
 				}).Disabled(blocked)
 			}
 			ui.Row().Style(s.Gap(8)).Children(func() {
-				button("PayPal "+cost.USD, true, func() {
+				kit.Button("PayPal "+cost.USD, true, func() {
 					d.external(d.plan.data.Contacts.PayPal + "/" + cost.PayPal)
 				}).Style(s.Grow(1)).Disabled(blocked)
-				button("Discord", false, func() { d.external(d.plan.data.Contacts.Discord) }).Style(s.Grow(1)).Disabled(blocked)
+				kit.Button("Discord", false, func() { d.external(d.plan.data.Contacts.Discord) }).Style(s.Grow(1)).Disabled(blocked)
 			})
 		})
 	})
@@ -164,17 +165,17 @@ func (d *dashboard) plansDialog() {
 	ui.DialogBase(d.plan.open, func(backdrop, panel ui.Element) {
 		backdrop.Style(s.Background(s.RGBA(0, 0, 0, 0.75)))
 		panel.Style(s.Width(672), s.MaxWidth(s.Fill), s.MaxHeight(s.Fill), s.Radius(16), s.BorderWidth(1), s.Align(s.Stretch),
-			paint(func(p palette) s.Attr {
-				return s.Of(s.Background(p.card), s.BorderColor(p.line), s.TextColor(p.text))
+			kit.Paint(func(p kit.Palette) s.Attr {
+				return s.Of(s.Background(p.Card), s.BorderColor(p.Line), s.TextColor(p.Text))
 			}))
 		dialogPlace(backdrop, panel)
 		ui.ScrollView().Style(s.Shrink(1), s.Padding(24), s.Gap(12), s.Align(s.Stretch)).Children(func() {
 			ui.Row().Style(s.Justify(s.Center), s.Shrink(0)).Children(func() {
-				d.badge("spark", 48, paint(func(p palette) s.Attr { return s.Of(s.Background(p.accentBg), s.TextColor(p.accent)) }))
+				d.badge("spark", 48, kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) }))
 			})
 			ui.Column().Style(s.Align(s.Center), s.Gap(4), s.Shrink(0), s.Margin(0, 0, 12, 0)).Children(func() {
 				ui.Text(locales.ActivateTitle()).Style(s.FontSize(21), s.FontWeight(s.Bold))
-				ui.Text(locales.ActivateText()).Style(muted())
+				ui.Text(locales.ActivateText()).Style(kit.Muted())
 			})
 			ui.Dynamic(func() {
 				ui.Column().Style(s.Gap(12), s.Align(s.Stretch)).Children(func() {
@@ -182,7 +183,7 @@ func (d *dashboard) plansDialog() {
 						d.planCard("yearly", locales.Yearly(), locales.BestValue(), locales.PerYear(), "Rp600.000", "US$48", true)
 						d.planCard("monthly", locales.Monthly(), locales.Flexible(), locales.PerMonth(), "", "", false)
 					})
-					boxed := paint(func(p palette) s.Attr { return s.BorderColor(p.line) })
+					boxed := kit.Paint(func(p kit.Palette) s.Attr { return s.BorderColor(p.Line) })
 					ui.Checkbox(d.plan.refund, locales.AgreeRefund()).Style(s.Padding(16), s.Radius(12), s.BorderWidth(1), boxed)
 					ui.Checkbox(d.plan.terms, locales.AgreeTerms()).Style(s.Padding(16), s.Radius(12), s.BorderWidth(1), boxed)
 					if !d.plan.refund.Get() || !d.plan.terms.Get() {
@@ -191,7 +192,7 @@ func (d *dashboard) plansDialog() {
 						})
 					}
 					ui.Row().Style(s.Justify(s.Center)).Children(func() {
-						ui.Button(locales.HaveVoucher()).OnClick(func() { d.plan.voucher.Set(!d.plan.voucher.Peek()) }).Style(ghost)
+						ui.Button(locales.HaveVoucher()).OnClick(func() { d.plan.voucher.Set(!d.plan.voucher.Peek()) }).Style(kit.Ghost)
 					})
 					if d.plan.voucher.Get() {
 						d.redeemForm()
@@ -200,19 +201,19 @@ func (d *dashboard) plansDialog() {
 			})
 		})
 		x := ui.Button("×").Label(locales.Close()).OnClick(func() { d.plan.open.Set(false) })
-		x.Style(ghost, s.Position(s.Absolute), s.Top(closeTop), s.Right(14), s.Padding(0, 6), s.FontSize(24))
+		x.Style(kit.Ghost, s.Position(s.Absolute), s.Top(closeTop), s.Right(14), s.Padding(0, 6), s.FontSize(24))
 	})
 }
 
 func (d *dashboard) qrDialog() {
 	ui.Dialog(d.plan.showQR, func(panel ui.Element) {
 		panel.Style(s.Width(360), s.Padding(20), s.Gap(10), s.Radius(14), s.Align(s.Stretch),
-			paint(func(p palette) s.Attr {
-				return s.Of(s.Background(p.card), s.BorderColor(p.line), s.TextColor(p.text))
+			kit.Paint(func(p kit.Palette) s.Attr {
+				return s.Of(s.Background(p.Card), s.BorderColor(p.Line), s.TextColor(p.Text))
 			}))
 		ui.Dynamic(func() { ui.Text(d.plan.qrPlan.Get()).Style(s.FontWeight(s.Bold)) })
 		ui.Image(d.plan.qris).Fit(ui.Contain).Style(s.Width(320), s.MaxWidth(s.Fill), s.Height(360), s.Background(s.Hex("#ffffff")), s.Radius(12))
-		ui.Text(locales.ScanHint()).Style(s.FontSize(12), muted())
+		ui.Text(locales.ScanHint()).Style(s.FontSize(12), kit.Muted())
 		ui.PrimaryButton("Discord").OnClick(func() { d.external(d.plan.data.Contacts.Discord) })
 		ui.Button(locales.Close()).OnClick(func() { d.plan.showQR.Set(false) })
 	})

@@ -5,6 +5,7 @@ package native
 
 import (
 	"fmt"
+	"rolive/internal/native/kit"
 	"slices"
 	"strings"
 
@@ -17,7 +18,7 @@ import (
 func (d *dashboard) shell() {
 	d.drawerDialog()
 	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch),
-		paint(func(p palette) s.Attr { return s.Of(s.Background(p.bg), s.TextColor(p.text)) })).Children(func() {
+		kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.BG), s.TextColor(p.Text)) })).Children(func() {
 		d.mobileHeader()
 		ui.Column().Style(s.Grow(1), s.Height(0), s.Align(s.Stretch)).Children(d.pages)
 		d.bottomNav()
@@ -27,13 +28,13 @@ func (d *dashboard) shell() {
 // mobileHeader: menu, judul, status, tema, dan bahasa.
 func (d *dashboard) mobileHeader() {
 	ui.Row().Style(s.Height(56), s.Shrink(0), s.Align(s.Center), s.Gap(8), s.Padding(0, 12)).Children(func() {
-		ui.Button("☰").Label("Menu").OnClick(func() { d.drawer.Set(true) }).Style(ghost, s.FontSize(22), s.Padding(8))
+		ui.Button("☰").Label("Menu").OnClick(func() { d.drawer.Set(true) }).Style(kit.Ghost, s.FontSize(22), s.Padding(8))
 		ui.Row().Style(s.Grow(1), s.Align(s.Center), s.Gap(1)).Children(func() {
 			ui.Image(d.logo).Fit(ui.Contain).Style(s.Width(28), s.Height(28))
-			ui.Text("oLive").Style(title)
+			ui.Text("oLive").Style(kit.Title)
 		})
 		ui.Dynamic(func() {
-			ui.Text("● "+stateLabel(d.tiktok.Get().State)).Style(s.FontSize(12), muted())
+			ui.Text("● "+stateLabel(d.tiktok.Get().State)).Style(s.FontSize(12), kit.Muted())
 		})
 		d.themeButton()
 		d.languageMenu()
@@ -47,9 +48,9 @@ func (d *dashboard) drawerDialog() {
 		backdrop.Style(s.Align(s.Start), s.Justify(s.Start), s.Background(s.RGBA(0, 0, 0, 0.6)))
 		panel.Style(s.Width(280), s.Height(s.Fill), s.Align(s.Stretch), s.Gap(4),
 			s.Dynamic(func() s.Attr { return s.Padding(safe.Get().Top+8, 8, safe.Get().Bottom+8, 8) }),
-			paint(func(p palette) s.Attr { return s.Of(s.Background(p.panel), s.TextColor(p.text)) }))
+			kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.Panel), s.TextColor(p.Text)) }))
 		d.drawerProfile()
-		divider()
+		kit.Divider()
 		ui.ScrollView().Style(s.Grow(1), s.Height(0), s.Gap(2), s.Align(s.Stretch)).Children(func() { ui.Dynamic(d.drawerMenu) })
 		ui.Dynamic(d.drawerFooter)
 	})
@@ -60,7 +61,7 @@ func (d *dashboard) drawerProfile() {
 	ui.Dynamic(func() {
 		license := d.state.Get().License
 		if !license.SignedIn || license.Email == "" {
-			button(locales.SignIn(), true, func() {
+			kit.Button(locales.SignIn(), true, func() {
 				d.drawer.Set(false)
 				d.login.open.Set(true)
 			})
@@ -69,13 +70,13 @@ func (d *dashboard) drawerProfile() {
 		name, _, _ := strings.Cut(license.Email, "@")
 		open := d.accountOpen.Get()
 		head := ui.Button("").Label(name).OnClick(func() { d.accountOpen.Set(!d.accountOpen.Peek()) })
-		head.Style(ghost, s.Shrink(0), s.Padding(8), s.Justify(s.Start))
+		head.Style(kit.Ghost, s.Shrink(0), s.Padding(8), s.Justify(s.Start))
 		head.Children(func() {
 			ui.Row().Style(s.Grow(1), s.Gap(10), s.Align(s.Center)).Children(func() {
 				avatar(name, 44)
 				ui.Column().Style(s.Grow(1), s.Width(0)).Children(func() {
 					ui.Text(name).Style(s.FontWeight(s.Bold))
-					ui.Text(license.Email).Style(s.FontSize(12), muted())
+					ui.Text(license.Email).Style(s.FontSize(12), kit.Muted())
 				})
 				d.icons.show("chev")
 			})
@@ -91,20 +92,20 @@ func (d *dashboard) drawerProfile() {
 			d.drawer.Set(false)
 			d.subscribe()
 		})
-		sub.Style(ghost, s.Shrink(0), s.Height(44), s.Padding(0, 12), s.Justify(s.Start),
-			paint(func(p palette) s.Attr { return s.Of(s.Background(p.accentBg), s.TextColor(p.accent)) }))
+		sub.Style(kit.Ghost, s.Shrink(0), s.Height(44), s.Padding(0, 12), s.Justify(s.Start),
+			kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) }))
 		sub.Children(func() {
 			ui.Row().Style(s.Grow(1), s.Gap(10), s.Align(s.Center)).Children(func() {
 				d.icons.show("spark")
 				ui.Text(label).Style(s.FontWeight(s.Bold), s.Grow(1))
-				ui.Text(hint).Style(s.FontSize(12), muted())
+				ui.Text(hint).Style(s.FontSize(12), kit.Muted())
 			})
 		})
 		out := ui.Button("").Label(locales.SignOut()).OnClick(func() {
 			d.accountOpen.Set(false)
 			d.logout()
 		})
-		out.Style(ghost, s.Shrink(0), s.Height(42), s.Padding(0, 12), s.Justify(s.Start), s.TextColor(s.Hex("#ef4444")))
+		out.Style(kit.Ghost, s.Shrink(0), s.Height(42), s.Padding(0, 12), s.Justify(s.Start), s.TextColor(s.Hex("#ef4444")))
 		out.Children(func() {
 			ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
 				d.icons.show("logout")
@@ -138,15 +139,15 @@ func (d *dashboard) drawerMenu() {
 
 // section: judul kelompok menu seperti di desktop.
 func section(text string) {
-	ui.Text(text).Style(s.Shrink(0), s.FontSize(12), s.Padding(10, 14, 4, 14), muted())
+	ui.Text(text).Style(s.Shrink(0), s.FontSize(12), s.Padding(10, 14, 4, 14), kit.Muted())
 }
 
 func (d *dashboard) drawerFooter() {
-	divider()
+	kit.Divider()
 	d.web("card", locales.MyPlan(), "Paketku")
 	d.web("dev", locales.Devices(), "Perangkat")
-	d.boxed("gift", locales.Invite(), paint(func(p palette) s.Attr {
-		return s.Of(s.Background(p.accentBg), s.BorderColor(p.accent), s.BorderStyle(s.Dashed))
+	d.boxed("gift", locales.Invite(), kit.Paint(func(p kit.Palette) s.Attr {
+		return s.Of(s.Background(p.AccentBG), s.BorderColor(p.Accent), s.BorderStyle(s.Dashed))
 	}), d.gated(func() {
 		d.drawer.Set(false)
 		d.openPage("Undangan")
@@ -157,7 +158,7 @@ func (d *dashboard) drawerFooter() {
 func (d *dashboard) bottomNav() {
 	ui.Dynamic(func() {
 		ui.Row().Style(s.Shrink(0), s.Padding(4), s.Gap(4),
-			paint(func(p palette) s.Attr { return s.Background(p.panel) })).Children(func() {
+			kit.Paint(func(p kit.Palette) s.Attr { return s.Background(p.Panel) })).Children(func() {
 			d.navButton("grid", locales.Home(), "Dashboard")
 			d.navButton("pad", locales.FavoriteGames(), "Favorit")
 			d.navButton("zap", locales.Actions(), "Aksi & Event")
@@ -172,12 +173,12 @@ func (d *dashboard) navButton(icon, label, page string) {
 		d.game.Set(nil)
 		d.current.Set(page)
 	})
-	b.Style(ghost, s.Grow(1), s.Width(0), s.MinHeight(52), s.Padding(4), s.Justify(s.Center),
-		paint(func(p palette) s.Attr {
+	b.Style(kit.Ghost, s.Grow(1), s.Width(0), s.MinHeight(52), s.Padding(4), s.Justify(s.Center),
+		kit.Paint(func(p kit.Palette) s.Attr {
 			if active {
-				return s.TextColor(p.accent)
+				return s.TextColor(p.Accent)
 			}
-			return s.TextColor(p.muted)
+			return s.TextColor(p.Muted)
 		}))
 	b.Children(func() {
 		ui.Column().Style(s.Align(s.Center), s.Gap(4)).Children(func() {
@@ -227,7 +228,7 @@ func (d *dashboard) gameGrid(favorite bool) {
 			}
 		}
 		if favorite && len(games) == 0 {
-			ui.Text(locales.PickGame()).Style(muted())
+			ui.Text(locales.PickGame()).Style(kit.Muted())
 			return
 		}
 		ui.Column().Style(s.Shrink(0), s.Gap(16), s.Align(s.Stretch)).Children(func() {
@@ -247,21 +248,21 @@ func (d *dashboard) gameGrid(favorite bool) {
 
 // gameTile: kartu seperti desktop, thumbnail dipotong tinggi.
 func (d *dashboard) gameTile(g Game) {
-	ui.Column().Style(card, s.Grow(1), s.Width(0), s.Padding(0), s.Align(s.Stretch)).Children(func() {
+	ui.Column().Style(kit.Card, s.Grow(1), s.Width(0), s.Padding(0), s.Align(s.Stretch)).Children(func() {
 		image := ui.Button("").Label("Detail " + g.Name).OnClick(d.gated(func() { d.showGame(g.ID) }))
-		image.Style(ghost, s.Height(210), s.Padding(0), s.Radius(12), s.Justify(s.Center))
+		image.Style(kit.Ghost, s.Height(210), s.Padding(0), s.Radius(12), s.Justify(s.Center))
 		image.Children(func() { d.cover(g, 210) })
 		ui.Column().Style(s.Grow(1), s.Padding(10), s.Gap(6), s.Align(s.Stretch)).Children(func() {
 			ui.Row().Style(s.Gap(4), s.Align(s.Center)).Children(func() {
 				ui.Text(g.Name).Style(s.FontSize(14), s.FontWeight(s.Bold), s.Grow(1), s.Width(0))
 				d.star(g)
 			})
-			ui.Text("v"+g.Version).Style(s.FontSize(11), muted())
+			ui.Text("v"+g.Version).Style(s.FontSize(11), kit.Muted())
 			label := locales.Play()
 			if g.Locked {
 				label = locales.SubscribeToPlay()
 			}
-			button(label, true, func() { d.play(g) })
+			kit.Button(label, true, func() { d.play(g) })
 		})
 	})
 }
@@ -280,7 +281,7 @@ func (d *dashboard) star(g Game) {
 		mark = "★"
 	}
 	ui.Button(mark).Label("Favorit "+g.Name).OnClick(d.gated(func() { d.toggleFavorite(g.ID) })).
-		Style(ghost, s.Padding(4, 8), s.FontSize(20), s.TextColor(s.Hex("#ffc83d")))
+		Style(kit.Ghost, s.Padding(4, 8), s.FontSize(20), s.TextColor(s.Hex("#ffc83d")))
 }
 
 // mobileDetail: halaman game dengan tombol main besar di bawah.
@@ -296,13 +297,13 @@ func (d *dashboard) mobileDetail(g Game, form *gameForm) {
 				if d.current.Peek() != "Favorit" {
 					d.current.Set("Dashboard")
 				}
-			}).Style(ghost, s.Shrink(0), s.Justify(s.Start), muted())
+			}).Style(kit.Ghost, s.Shrink(0), s.Justify(s.Start), kit.Muted())
 			ui.Row().Style(s.Shrink(0), s.Align(s.Center), s.Gap(8)).Children(func() {
 				ui.Text(g.Name).Style(s.FontSize(22), s.FontWeight(s.Bold), s.Grow(1), s.Width(0))
 				d.star(g)
 			})
 			ui.Column().Style(s.Shrink(0), s.Height(200), s.Align(s.Stretch)).Children(func() { d.cover(g, 200) })
-			ui.Text(locales.VersionWord()+" "+g.Version).Style(s.Shrink(0), s.FontSize(12), muted())
+			ui.Text(locales.VersionWord()+" "+g.Version).Style(s.Shrink(0), s.FontSize(12), kit.Muted())
 			ui.Text(d.translate(g.Description)).Style(s.Shrink(0), s.FontSize(14))
 			if len(g.Settings) > 0 {
 				d.gameSettings(g, form)
@@ -313,10 +314,10 @@ func (d *dashboard) mobileDetail(g Game, form *gameForm) {
 		})
 		ui.Row().Style(s.Shrink(0), s.Padding(12), s.Gap(8)).Children(func() {
 			if g.Locked {
-				button(locales.SubscribeToPlay(), true, d.gated(d.subscribe)).Style(s.Grow(1), s.MinHeight(52))
+				kit.Button(locales.SubscribeToPlay(), true, d.gated(d.subscribe)).Style(s.Grow(1), s.MinHeight(52))
 				return
 			}
-			button("▶  "+locales.Play(), true, d.gated(func() {
+			kit.Button("▶  "+locales.Play(), true, d.gated(func() {
 				d.addRecent(g.ID)
 				d.launch(url)
 			})).Style(s.Grow(1), s.MinHeight(52), s.FontSize(18))
@@ -325,7 +326,7 @@ func (d *dashboard) mobileDetail(g Game, form *gameForm) {
 }
 
 func (d *dashboard) connectCard() {
-	ui.Column().Style(card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
+	ui.Column().Style(kit.Card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
 		ui.TextInput(d.name).Placeholder("@username").OnSubmit(d.connect).Style(s.Height(48))
 		ui.Show(ui.NewMemo(func() bool { return busy(d.tiktok.Get().State) }), func() {
 			d.connectButton(locales.Disconnect())
@@ -340,7 +341,7 @@ func (d *dashboard) connectCard() {
 func (d *dashboard) connectStatus() {
 	ui.Dynamic(func() {
 		if tk := d.tiktok.Get(); tk.Detail != "" {
-			ui.Text(d.translate(tk.Detail)).Style(s.FontSize(12), muted())
+			ui.Text(d.translate(tk.Detail)).Style(s.FontSize(12), kit.Muted())
 		}
 	})
 }
@@ -369,7 +370,7 @@ func dialogPlace(backdrop, panel ui.Element) {
 func pageTitle(text string) {
 	ui.Column().Style(s.Shrink(0), s.Gap(8), s.Align(s.Stretch)).Children(func() {
 		ui.Text(text).Style(s.FontSize(22), s.FontWeight(s.Bold))
-		divider()
+		kit.Divider()
 	})
 }
 
@@ -384,8 +385,8 @@ func (d *dashboard) recentGames() {
 			}
 		}
 		if len(games) == 0 {
-			ui.Text(locales.NoRecent()).Style(s.Shrink(0), muted())
-			button(locales.BrowseGames(), true, func() { d.openPage("Arcade") }).Style(s.Shrink(0))
+			ui.Text(locales.NoRecent()).Style(s.Shrink(0), kit.Muted())
+			kit.Button(locales.BrowseGames(), true, func() { d.openPage("Arcade") }).Style(s.Shrink(0))
 			return
 		}
 		ui.Row().Style(s.Shrink(0), s.Align(s.Center), s.Gap(6)).Children(func() {
@@ -396,7 +397,7 @@ func (d *dashboard) recentGames() {
 			for _, g := range games {
 				ui.Column().Style(s.Width(150), s.Shrink(0), s.Gap(4), s.Align(s.Stretch)).Children(func() {
 					image := ui.Button("").Label("Lanjutkan " + g.Name).OnClick(d.gated(func() { d.showGame(g.ID) }))
-					image.Style(ghost, s.Height(150), s.Padding(0), s.Radius(12), s.Justify(s.Center))
+					image.Style(kit.Ghost, s.Height(150), s.Padding(0), s.Radius(12), s.Justify(s.Center))
 					image.Children(func() { d.cover(g, 150) })
 					ui.Text(g.Name).Style(s.FontSize(12), s.FontWeight(s.Semibold))
 				})

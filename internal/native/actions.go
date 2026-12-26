@@ -72,25 +72,15 @@ func (d *dashboard) connect() {
 		d.toast("", locales.Warning(), locales.UsernameFirst())
 		return
 	}
-	go func() {
-		if err := d.client.Post(path, body); err != nil {
-			d.ctx.Post(func() { d.fail(err.Error()) })
-		}
-	}()
+	d.request(func() error { return d.client.Post(path, body) }, nil)
 }
 
 func (d *dashboard) send(path string) {
-	go func() {
-		if err := d.client.Post(path, map[string]string{}); err != nil {
-			d.ctx.Post(func() { d.fail(err.Error()) })
-		} else if path == "/api/update/check" {
-			d.ctx.Post(func() {
-				if d.update.Peek().Status == "latest" {
-					d.toast("", locales.Info(), locales.UpToDate())
-				}
-			})
+	d.request(func() error { return d.client.Post(path, map[string]string{}) }, func() {
+		if path == "/api/update/check" && d.update.Peek().Status == "latest" {
+			d.toast("", locales.Info(), locales.UpToDate())
 		}
-	}()
+	})
 }
 
 func (d *dashboard) gated(action func()) func() {
@@ -112,17 +102,7 @@ func (d *dashboard) setLang(lang string) {
 	}
 	voice["lang"] = lang
 	mygo.App.SetLocale(lang)
-	go func() {
-		err := d.client.Put("/api/settings", map[string]any{"voice": voice})
-		if err == nil {
-			d.load()
-		}
-		d.ctx.Post(func() {
-			if err != nil {
-				d.fail(err.Error())
-				return
-			}
-			d.toast("", locales.Success(), locales.Saved())
-		})
-	}()
+	d.putSettings(map[string]any{"voice": voice}, func() {
+		d.toast("", locales.Success(), locales.Saved())
+	})
 }

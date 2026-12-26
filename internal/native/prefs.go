@@ -4,6 +4,7 @@ package native
 import (
 	"os"
 	"path/filepath"
+	"rolive/internal/native/kit"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -23,15 +24,15 @@ func loadDark() bool {
 }
 
 func (d *dashboard) setDark(dark bool) {
-	isDark.Set(dark)
+	kit.IsDark.Set(dark)
 	theme := ui.LightTheme()
 	if dark {
 		theme = ui.DarkTheme()
 	}
-	p := paletteFor(dark, accentID.Peek())
-	theme.Background, theme.Surface, theme.Border = p.bg, p.line, p.line
-	theme.SurfaceHover, theme.SurfacePressed = p.accentBg, p.accentBg
-	theme.Text, theme.TextMuted, theme.Accent = p.text, p.muted, p.accent
+	p := kit.PaletteFor(dark, kit.AccentID.Peek())
+	theme.Background, theme.Surface, theme.Border = p.BG, p.Line, p.Line
+	theme.SurfaceHover, theme.SurfacePressed = p.AccentBG, p.AccentBG
+	theme.Text, theme.TextMuted, theme.Accent = p.Text, p.Muted, p.Accent
 	d.ctx.SetTheme(theme)
 	source := mygo.ThemeLight
 	if dark {

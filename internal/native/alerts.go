@@ -1,6 +1,7 @@
 package native
 
 import (
+	"rolive/internal/native/kit"
 	"slices"
 	"time"
 
@@ -27,7 +28,7 @@ func (d *dashboard) openAlerts() {
 func (d *dashboard) alerts() {
 	d.gamePage(func() {
 		ui.Row().Style(s.Align(s.Center), s.Shrink(0)).Children(func() {
-			ui.Text(locales.Notification()).Style(title, s.Grow(1))
+			ui.Text(locales.Notification()).Style(kit.Title, s.Grow(1))
 			ui.Button(locales.ClearAll()).OnClick(func() {
 				d.notes.Set([]Note{})
 				d.saveUI(map[string]any{"notes": []Note{}})
@@ -36,16 +37,16 @@ func (d *dashboard) alerts() {
 		ui.Dynamic(func() {
 			notes := d.notes.Get()
 			if len(notes) == 0 {
-				ui.Text(locales.NoNotes()).Style(muted())
+				ui.Text(locales.NoNotes()).Style(kit.Muted())
 				return
 			}
 			for _, n := range notes {
-				ui.Column().Style(card, s.Shrink(0), s.Gap(6)).Children(func() {
+				ui.Column().Style(kit.Card, s.Shrink(0), s.Gap(6)).Children(func() {
 					ui.Text(n.Title).Style(s.FontWeight(s.Bold))
 					if n.Text != "" {
-						ui.Text(n.Text).Style(s.FontSize(13), muted())
+						ui.Text(n.Text).Style(s.FontSize(13), kit.Muted())
 					}
-					ui.Text(time.UnixMilli(n.Time).Format("02/01/2006 15.04")).Style(s.FontSize(11), muted())
+					ui.Text(time.UnixMilli(n.Time).Format("02/01/2006 15.04")).Style(s.FontSize(11), kit.Muted())
 				})
 			}
 		})

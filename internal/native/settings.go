@@ -2,6 +2,7 @@
 package native
 
 import (
+	"rolive/internal/native/kit"
 	"rolive/locales"
 
 	s "github.com/egoist/mygo/style"
@@ -27,21 +28,11 @@ func (d *dashboard) openSettings() {
 }
 
 func (d *dashboard) saveSettings(patch map[string]any) {
-	go func() {
-		err := d.client.Put("/api/settings", patch)
-		if err == nil {
-			d.load()
-		}
-		d.ctx.Post(func() {
-			if err != nil {
-				d.fail(err.Error())
-				return
-			}
-			d.form.apiKey.Set("")
-			d.form.euler.Set("")
-			d.toast("", locales.Success(), locales.Saved())
-		})
-	}()
+	d.putSettings(patch, func() {
+		d.form.apiKey.Set("")
+		d.form.euler.Set("")
+		d.toast("", locales.Success(), locales.Saved())
+	})
 }
 
 func field(value *ui.Signal[string], hint string) *ui.TextInputElement {
@@ -59,9 +50,9 @@ func (d *dashboard) settings() {
 }
 
 func (d *dashboard) tiktokAccountCard() {
-	ui.Column().Style(card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
+	ui.Column().Style(kit.Card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
 		d.cardTitle("live", d.translate("Akun TikTok"))
-		ui.Text(d.translate("Simpan username TikTok kamu. Kamu bisa terhubung ke live dari sini atau dari bar atas.")).Style(muted())
+		ui.Text(d.translate("Simpan username TikTok kamu. Kamu bisa terhubung ke live dari sini atau dari bar atas.")).Style(kit.Muted())
 		ui.Text(d.translate("Username TikTok")).Style(s.FontWeight(s.Bold))
 		ui.Row().Style(s.Gap(12), s.Align(s.Center)).Children(func() {
 			ui.TextInput(d.name).Placeholder("@username").OnSubmit(d.connect).Style(s.Width(420), s.Shrink(1), s.Height(38))
@@ -76,7 +67,7 @@ func (d *dashboard) tiktokAccountCard() {
 }
 
 func (d *dashboard) eulerCard() {
-	ui.Column().Style(card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
+	ui.Column().Style(kit.Card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
 		ui.Text("Euler Stream").Style(s.FontWeight(s.Bold))
 		ui.Dynamic(func() {
 			has := d.state.Get().Settings.Tiktok.HasSignApiKey
