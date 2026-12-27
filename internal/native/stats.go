@@ -37,9 +37,9 @@ func (d *dashboard) statItems() [3]stat {
 		detail = locales.NotConnected()
 	}
 	return [3]stat{
-		{"link", locales.TiktokStatus(), stateLabel(tk.State), detail},
+		{"tiktok", locales.TiktokStatus(), stateLabel(tk.State), detail},
 		{"users", "Viewers", fmt.Sprint(tk.Viewers), locales.Watching()},
-		{"spark", "Likes", fmt.Sprint(d.likes.Get()), locales.SessionTotal()},
+		{"heart", "Likes", fmt.Sprint(d.likes.Get()), locales.SessionTotal()},
 	}
 }
 

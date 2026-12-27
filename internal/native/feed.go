@@ -46,7 +46,7 @@ func (d *dashboard) push(e Event) {
 func (d *dashboard) activity() {
 	ui.Column().Style(kit.Card, s.Height(380), s.Shrink(0), s.Align(s.Stretch), s.Gap(14)).Children(func() {
 		ui.Row().Style(s.Align(s.Center), s.Gap(8), s.Shrink(0), s.FontSize(13), s.FontWeight(s.Bold), kit.Muted()).Children(func() {
-			d.icons.show("live")
+			d.icons.show("live", mutedColor)
 			ui.Text(locales.Activity()).Style(s.Grow(1))
 			ui.Text(locales.NewestFirst()).Style(s.FontSize(12), s.Padding(5, 10), s.Radius(8),
 				kit.Paint(func(p kit.Palette) s.Attr { return s.Background(p.Line) }))

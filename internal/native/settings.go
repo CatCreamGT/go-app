@@ -63,6 +63,7 @@ func (d *dashboard) tiktokAccountCard() {
 				d.connectButton(locales.Connect())
 			})
 		})
+		d.accountBadge()
 	})
 }
 

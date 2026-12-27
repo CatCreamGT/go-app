@@ -143,7 +143,7 @@ func (d *dashboard) sidebar() {
 				if !narrow {
 					ui.Text("Audio").Style(s.FontSize(12), s.Padding(10, 14, 4, 14), kit.Muted())
 				}
-				d.item(navItem{icon: "live", label: "Text To Speech", page: "Suara & Tes"}, d.gated(d.openTools))
+				d.item(navItem{icon: "tts", label: "Text To Speech", page: "Suara & Tes"}, d.gated(d.openTools))
 			})
 			kit.Divider()
 			d.item(navItem{icon: "gear", label: locales.Preferences(), page: "Preferensi"}, d.gated(d.openSettings))

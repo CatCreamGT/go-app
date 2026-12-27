@@ -1,0 +1,37 @@
+// Location: internal/native/atlas.go
+package native
+
+// atlasTiles: posisi ikon di images/atlas.png, {kolom, baris}, tile 64x64.
+var atlasTiles = map[string][2]int{
+	"grid":   {0, 0},
+	"spark":  {1, 0},
+	"win":    {2, 0},
+	"pad":    {3, 0},
+	"pick":   {4, 0},
+	"blocks": {5, 0},
+	"user":   {6, 0},
+	"mon":    {7, 0},
+	"zap":    {8, 0},
+	"bell":   {9, 0},
+	"gear":   {10, 0},
+	"card":   {11, 0},
+	"dev":    {12, 0},
+	"gift":   {13, 0},
+	"sync":   {14, 0},
+	"lock":   {15, 0},
+	"chev":   {0, 1},
+	"link":   {1, 1},
+	"users":  {2, 1},
+	"sun":    {3, 1},
+	"moon":   {4, 1},
+	"live":   {5, 1},
+	"panel":  {6, 1},
+	"heart":  {7, 1},
+	"star":   {8, 1},
+	"staro":  {9, 1},
+	"chevup": {10, 1},
+	"logout": {11, 1},
+	"next":   {12, 1},
+	"tiktok": {13, 1},
+	"tts":    {14, 1},
+}

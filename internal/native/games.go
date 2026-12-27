@@ -53,7 +53,7 @@ func (d *dashboard) gameCard(g Game) {
 			if g.Locked {
 				ui.Row().Style(s.Position(s.Absolute), s.Top(10), s.Right(10), s.Gap(6), s.Align(s.Center), s.Padding(4, 10), s.Radius(99),
 					s.Background(s.RGB(0, 0, 0).Alpha(0.75)), s.TextColor(s.Hex("#ffffff"))).Children(func() {
-					d.icons.show("lock")
+					d.icons.show("lock", whiteColor)
 					ui.Text(locales.Locked()).Style(s.FontSize(12), s.FontWeight(s.Bold))
 				})
 			}
@@ -61,12 +61,13 @@ func (d *dashboard) gameCard(g Game) {
 		ui.Column().Style(s.Padding(14), s.Gap(8), s.Grow(1), s.Align(s.Stretch)).Children(func() {
 			ui.Row().Style(s.Align(s.Center), s.Gap(6)).Children(func() {
 				ui.Text(g.Name).Style(s.FontWeight(s.Bold), s.Grow(1))
-				star := "☆"
+				star := "staro"
 				if slices.Contains(d.favorites.Get(), g.ID) {
-					star = "★"
+					star = "star"
 				}
-				ui.Button(star).Label("Favorit "+g.Name).OnClick(d.gated(func() { d.toggleFavorite(g.ID) })).
-					Style(kit.Ghost, s.Padding(2, 6), s.TextColor(s.Hex("#ffc83d")))
+				fav := ui.Button("").Label("Favorit " + g.Name).OnClick(d.gated(func() { d.toggleFavorite(g.ID) }))
+				fav.Style(kit.Ghost, s.Padding(2, 6))
+				fav.Children(func() { d.icons.show(star, goldColor) })
 			})
 			ui.Text(description(g)).Style(s.FontSize(12), s.Grow(1), kit.Muted())
 			if g.Locked {

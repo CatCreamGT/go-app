@@ -111,6 +111,7 @@ var english = map[string]string{
 	"Atur AI":                                                                                                            "Set up AI",
 	"Suara":                                                                                                              "Voice",
 	"Suara NPC":                                                                                                          "NPC voice",
+	"tersambung":                                                                                                         "connected",
 	"Akun TikTok":                                                                                                        "TikTok account",
 	"Username TikTok":                                                                                                    "TikTok username",
 	"Simpan username TikTok kamu. Kamu bisa terhubung ke live dari sini atau dari bar atas.": "Save your TikTok username. You can connect to your live from here or from the top bar.",

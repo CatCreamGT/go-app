@@ -65,7 +65,11 @@ func (d *dashboard) navButton(icon, label, page string) {
 		}))
 	b.Children(func() {
 		ui.Column().Style(s.Align(s.Center), s.Gap(4)).Children(func() {
-			d.icons.show(icon)
+			if active {
+				d.icons.show(icon, accentColor)
+			} else {
+				d.icons.show(icon, mutedColor)
+			}
 			ui.Text(label).Style(s.FontSize(11))
 		})
 	})

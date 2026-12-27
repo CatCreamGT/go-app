@@ -69,7 +69,7 @@ func (d *dashboard) drawerProfile() {
 			kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) }))
 		sub.Children(func() {
 			ui.Row().Style(s.Grow(1), s.Gap(10), s.Align(s.Center)).Children(func() {
-				d.icons.show("spark")
+				d.icons.show("spark", accentColor)
 				ui.Text(label).Style(s.FontWeight(s.Bold), s.Grow(1))
 				ui.Text(hint).Style(s.FontSize(12), kit.Muted())
 			})
@@ -107,7 +107,7 @@ func (d *dashboard) drawerMenu() {
 	d.item(navItem{icon: "zap", label: locales.Actions(), page: "Aksi & Event"}, d.gated(func() { d.openPage("Aksi & Event") }))
 	d.item(navItem{icon: "bell", label: "Alert", page: "Alert"}, d.gated(d.openAlerts))
 	section("Audio")
-	d.item(navItem{icon: "live", label: "Text To Speech", page: "Suara & Tes"}, d.gated(d.openTools))
+	d.item(navItem{icon: "tts", label: "Text To Speech", page: "Suara & Tes"}, d.gated(d.openTools))
 }
 
 func (d *dashboard) drawerFooter() {

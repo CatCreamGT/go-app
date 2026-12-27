@@ -28,13 +28,14 @@ func (d *dashboard) detail(g Game, form *gameForm) {
 			} else if g.Name != "" {
 				ui.Text(string([]rune(g.Name)[0])).Style(s.FontSize(56), s.FontWeight(s.Bold))
 			}
-			color := s.Hex("#ffffff")
+			color := iconColor(whiteColor)
 			if slices.Contains(d.favorites.Get(), g.ID) {
-				color = s.Hex("#ffc83d")
+				color = goldColor
 			}
-			star := ui.Button("★").Label("Favorit").OnClick(d.gated(func() { d.toggleFavorite(g.ID) }))
+			star := ui.Button("").Label("Favorit").OnClick(d.gated(func() { d.toggleFavorite(g.ID) }))
 			star.Style(kit.Ghost, s.Position(s.Absolute), s.Top(8), s.Right(8), s.Width(30), s.Height(30), s.Padding(0),
-				s.Radius(99), s.FontSize(15), s.Background(s.RGB(0, 0, 0).Alpha(0.38)), s.TextColor(color))
+				s.Radius(99), s.Background(s.RGB(0, 0, 0).Alpha(0.38)))
+			star.Children(func() { d.icons.show("star", color) })
 		})
 		ui.Column().Style(s.Grow(1), s.Width(0), s.Gap(8), s.Align(s.Start)).Children(func() {
 			ui.Text(g.Name).Style(s.FontSize(22), s.FontWeight(s.Bold))

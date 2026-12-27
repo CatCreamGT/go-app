@@ -60,7 +60,7 @@ func (d *dashboard) account() {
 		sub.Style(kit.Ghost, s.Height(40), s.Padding(0, 12), s.Gap(10), s.Justify(s.Start),
 			kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) }))
 		sub.Children(func() {
-			d.icons.show("spark")
+			d.icons.show("spark", accentColor)
 			ui.Text(label).Style(s.FontWeight(s.Bold), s.Grow(1))
 			ui.Text(hint).Style(s.FontSize(12), kit.Muted())
 		})
