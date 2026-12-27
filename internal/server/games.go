@@ -118,7 +118,8 @@ func (s *server) ws(w http.ResponseWriter, r *http.Request) {
 		defer tick.Stop()
 		var last map[string]any
 		license := s.License.View()
-		update := s.updateState()
+		// update := s.updateState()
+		var update UpdateState
 		for {
 			var msg any
 			if now := s.status(); !reflect.DeepEqual(now, last) {
