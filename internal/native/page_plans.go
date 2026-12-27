@@ -212,7 +212,7 @@ func (d *dashboard) qrDialog() {
 				return s.Of(s.Background(p.Card), s.BorderColor(p.Line), s.TextColor(p.Text))
 			}))
 		ui.Dynamic(func() { ui.Text(d.plan.qrPlan.Get()).Style(s.FontWeight(s.Bold)) })
-		ui.Image(d.plan.qris).Fit(ui.Contain).Style(s.Width(320), s.MaxWidth(s.Fill), s.Height(360), s.Background(s.Hex("#ffffff")), s.Radius(12))
+		ui.Image(d.plan.qris).Fit(ui.Contain).Style(s.Width(320), s.MaxWidth(s.Fill), s.Height(360), s.Background(kit.White), s.Radius(12))
 		ui.Text(locales.ScanHint()).Style(s.FontSize(12), kit.Muted())
 		ui.PrimaryButton("Discord").OnClick(func() { d.external(d.plan.data.Contacts.Discord) })
 		ui.Button(locales.Close()).OnClick(func() { d.plan.showQR.Set(false) })

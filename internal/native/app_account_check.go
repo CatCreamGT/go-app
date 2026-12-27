@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"rolive/internal/native/kit"
 	"strings"
 	"time"
 
@@ -86,10 +87,10 @@ func (d *dashboard) accountBadge() {
 		}
 		ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
 			ui.Row().Style(s.Width(18), s.Height(18), s.Shrink(0), s.Radius(99), s.Align(s.Center), s.Justify(s.Center),
-				s.Background(s.Hex("#22c55e")), s.TextColor(s.Hex("#ffffff"))).Children(func() {
+				s.Background(kit.GreenText), s.TextColor(kit.White)).Children(func() {
 				ui.Text("✓").Style(s.FontSize(12), s.FontWeight(s.Bold))
 			})
-			ui.Text(label).Style(s.FontWeight(s.Bold), s.TextColor(s.Hex("#22c55e")))
+			ui.Text(label).Style(s.FontWeight(s.Bold), s.TextColor(kit.GreenText))
 		})
 	})
 }

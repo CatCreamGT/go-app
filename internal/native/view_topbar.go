@@ -58,7 +58,7 @@ func (d *dashboard) topbar() {
 					d.subscribe()
 				}
 			}).
-				Style(s.BorderWidth(0), s.Radius(8), s.Padding(9, 16), s.TextColor(s.Hex("#ffffff")), kit.GradientFill())
+				Style(s.BorderWidth(0), s.Radius(8), s.Padding(9, 16), s.TextColor(kit.White), kit.GradientFill())
 			d.account()
 		})
 	})

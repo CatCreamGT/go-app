@@ -43,7 +43,7 @@ func (d *dashboard) cardTitle(icon, text string) {
 func (d *dashboard) soon(title string) {
 	ui.ScrollView().Style(s.Grow(1), s.Padding(24, 28, 40), s.Align(s.Stretch)).Children(func() {
 		ui.Column().Style(kit.Card, s.MinHeight(320), s.Shrink(0), s.Gap(10), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-			d.badge("spark", 48, s.Of(kit.GradientFill(), s.TextColor(s.Hex("#ffffff"))), icons.White)
+			d.badge("spark", 48, s.Of(kit.GradientFill(), s.TextColor(kit.White)), icons.White)
 			ui.Text(d.translate(title)).Style(s.FontSize(26), s.FontWeight(s.Bold))
 			ui.Text(locales.ComingSoon()).Style(kit.Muted())
 		})

@@ -214,7 +214,7 @@ func (d *dashboard) loginFields() {
 		off := busy || !ready
 		submit := ui.Button(label).OnClick(action).Disabled(off)
 		submit.Style(s.BorderWidth(0), s.Radius(8), s.Padding(10, 16), s.FontWeight(s.Bold),
-			s.Background(s.Hex("#16a34a")), s.TextColor(s.Hex("#ffffff")))
+			s.Background(kit.Green), s.TextColor(kit.White))
 		if off {
 			submit.Style(s.Opacity(0.5))
 		}

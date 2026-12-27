@@ -133,15 +133,6 @@ func (d *dashboard) cover(g Game, height float32) {
 	})
 }
 
-func (d *dashboard) star(g Game) {
-	mark := "☆"
-	if slices.Contains(d.favorites.Get(), g.ID) {
-		mark = "★"
-	}
-	ui.Button(mark).Label("Favorit "+g.Name).OnClick(d.gated(func() { d.toggleFavorite(g.ID) })).
-		Style(kit.Ghost, s.Padding(4, 8), s.FontSize(20), s.TextColor(s.Hex("#ffc83d")))
-}
-
 // showGame membuka detail tanpa meninggalkan tab Favorit.
 func (d *dashboard) showGame(id string) {
 	d.openGame(id)

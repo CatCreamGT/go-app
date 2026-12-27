@@ -57,11 +57,7 @@ func (d *dashboard) tiktokAccountCard() {
 		ui.Row().Style(s.Gap(12), s.Align(s.Center)).Children(func() {
 			ui.TextInput(d.name).Placeholder("@username").OnSubmit(d.connect).Style(s.Width(420), s.Shrink(1), s.Height(38))
 			ui.Box().Style(s.Grow(1))
-			ui.Show(ui.NewMemo(func() bool { return busy(d.tiktok.Get().State) }), func() {
-				d.connectButton(locales.Disconnect())
-			}, func() {
-				d.connectButton(locales.Connect())
-			})
+			d.connectToggle()
 		})
 		d.accountBadge()
 	})

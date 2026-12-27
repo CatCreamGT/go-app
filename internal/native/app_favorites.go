@@ -1,6 +1,13 @@
 package native
 
-import "slices"
+import (
+	"slices"
+
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	"rolive/internal/native/icons"
+	"rolive/internal/native/kit"
+)
 
 func (d *dashboard) toggleFavorite(id string) {
 	next := slices.Clone(d.favorites.Peek())
@@ -27,4 +34,15 @@ func (d *dashboard) addRecent(id string) {
 	}
 	d.recent.Set(next)
 	d.saveUI(map[string]any{"recent": next})
+}
+
+// star: tombol bintang favorit, dipakai desktop dan Android.
+func (d *dashboard) star(g Game) {
+	name := "staro"
+	if slices.Contains(d.favorites.Get(), g.ID) {
+		name = "star"
+	}
+	button := ui.Button("").Label("Favorit " + g.Name).OnClick(d.gated(func() { d.toggleFavorite(g.ID) }))
+	button.Style(kit.Ghost, s.Padding(2, 6))
+	button.Children(func() { d.icons.Show(name, icons.Gold) })
 }

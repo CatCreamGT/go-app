@@ -56,11 +56,7 @@ func (d *dashboard) mobileDetail(g Game, form *gameForm) {
 func (d *dashboard) connectCard() {
 	ui.Column().Style(kit.Card, s.Shrink(0), s.Gap(10), s.Align(s.Stretch)).Children(func() {
 		ui.TextInput(d.name).Placeholder("@username").OnSubmit(d.connect).Style(s.Height(48))
-		ui.Show(ui.NewMemo(func() bool { return busy(d.tiktok.Get().State) }), func() {
-			d.connectButton(locales.Disconnect())
-		}, func() {
-			d.connectButton(locales.Connect())
-		})
+		d.connectToggle()
 		d.connectStatus()
 	})
 }

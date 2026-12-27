@@ -97,7 +97,7 @@ func (d *dashboard) accentSwatches() {
 			b.Children(func() {
 				ui.Column().Style(s.Align(s.Center), s.Gap(6)).Children(func() {
 					ui.Box().Style(s.Width(40), s.Height(40), s.Radius(99), s.Align(s.Center), s.Justify(s.Center),
-						s.Background(s.Hex(a.Dark)), s.TextColor(s.Hex("#ffffff"))).Children(func() {
+						s.Background(s.Hex(a.Dark)), s.TextColor(kit.White)).Children(func() {
 						if kit.AccentID.Get() == a.ID {
 							ui.Text("✓").Style(s.FontWeight(s.Bold))
 						}

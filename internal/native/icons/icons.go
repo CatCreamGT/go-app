@@ -22,9 +22,9 @@ type Color func(kit.Palette) s.Color
 func Text(p kit.Palette) s.Color   { return p.Text }
 func Muted(p kit.Palette) s.Color  { return p.Muted }
 func Accent(p kit.Palette) s.Color { return p.Accent }
-func White(kit.Palette) s.Color    { return s.Hex("#ffffff") }
+func White(kit.Palette) s.Color    { return kit.White }
 
-func Gold(kit.Palette) s.Color { return s.Hex("#ffc83d") }
+func Gold(kit.Palette) s.Color { return kit.Gold }
 
 type Set struct {
 	svgs map[string]*ui.SVG

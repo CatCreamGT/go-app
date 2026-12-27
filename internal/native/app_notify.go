@@ -106,7 +106,7 @@ func toasts() {
 		t.Root.Children(func() {
 			title := ui.Text(t.Title).Style(s.FontWeight(s.Bold))
 			if t.Type == "error" {
-				title.Style(s.TextColor(s.Hex("#ef4444")))
+				title.Style(s.TextColor(kit.Red))
 			}
 			if t.Description != "" {
 				ui.Text(t.Description).Style(s.FontSize(12), kit.Muted())

@@ -4,7 +4,6 @@
 package native
 
 import (
-	"fmt"
 	"rolive/internal/native/icons"
 	"rolive/internal/native/kit"
 	"strings"
@@ -58,10 +57,7 @@ func (d *dashboard) drawerProfile() {
 		if !open {
 			return
 		}
-		label, hint := locales.Subscribe(), locales.UnlockAll()
-		if days := d.daysLeft(); license.Active && days > 0 {
-			label, hint = locales.SubscriptionActive(), locales.DaysLeft(fmt.Sprint(days))
-		}
+		label, hint := d.planSummary()
 		sub := ui.Button("").Label(label).OnClick(func() {
 			d.drawer.Set(false)
 			d.subscribe()
@@ -79,7 +75,7 @@ func (d *dashboard) drawerProfile() {
 			d.accountOpen.Set(false)
 			d.logout()
 		})
-		out.Style(kit.Ghost, s.Shrink(0), s.Height(42), s.Padding(0, 12), s.Justify(s.Start), s.TextColor(s.Hex("#ef4444")))
+		out.Style(kit.Ghost, s.Shrink(0), s.Height(42), s.Padding(0, 12), s.Justify(s.Start), s.TextColor(kit.Red))
 		out.Children(func() {
 			ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
 				d.icons.Show("logout")

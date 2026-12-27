@@ -53,7 +53,7 @@ func (d *dashboard) item(n navItem, action func()) {
 			ui.Dynamic(func() {
 				if count := d.unread(strings.TrimPrefix(n.badge, "*")); count > 0 {
 					ui.Text(fmt.Sprint(min(count, 99))).Style(s.FontSize(11), s.Padding(1, 7), s.Radius(99),
-						s.Background(s.Hex("#ef4444")), s.TextColor(s.Hex("#ffffff")))
+						s.Background(kit.Red), s.TextColor(kit.White))
 				}
 			})
 		}
@@ -191,7 +191,7 @@ func (d *dashboard) updateButton() {
 		})
 		if u.Status == "ready" {
 			label = locales.NewVersion()
-			look = s.Of(s.Background(s.Hex("#16a34a").Alpha(0.15)), s.BorderColor(s.Hex("#16a34a")), s.TextColor(s.Hex("#22c55e")))
+			look = s.Of(s.Background(kit.Green.Alpha(0.15)), s.BorderColor(kit.Green), s.TextColor(kit.GreenText))
 		}
 		d.boxed("sync", label, look, d.gated(func() {
 			if u.Status != "checking" && u.Status != "downloading" {

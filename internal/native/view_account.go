@@ -3,11 +3,9 @@ package native
 
 import (
 	"fmt"
-	"math"
 	"rolive/internal/native/icons"
 	"rolive/internal/native/kit"
 	"strings"
-	"time"
 
 	"rolive/locales"
 
@@ -17,7 +15,7 @@ import (
 
 func avatar(name string, size float32) {
 	ui.Row().Style(s.Width(size), s.Height(size), s.Shrink(0), s.Radius(99), s.Align(s.Center), s.Justify(s.Center),
-		s.Background(s.Hex("#16a34a")), s.TextColor(s.Hex("#ffffff"))).Children(func() {
+		s.Background(kit.Green), s.TextColor(kit.White)).Children(func() {
 		ui.Text(strings.ToUpper(name[:1])).Style(s.FontSize(size/2), s.FontWeight(s.Bold))
 	})
 }
@@ -49,11 +47,7 @@ func (d *dashboard) account() {
 				ui.Text(license.Email).Style(s.FontSize(12), kit.Muted())
 			})
 		})
-		days := int(math.Ceil(time.Until(time.UnixMilli(license.ExpiresAt)).Hours() / 24))
-		label, hint := locales.Subscribe(), locales.UnlockAll()
-		if license.Active && days > 0 {
-			label, hint = locales.SubscriptionActive(), locales.DaysLeft(fmt.Sprint(days))
-		}
+		label, hint := d.planSummary()
 		sub := ui.Button("").Label(label).OnClick(func() {
 			open.Set(false)
 			d.subscribe()
@@ -70,10 +64,18 @@ func (d *dashboard) account() {
 			open.Set(false)
 			d.logout()
 		})
-		out.Style(kit.Ghost, s.Height(38), s.Padding(0, 12), s.Gap(10), s.Justify(s.Start), s.TextColor(s.Hex("#ef4444")))
+		out.Style(kit.Ghost, s.Height(38), s.Padding(0, 12), s.Gap(10), s.Justify(s.Start), s.TextColor(kit.Red))
 		out.Children(func() {
 			d.icons.Show("logout")
 			ui.Text(locales.SignOut())
 		})
 	})
+}
+
+// planSummary: teks tombol paket di menu akun desktop dan drawer Android.
+func (d *dashboard) planSummary() (label, hint string) {
+	if days := d.daysLeft(); d.state.Get().License.Active && days > 0 {
+		return locales.SubscriptionActive(), locales.DaysLeft(fmt.Sprint(days))
+	}
+	return locales.Subscribe(), locales.UnlockAll()
 }
