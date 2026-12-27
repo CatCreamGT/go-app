@@ -5,17 +5,14 @@ import (
 	_ "embed"
 	"regexp"
 	"rolive/internal/native/kit"
+	"rolive/resources"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 var symbol = regexp.MustCompile(`(?s)<symbol id="([a-z]+)" viewBox="([^"]+)">(.*?)</symbol>`)
-
-//go:embed images/atlas.png
-var atlasPNG []byte
-
-var atlas, _ = ui.DecodeBitmap(atlasPNG)
+var atlas, _ = ui.DecodeBitmap(resources.IconApp)
 
 type Color func(kit.Palette) s.Color
 
