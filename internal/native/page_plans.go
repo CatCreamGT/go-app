@@ -42,9 +42,11 @@ func newPlanForm(raw, qris []byte) planForm {
 	return form
 }
 
-func (d *dashboard) daysLeft() int {
-	left := time.Until(time.UnixMilli(d.state.Get().License.ExpiresAt))
-	return max(0, int(math.Ceil(left.Hours()/24)))
+func (d *dashboard) daysLeft() int { return daysUntil(d.state.Get().License.ExpiresAt) }
+
+// daysUntil: sisa hari sampai waktu dalam milidetik, minimal 0.
+func daysUntil(ms int64) int {
+	return max(0, int(math.Ceil(time.Until(time.UnixMilli(ms)).Hours()/24)))
 }
 
 func (d *dashboard) redeem() {
