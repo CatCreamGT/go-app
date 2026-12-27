@@ -2,6 +2,7 @@
 package native
 
 import (
+	"rolive/internal/native/icons"
 	"rolive/internal/native/kit"
 	"rolive/locales"
 
@@ -69,7 +70,7 @@ func (d *dashboard) languageMenu() {
 	button.Children(func() {
 		ui.Dynamic(func() {
 			lang, _ := d.state.Get().Settings.Voice["lang"].(string)
-			flag(lang)
+			icons.Flag(lang)
 		})
 	})
 	ui.Popover(button, d.langOpen, func(panel ui.Element) {
@@ -81,7 +82,7 @@ func (d *dashboard) languageMenu() {
 			})
 			choice.Style(kit.Ghost, s.Width(s.Fill), s.Gap(10), s.Justify(s.Start))
 			choice.Children(func() {
-				flag(item[0])
+				icons.Flag(item[0])
 				ui.Text(item[1])
 			})
 		}
@@ -94,9 +95,9 @@ func (d *dashboard) themeButton() {
 	theme.Children(func() {
 		ui.Dynamic(func() {
 			if kit.IsDark.Get() {
-				d.icons.show("sun")
+				d.icons.Show("sun")
 			} else {
-				d.icons.show("moon")
+				d.icons.Show("moon")
 			}
 		})
 	})

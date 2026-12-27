@@ -129,7 +129,7 @@ func (d *dashboard) accentCard() {
 				s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 				kit.Button(d.translate("Berlangganan untuk membuka"), true, d.subscribe)
 				ui.Box().Style(s.Position(s.Absolute), s.Top(12), s.Right(12)).Children(func() {
-					d.icons.show("lock")
+					d.icons.Show("lock")
 				})
 			})
 		})

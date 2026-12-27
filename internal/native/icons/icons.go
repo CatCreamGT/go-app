@@ -1,5 +1,5 @@
-// Location: internal/native/icons.go
-package native
+// Location: internal/native/icons/icons.go
+package icons
 
 import (
 	_ "embed"
@@ -17,21 +17,21 @@ var atlasPNG []byte
 
 var atlas, _ = ui.DecodeBitmap(atlasPNG)
 
-type iconColor func(kit.Palette) s.Color
+type Color func(kit.Palette) s.Color
 
-func textColor(p kit.Palette) s.Color   { return p.Text }
-func mutedColor(p kit.Palette) s.Color  { return p.Muted }
-func accentColor(p kit.Palette) s.Color { return p.Accent }
-func whiteColor(kit.Palette) s.Color    { return s.Hex("#ffffff") }
+func Text(p kit.Palette) s.Color   { return p.Text }
+func Muted(p kit.Palette) s.Color  { return p.Muted }
+func Accent(p kit.Palette) s.Color { return p.Accent }
+func White(kit.Palette) s.Color    { return s.Hex("#ffffff") }
 
-func goldColor(kit.Palette) s.Color { return s.Hex("#ffc83d") }
+func Gold(kit.Palette) s.Color { return s.Hex("#ffc83d") }
 
-type icons struct {
+type Set struct {
 	svgs map[string]*ui.SVG
 }
 
-func loadIcons(sprite []byte) icons {
-	set := icons{map[string]*ui.SVG{}}
+func Load(sprite []byte) Set {
+	set := Set{map[string]*ui.SVG{}}
 	for _, m := range symbol.FindAllSubmatch(sprite, -1) {
 		doc := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="` + string(m[2]) + `" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">` + string(m[3]) + `</svg>`
 		if svg, err := ui.ParseSVG([]byte(doc)); err == nil {
@@ -49,8 +49,8 @@ func loadIcons(sprite []byte) icons {
 	return set
 }
 
-// show menampilkan ikon dari atlas; kalau tidak ada di atlas, pakai SVG.
-func (set icons) show(id string, color ...iconColor) {
+// Show menampilkan ikon dari atlas; kalau tidak ada di atlas, pakai SVG.
+func (set Set) Show(id string, color ...Color) {
 	pos, ok := atlasTiles[id]
 	if !ok || atlas == nil {
 		if svg, ok := set.svgs[id]; ok {
@@ -58,7 +58,7 @@ func (set icons) show(id string, color ...iconColor) {
 		}
 		return
 	}
-	pick := iconColor(textColor)
+	pick := Color(Text)
 	if len(color) > 0 {
 		pick = color[0]
 	}

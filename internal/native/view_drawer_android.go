@@ -5,6 +5,7 @@ package native
 
 import (
 	"fmt"
+	"rolive/internal/native/icons"
 	"rolive/internal/native/kit"
 	"strings"
 
@@ -51,7 +52,7 @@ func (d *dashboard) drawerProfile() {
 					ui.Text(name).Style(s.FontWeight(s.Bold))
 					ui.Text(license.Email).Style(s.FontSize(12), kit.Muted())
 				})
-				d.icons.show("chev")
+				d.icons.Show("chev")
 			})
 		})
 		if !open {
@@ -69,7 +70,7 @@ func (d *dashboard) drawerProfile() {
 			kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) }))
 		sub.Children(func() {
 			ui.Row().Style(s.Grow(1), s.Gap(10), s.Align(s.Center)).Children(func() {
-				d.icons.show("spark", accentColor)
+				d.icons.Show("spark", icons.Accent)
 				ui.Text(label).Style(s.FontWeight(s.Bold), s.Grow(1))
 				ui.Text(hint).Style(s.FontSize(12), kit.Muted())
 			})
@@ -81,7 +82,7 @@ func (d *dashboard) drawerProfile() {
 		out.Style(kit.Ghost, s.Shrink(0), s.Height(42), s.Padding(0, 12), s.Justify(s.Start), s.TextColor(s.Hex("#ef4444")))
 		out.Children(func() {
 			ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
-				d.icons.show("logout")
+				d.icons.Show("logout")
 				ui.Text(locales.SignOut())
 			})
 		})

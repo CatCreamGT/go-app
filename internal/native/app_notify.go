@@ -1,7 +1,6 @@
 package native
 
 import (
-	"encoding/json"
 	"regexp"
 	"rolive/internal/native/kit"
 	"slices"
@@ -14,29 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-type Note struct {
-	ID    string `json:"id"`
-	Title string `json:"title"`
-	Text  string `json:"text"`
-	Time  int64  `json:"time"`
-	Read  bool   `json:"read"`
-}
-
-type UIState struct {
-	Favs       []string `json:"favs"`
-	Recent     []string `json:"recent"`
-	Notes      []Note   `json:"notes"`
-	KnownGames []string `json:"knownGames"`
-}
-
 var tag = regexp.MustCompile(`<[^>]*>`)
-
-func (c *Client) UI() (u UIState) {
-	if raw, err := c.File("/api/ui"); err == nil {
-		_ = json.Unmarshal(raw, &u)
-	}
-	return u
-}
 
 func (d *dashboard) toast(kind, title, text string) {
 	d.ctx.AddToast(ui.Toast{Title: title, Description: text, Type: kind})

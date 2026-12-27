@@ -126,7 +126,7 @@ func (d *dashboard) gameGifts(g Game, form *gameForm) {
 				rows := map[string]GiftRow{}
 				for _, a := range g.Actions {
 					least, _ := strconv.Atoi(form.texts["min."+a.ID].Peek())
-					rows[a.ID] = GiftRow{form.texts["gift."+a.ID].Peek(), least, form.bools["on."+a.ID].Peek()}
+					rows[a.ID] = GiftRow{Gift: form.texts["gift."+a.ID].Peek(), MinDiamonds: least, Enabled: form.bools["on."+a.ID].Peek()}
 				}
 				mapping[g.ID] = rows
 				d.saveSettings(map[string]any{"mapping": mapping})

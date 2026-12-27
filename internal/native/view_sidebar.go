@@ -41,7 +41,7 @@ func (d *dashboard) item(n navItem, action func()) {
 			}
 			return s.Of()
 		}))
-		d.icons.show(n.icon)
+		d.icons.Show(n.icon)
 		if d.collapsed.Get() {
 			return
 		}
@@ -58,14 +58,14 @@ func (d *dashboard) item(n navItem, action func()) {
 			})
 		}
 		if n.lock {
-			d.icons.show("lock")
+			d.icons.Show("lock")
 		}
 		if n.chevron != nil {
 			ui.Dynamic(func() {
 				if n.chevron.Get() {
-					d.icons.show("chevup")
+					d.icons.Show("chevup")
 				} else {
-					d.icons.show("chev")
+					d.icons.Show("chev")
 				}
 			})
 		}
@@ -89,7 +89,7 @@ func (d *dashboard) boxed(icon, label string, style s.Attr, action func()) {
 	b := ui.Button("").Label(label).OnClick(action)
 	b.Style(s.Width(s.Fill), s.Height(42), s.Shrink(0), s.Padding(0, 12), s.Gap(10), s.Radius(10), s.BorderWidth(1), style)
 	b.Children(func() {
-		d.icons.show(icon)
+		d.icons.Show(icon)
 		if !d.collapsed.Get() {
 			ui.Text(label).Style(s.FontSize(13), s.FontWeight(s.Bold))
 		}
@@ -160,7 +160,7 @@ func (d *dashboard) sidebar() {
 func (d *dashboard) toggleButton() {
 	b := ui.Button("").Label(locales.Collapse()).OnClick(func() { d.collapsed.Set(!d.collapsed.Peek()) })
 	b.Style(kit.Ghost, s.Padding(8))
-	b.Children(func() { d.icons.show("panel") })
+	b.Children(func() { d.icons.Show("panel") })
 }
 
 func (d *dashboard) updateButton() {

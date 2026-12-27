@@ -4,6 +4,7 @@ package native
 import (
 	"fmt"
 	"math"
+	"rolive/internal/native/icons"
 	"rolive/internal/native/kit"
 	"strings"
 	"time"
@@ -34,7 +35,7 @@ func (d *dashboard) account() {
 	button.Children(func() {
 		avatar(name, 28)
 		ui.Text(name)
-		d.icons.show("chev")
+		d.icons.Show("chev")
 	})
 	ui.Popover(button, open, func(panel ui.Element) {
 		panel.Style(s.Width(280), s.Padding(6), s.Gap(2), s.Radius(12), s.Align(s.Stretch),
@@ -60,7 +61,7 @@ func (d *dashboard) account() {
 		sub.Style(kit.Ghost, s.Height(40), s.Padding(0, 12), s.Gap(10), s.Justify(s.Start),
 			kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) }))
 		sub.Children(func() {
-			d.icons.show("spark", accentColor)
+			d.icons.Show("spark", icons.Accent)
 			ui.Text(label).Style(s.FontWeight(s.Bold), s.Grow(1))
 			ui.Text(hint).Style(s.FontSize(12), kit.Muted())
 		})
@@ -71,7 +72,7 @@ func (d *dashboard) account() {
 		})
 		out.Style(kit.Ghost, s.Height(38), s.Padding(0, 12), s.Gap(10), s.Justify(s.Start), s.TextColor(s.Hex("#ef4444")))
 		out.Children(func() {
-			d.icons.show("logout")
+			d.icons.Show("logout")
 			ui.Text(locales.SignOut())
 		})
 	})

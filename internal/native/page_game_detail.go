@@ -2,6 +2,7 @@
 package native
 
 import (
+	"rolive/internal/native/icons"
 	"rolive/internal/native/kit"
 	"slices"
 
@@ -28,14 +29,14 @@ func (d *dashboard) detail(g Game, form *gameForm) {
 			} else if g.Name != "" {
 				ui.Text(string([]rune(g.Name)[0])).Style(s.FontSize(56), s.FontWeight(s.Bold))
 			}
-			color := iconColor(whiteColor)
+			color := icons.Color(icons.White)
 			if slices.Contains(d.favorites.Get(), g.ID) {
-				color = goldColor
+				color = icons.Gold
 			}
 			star := ui.Button("").Label("Favorit").OnClick(d.gated(func() { d.toggleFavorite(g.ID) }))
 			star.Style(kit.Ghost, s.Position(s.Absolute), s.Top(8), s.Right(8), s.Width(30), s.Height(30), s.Padding(0),
 				s.Radius(99), s.Background(s.RGB(0, 0, 0).Alpha(0.38)))
-			star.Children(func() { d.icons.show("star", color) })
+			star.Children(func() { d.icons.Show("star", color) })
 		})
 		ui.Column().Style(s.Grow(1), s.Width(0), s.Gap(8), s.Align(s.Start)).Children(func() {
 			ui.Text(g.Name).Style(s.FontSize(22), s.FontWeight(s.Bold))
@@ -66,7 +67,7 @@ func (d *dashboard) detail(g Game, form *gameForm) {
 				if g.Type == "web" {
 					kit.Button(locales.OpenOverlay(), false, d.gated(func() { d.launch(url + "?overlay=1") }))
 					kit.Button(locales.CopyObs(), false, d.gated(func() {
-						mygo.Clipboard.WriteText(d.client.base + url + "?overlay=1")
+						mygo.Clipboard.WriteText(d.client.Base() + url + "?overlay=1")
 						d.toast("", locales.Success(), locales.Copied())
 					}))
 				}

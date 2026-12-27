@@ -3,6 +3,8 @@ package native
 
 import (
 	"encoding/json"
+	"rolive/internal/native/api"
+	"rolive/internal/native/icons"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -41,7 +43,7 @@ type dashboard struct {
 	langOpen    *ui.Signal[bool]
 	accountOpen *ui.Signal[bool]
 
-	icons     icons
+	icons     icons.Set
 	logo      *ui.Bitmap
 	collapsed *ui.Signal[bool]
 	drawer    *ui.Signal[bool] // menu samping di Android
@@ -54,13 +56,13 @@ type Assets struct{ Sprite, Logo, Auth, Plans, QRIS []byte }
 type Hooks struct{ Close func() bool }
 
 func Dashboard(base string, assets Assets, external func(path string), hooks *Hooks) func() {
-	set := loadIcons(assets.Sprite)
+	set := icons.Load(assets.Sprite)
 	logo, err := ui.DecodeBitmap(assets.Logo)
 	if err != nil {
 		logo = nil
 	}
 	d := &dashboard{
-		client:      NewClient(base),
+		client:      api.NewClient(base),
 		external:    external,
 		login:       newLoginForm(),
 		plan:        newPlanForm(assets.Plans, assets.QRIS),

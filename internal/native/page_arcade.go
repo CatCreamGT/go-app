@@ -35,7 +35,7 @@ func (d *dashboard) openGame(id string) {
 		for _, a := range g.Actions {
 			row, ok := d.state.Peek().Settings.Mapping[id][a.ID]
 			if !ok {
-				row = GiftRow{a.Default.Gift, a.Default.MinDiamonds, true}
+				row = GiftRow{Gift: a.Default.Gift, MinDiamonds: a.Default.MinDiamonds, Enabled: true}
 			}
 			form.texts["gift."+a.ID] = ui.NewSignal(row.Gift)
 			form.texts["min."+a.ID] = ui.NewSignal(strconv.Itoa(row.MinDiamonds))

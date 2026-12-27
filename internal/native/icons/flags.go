@@ -1,4 +1,4 @@
-package native
+package icons
 
 import (
 	s "github.com/egoist/mygo/style"
@@ -19,7 +19,7 @@ func mustSVG(doc string) *ui.SVG {
 	return svg
 }
 
-func flag(lang string) {
+func Flag(lang string) {
 	svg, ok := flags[lang]
 	if !ok {
 		svg = flags["id"]

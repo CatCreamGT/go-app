@@ -1,5 +1,5 @@
-// Location: internal/native/atlas.go
-package native
+// Location: internal/native/icons/atlas.go
+package icons
 
 // atlasTiles: posisi ikon di images/atlas.png, {kolom, baris}, tile 64x64.
 var atlasTiles = map[string][2]int{

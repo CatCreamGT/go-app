@@ -39,7 +39,7 @@ func (d *dashboard) recentGames() {
 		}
 		ui.Row().Style(s.Shrink(0), s.Align(s.Center), s.Gap(6)).Children(func() {
 			ui.Text(locales.RecentlyPlayed()).Style(s.FontSize(18), s.FontWeight(s.Bold))
-			d.icons.show("next")
+			d.icons.Show("next")
 		})
 		ui.Row().Style(s.Shrink(0), s.Gap(10), s.Align(s.Start), s.Overflow(s.ScrollX)).Children(func() {
 			for _, g := range games {

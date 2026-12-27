@@ -1,5 +1,5 @@
-// Location: internal/native/client.go
-package native
+// Location: internal/native/api/client.go
+package api
 
 import (
 	"bytes"
@@ -206,4 +206,29 @@ func (c *Client) Listen(handle func(Message)) {
 		}
 		conn.Close()
 	}
+}
+
+// Base adalah alamat server lokal.
+func (c *Client) Base() string { return c.base }
+
+type Note struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	Text  string `json:"text"`
+	Time  int64  `json:"time"`
+	Read  bool   `json:"read"`
+}
+
+type UIState struct {
+	Favs       []string `json:"favs"`
+	Recent     []string `json:"recent"`
+	Notes      []Note   `json:"notes"`
+	KnownGames []string `json:"knownGames"`
+}
+
+func (c *Client) UI() (u UIState) {
+	if raw, err := c.File("/api/ui"); err == nil {
+		_ = json.Unmarshal(raw, &u)
+	}
+	return u
 }

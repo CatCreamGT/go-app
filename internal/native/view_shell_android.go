@@ -4,6 +4,7 @@
 package native
 
 import (
+	"rolive/internal/native/icons"
 	"rolive/internal/native/kit"
 
 	"rolive/locales"
@@ -66,9 +67,9 @@ func (d *dashboard) navButton(icon, label, page string) {
 	b.Children(func() {
 		ui.Column().Style(s.Align(s.Center), s.Gap(4)).Children(func() {
 			if active {
-				d.icons.show(icon, accentColor)
+				d.icons.Show(icon, icons.Accent)
 			} else {
-				d.icons.show(icon, mutedColor)
+				d.icons.Show(icon, icons.Muted)
 			}
 			ui.Text(label).Style(s.FontSize(11))
 		})

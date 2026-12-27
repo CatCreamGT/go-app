@@ -2,6 +2,7 @@
 package native
 
 import (
+	"rolive/internal/native/icons"
 	"rolive/internal/native/kit"
 	"slices"
 
@@ -53,7 +54,7 @@ func (d *dashboard) gameCard(g Game) {
 			if g.Locked {
 				ui.Row().Style(s.Position(s.Absolute), s.Top(10), s.Right(10), s.Gap(6), s.Align(s.Center), s.Padding(4, 10), s.Radius(99),
 					s.Background(s.RGB(0, 0, 0).Alpha(0.75)), s.TextColor(s.Hex("#ffffff"))).Children(func() {
-					d.icons.show("lock", whiteColor)
+					d.icons.Show("lock", icons.White)
 					ui.Text(locales.Locked()).Style(s.FontSize(12), s.FontWeight(s.Bold))
 				})
 			}
@@ -67,7 +68,7 @@ func (d *dashboard) gameCard(g Game) {
 				}
 				fav := ui.Button("").Label("Favorit " + g.Name).OnClick(d.gated(func() { d.toggleFavorite(g.ID) }))
 				fav.Style(kit.Ghost, s.Padding(2, 6))
-				fav.Children(func() { d.icons.show(star, goldColor) })
+				fav.Children(func() { d.icons.Show(star, icons.Gold) })
 			})
 			ui.Text(description(g)).Style(s.FontSize(12), s.Grow(1), kit.Muted())
 			if g.Locked {
@@ -120,7 +121,7 @@ func (d *dashboard) games() {
 				s.Justify(s.Center), kit.Paint(func(p kit.Palette) s.Attr { return s.BorderColor(p.Line) }))
 			add.Children(func() {
 				ui.Column().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
-					d.icons.show("spark")
+					d.icons.Show("spark")
 					ui.Text(label).Style(s.FontWeight(s.Bold))
 					ui.Text(locales.PickGame()).Style(s.FontSize(12), kit.Muted())
 				})

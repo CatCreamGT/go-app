@@ -2,6 +2,7 @@ package native
 
 import (
 	"encoding/json"
+	"rolive/internal/native/icons"
 	"rolive/internal/native/kit"
 	"slices"
 	"strconv"
@@ -137,7 +138,7 @@ func (d *dashboard) voicePicker() {
 		b.Style(kit.Ghost, s.Padding(8, 10), s.Gap(8), s.Radius(8), s.Justify(s.Start), s.Shrink(0))
 		b.Children(func() {
 			if lang != "" {
-				flag(lang)
+				icons.Flag(lang)
 			}
 			ui.Text(name).Style(s.Grow(1))
 			if id == d.tools.voice.Get() {
@@ -157,7 +158,7 @@ func (d *dashboard) voicePicker() {
 		selected.Style(s.Padding(8, 10), s.Gap(8), s.Radius(8), s.Justify(s.Start))
 		selected.Children(func() {
 			if lang != "" {
-				flag(lang)
+				icons.Flag(lang)
 			}
 			ui.Text(name).Style(s.Grow(1))
 			ui.Text("▾")
