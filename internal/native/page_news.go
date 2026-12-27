@@ -1,4 +1,4 @@
-// Location: internal/native/game_news.go
+// Location: internal/native/page_news.go
 package native
 
 import (

@@ -1,4 +1,4 @@
-// Location: internal/native/prefs.go
+// Location: internal/native/app_prefs.go
 package native
 
 import (

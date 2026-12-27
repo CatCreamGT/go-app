@@ -1,4 +1,4 @@
-// Location: internal/native/header.go
+// Location: internal/native/view_header.go
 package native
 
 import (

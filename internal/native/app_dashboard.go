@@ -1,4 +1,4 @@
-// Location: internal/native/dashboard.go
+// Location: internal/native/app_dashboard.go
 package native
 
 import (

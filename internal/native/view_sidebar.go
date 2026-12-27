@@ -1,4 +1,4 @@
-// Location: internal/native/sidebar.go
+// Location: internal/native/view_sidebar.go
 package native
 
 import (

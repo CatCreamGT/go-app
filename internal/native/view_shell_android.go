@@ -1,6 +1,6 @@
 //go:build android
 
-// Location: internal/native/shell_android.go
+// Location: internal/native/view_shell_android.go
 package native
 
 import (

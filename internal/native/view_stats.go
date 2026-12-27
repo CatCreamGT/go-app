@@ -1,4 +1,4 @@
-// Location: internal/native/stats.go
+// Location: internal/native/view_stats.go
 package native
 
 import (

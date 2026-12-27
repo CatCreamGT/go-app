@@ -1,4 +1,4 @@
-// Location: internal/native/account_check.go
+// Location: internal/native/app_account_check.go
 package native
 
 import (

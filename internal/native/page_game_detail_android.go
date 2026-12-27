@@ -1,6 +1,6 @@
 //go:build android
 
-// Location: internal/native/detail_android.go
+// Location: internal/native/page_game_detail_android.go
 package native
 
 import (

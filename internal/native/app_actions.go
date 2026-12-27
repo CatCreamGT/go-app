@@ -1,4 +1,4 @@
-// Location: internal/native/actions.go
+// Location: internal/native/app_actions.go
 package native
 
 import (

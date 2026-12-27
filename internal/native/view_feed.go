@@ -1,4 +1,4 @@
-// Location: internal/native/feed.go
+// Location: internal/native/view_feed.go
 package native
 
 import (

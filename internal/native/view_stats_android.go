@@ -1,6 +1,6 @@
 //go:build android
 
-// Location: internal/native/stats_android.go
+// Location: internal/native/view_stats_android.go
 package native
 
 import (

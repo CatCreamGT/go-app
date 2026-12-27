@@ -1,6 +1,6 @@
 //go:build android
 
-// Location: internal/native/drawer_android.go
+// Location: internal/native/view_drawer_android.go
 package native
 
 import (

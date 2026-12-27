@@ -1,4 +1,4 @@
-// Location: internal/native/topbar.go
+// Location: internal/native/view_topbar.go
 package native
 
 import (

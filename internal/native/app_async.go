@@ -1,4 +1,4 @@
-// Location: internal/native/async.go
+// Location: internal/native/app_async.go
 package native
 
 // async menjalankan task di luar UI, lalu done di thread UI dengan hasilnya.

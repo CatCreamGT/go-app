@@ -1,4 +1,4 @@
-// Location: internal/native/look.go
+// Location: internal/native/page_settings_look.go
 package native
 
 import (

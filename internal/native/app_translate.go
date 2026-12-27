@@ -1,4 +1,4 @@
-// Location: internal/native/errors.go
+// Location: internal/native/app_translate.go
 package native
 
 var english = map[string]string{

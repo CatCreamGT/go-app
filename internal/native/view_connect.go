@@ -1,4 +1,4 @@
-// Location: internal/native/hero.go
+// Location: internal/native/view_connect.go
 package native
 
 import (

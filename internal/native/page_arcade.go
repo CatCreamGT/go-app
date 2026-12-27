@@ -1,4 +1,4 @@
-// Location: internal/native/game_arcade.go
+// Location: internal/native/page_arcade.go
 package native
 
 import (

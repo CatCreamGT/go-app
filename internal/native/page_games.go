@@ -1,4 +1,4 @@
-// Location: internal/native/games.go
+// Location: internal/native/page_games.go
 package native
 
 import (

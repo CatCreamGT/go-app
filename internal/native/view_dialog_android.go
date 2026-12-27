@@ -1,6 +1,6 @@
 //go:build android
 
-// Location: internal/native/dialog_android.go
+// Location: internal/native/view_dialog_android.go
 package native
 
 import (
