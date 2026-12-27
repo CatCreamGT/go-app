@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"runtime"
 	"sync"
 	"time"
 
@@ -16,6 +17,7 @@ import (
 type updater struct {
 	mu    sync.Mutex
 	state server.UpdateState
+	apk   string // link APK rilis terbaru (Android)
 }
 
 func (u *updater) State() server.UpdateState {
@@ -38,7 +40,10 @@ func (u *updater) Check() server.UpdateState {
 	case "checking", "downloading", "ready":
 		return u.state
 	}
-	if !mygo.Updater.Enabled() {
+	if runtime.GOOS == "android" {
+		u.state = server.UpdateState{Status: "checking"}
+		go u.checkAPK()
+	} else if !mygo.Updater.Enabled() {
 		u.state = server.UpdateState{Status: "unsupported"}
 	} else {
 		u.state = server.UpdateState{Status: "checking"}
@@ -78,6 +83,12 @@ func (u *updater) download() {
 func (u *updater) Install() error {
 	if u.State().Status != "ready" {
 		return errors.New("belum ada update yang siap")
+	}
+	if runtime.GOOS == "android" {
+		u.mu.Lock()
+		url := u.apk
+		u.mu.Unlock()
+		return mygo.Shell.OpenExternal(url)
 	}
 	// Ditunda sebentar agar balasan ke lobby sempat terkirim.
 	time.AfterFunc(300*time.Millisecond, func() { mygo.App.Relaunch() })
