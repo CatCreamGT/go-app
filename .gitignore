@@ -1,15 +1,17 @@
-web/
-node_modules/
-*.exe
-
-ui/dist/
-tes.mp3
-
+# Build
 dist/
 .mygo/
-<<<<<<< HEAD
+*.exe
+web/
+node_modules/
+ui/dist/
+
+# Rahasia
+*.key
+*.keystore
+*.jks
+
+# Lokal
 *.patch
-=======
-*.patch
+tes.mp3
 rolive-log.txt
->>>>>>> main

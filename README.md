@@ -41,20 +41,13 @@ go run ./cmd/tiktok-test nama_akun   # cek baca TikTok LIVE
 | `internal/native` | tampilan app (native UI MyGO) |
 | `locales/` | teks bahasa Indonesia dan Inggris |
 | `resources/` | ikon dan gambar app |
-| `games/<id>/` | game (JavaScript + three.js) |
 | `sdk/` | pustaka yang dipakai game |
 | `third_party/gotiktoklive` | salinan library TikTok dengan perbaikan RoLive |
 | `core/` | alamat Supabase, kunci publik lisensi, paket langganan |
 
 ## Menambah game
 
-1. Buat folder `games/nama-game/` berisi `manifest.json`, `index.html`, `game.js`,
-   dan `thumb.png`.
-2. Game berkomunikasi lewat `window.RoLive` dari `sdk/rolive-sdk.js`.
-3. Jalankan ulang `go run .`.
-
-Game baru otomatis terkunci untuk pelanggan. Status gratis diatur di katalog
-backend.
+Game ada di repo `rolive-backend`, folder `games/`. Panduannya: [docs/developer.md](docs/developer.md).
 
 ## Build installer
 
@@ -71,14 +64,10 @@ Bagian ini berlaku kalau `mygo.json` sudah punya blok `updates`.
 
 1. Login sekali: `gh auth login`
 2. Naikkan `version` di `mygo.json`
-3. Jalankan:
+3. Jalankan `.\release.ps1` (PC dan Android), `.\release.ps1 pc`, atau `.\release.ps1 android`.
+   `android` saja hanya untuk versi yang file PC-nya sudah dirilis.
 
-```powershell
-$env:MYGO_UPDATER_PRIVATE_KEY = (Get-Content "$env:APPDATA\mygo\update-keys\mygo-update.key" -Raw).Trim()
-go tool mygo build -upload
-```
-
-4. Buka rilis **draft** di GitHub, cek, lalu **Publish release**
+Script ini langsung menerbitkan rilis sebagai Latest, jadi tes build dulu.
 
 ## Rahasia
 
@@ -86,13 +75,14 @@ Jangan pernah commit atau bagikan:
 
 - `mygo-update.key` (kunci tanda tangan update; simpan cadangannya)
 - kunci privat lisensi (`LICENSE_PRIVATE_KEY` di Supabase)
+- `rolive-release.keystore` dan password-nya (tanda tangan APK)
 - token GitHub, API key AI, dan key Euler Stream
 
 `core/auth.json` (kunci anon Supabase) dan `core/license.pub` memang publik.
 
 ## Batasan yang diketahui
 
-- File game ada di dalam `.exe` dan bisa diambil orang yang niat
+- File game diunduh ke memori, tetapi tetap bisa diambil orang yang niat
 - Pengecekan langganan berjalan di komputer pengguna
 - Belum ada batas jumlah perangkat per akun
-- Android belum dikerjakan
+- Android: build lewat `go tool mygo build -platform android`, belum ada update otomatis
