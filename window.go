@@ -3,8 +3,10 @@ package main
 
 import (
 	"embed"
+	"html"
 	"log"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -71,17 +73,54 @@ func openPage(base, url string, opts mygo.WindowOptions, open func(string)) *myg
 	opts.URL = url
 	push := runtime.GOOS == "android"
 	if push {
-		opts.Title, opts.Hidden = "RoLive", true
+		opts.Title = "RoLive"
 	}
 	opts.Page = mygo.PageOptions{Autoplay: mygo.AutoplayAllow, TrustedOrigins: []string{base}}
 	win := mygo.NewWindow(opts)
 	guard(base, win.Page(), open)
-	if main := mainWindow.Load(); push && main != nil {
-		mygo.SetOrientations(mygo.OrientationAny)
-		win.OnClosed(func() { mygo.SetOrientations(mygo.OrientationPortrait) })
-		main.Push(win)
+	showLoadError(win, url)
+	if push {
+		addBackButton(base, win)
 	}
 	return win
+}
+
+// showLoadError mengganti halaman error bawaan WebView.
+func showLoadError(win *mygo.Window, url string) {
+	win.Page().OnDidFailLoad(func(e *mygo.LoadError) {
+		log.Println("gagal memuat halaman:", e.URL, e.Description)
+		win.Page().LoadHTML(`<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111;color:#eee;font-family:sans-serif;text-align:center">
+<h3>Game belum bisa dibuka</h3>
+<p>Coba lagi sebentar.</p>
+<a href="`+html.EscapeString(url)+`" style="color:#fff;background:#e5484d;padding:12px 24px;border-radius:8px;text-decoration:none">Coba lagi</a>
+</body>`, "")
+	})
+}
+
+// addBackButton memasang tombol bulat di kiri atas, pengganti bar Android.
+func addBackButton(base string, win *mygo.Window) {
+	mygo.SetOrientations(mygo.OrientationAny)
+	win.OnClosed(func() { mygo.SetOrientations(mygo.OrientationPortrait) })
+
+	exit := base + "/__close"
+	win.Page().OnWillNavigate(func(e *mygo.NavigateEvent) {
+		if e.URL == exit {
+			e.PreventDefault()
+			win.Hide()
+			win.Close()
+		}
+	})
+	win.Page().OnDOMReady(func() {
+		go win.Page().Eval(`(()=>{
+  const a=document.createElement('a');
+  a.href=` + strconv.Quote(exit) + `;
+  a.textContent='‹';
+  a.style.cssText='position:fixed;z-index:2147483647;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font:28px/36px sans-serif;text-align:center;text-decoration:none';
+  document.body.appendChild(a);
+})()`)
+	})
 }
 
 func guard(base string, page *mygo.Page, open func(string)) {
