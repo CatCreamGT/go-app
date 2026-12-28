@@ -18,7 +18,6 @@ import (
 var nativeFiles embed.FS
 
 func openMain(base string) {
-	// Di Android app dikunci portrait; hanya game yang boleh diputar.
 	mygo.SetOrientations(mygo.OrientationPortrait)
 	var open func(path string)
 	open = func(path string) {
@@ -70,7 +69,6 @@ func openMain(base string) {
 
 func openPage(base, url string, opts mygo.WindowOptions, open func(string)) *mygo.Window {
 	opts.URL = url
-	// Di Android game ditumpuk di atas app, lengkap dengan bar dan tombol kembali.
 	push := runtime.GOOS == "android"
 	if push {
 		opts.Title, opts.Hidden = "RoLive", true

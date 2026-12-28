@@ -5,6 +5,9 @@
   "copyright": "© 2026 RoLive",
   "icon": "resources/icon.png",
   "out": "dist",
+  "android": {
+    "cleartextLocalhost": true
+  },
   "i18n": { "dir": "locales", "source": "id" },
   "updates": {
     "publicKey": "jJ873mKXq+NNsI0TDuQfYmJBhM29YarbxK/ERe48fnc=",
