@@ -6,9 +6,14 @@
   "icon": "resources/icon.png",
   "out": "dist",
   "android": {
-    "cleartextLocalhost": true
+    "cleartextLocalhost": true,
+    "keystore": "../rolive-release.keystore",
+    "keyAlias": "rolive"
   },
-  "i18n": { "dir": "locales", "source": "id" },
+  "i18n": {
+    "dir": "locales",
+    "source": "id"
+  },
   "updates": {
     "publicKey": "jJ873mKXq+NNsI0TDuQfYmJBhM29YarbxK/ERe48fnc=",
     "github": "CatCreamGT/Rolive-Update"
