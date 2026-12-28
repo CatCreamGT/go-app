@@ -6,7 +6,6 @@ import (
 	"html"
 	"log"
 	"runtime"
-	"strconv"
 	"strings"
 	"time"
 
@@ -96,30 +95,6 @@ func showLoadError(win *mygo.Window, url string) {
 <p>Coba lagi sebentar.</p>
 <a href="`+html.EscapeString(url)+`" style="color:#fff;background:#e5484d;padding:12px 24px;border-radius:8px;text-decoration:none">Coba lagi</a>
 </body>`, "")
-	})
-}
-
-// addBackButton memasang tombol bulat di kiri atas, pengganti bar Android.
-func addBackButton(base string, win *mygo.Window) {
-	mygo.SetOrientations(mygo.OrientationAny)
-	win.OnClosed(func() { mygo.SetOrientations(mygo.OrientationPortrait) })
-
-	exit := base + "/__close"
-	win.Page().OnWillNavigate(func(e *mygo.NavigateEvent) {
-		if e.URL == exit {
-			e.PreventDefault()
-			win.Hide()
-			win.Close()
-		}
-	})
-	win.Page().OnDOMReady(func() {
-		go win.Page().Eval(`(()=>{
-  const a=document.createElement('a');
-  a.href=` + strconv.Quote(exit) + `;
-  a.textContent='‹';
-  a.style.cssText='position:fixed;z-index:2147483647;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font:28px/36px sans-serif;text-align:center;text-decoration:none';
-  document.body.appendChild(a);
-})()`)
 	})
 }
 

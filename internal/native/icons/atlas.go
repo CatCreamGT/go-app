@@ -34,4 +34,5 @@ var atlasTiles = map[string][2]int{
 	"next":   {12, 1},
 	"tiktok": {13, 1},
 	"tts":    {14, 1},
+	"rolive": {15, 1},
 }
