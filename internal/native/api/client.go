@@ -18,6 +18,7 @@ type Game struct {
 	ID, Name, Version, Type, URL, Entry string
 	Description, Thumb                  string
 	Locked                              bool
+	Category                            string
 	Aspect                              string
 	Developer                           string
 	Platforms                           []string

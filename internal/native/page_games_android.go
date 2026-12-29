@@ -89,6 +89,9 @@ func (d *dashboard) gameGrid(favorite bool) {
 			ui.Text(locales.PickGame()).Style(kit.Muted())
 			return
 		}
+		if !favorite {
+			games = d.categoryBar(games)
+		}
 		ui.Column().Style(s.Shrink(0), s.Gap(16), s.Align(s.Stretch)).Children(func() {
 			for i := 0; i < len(games); i += 2 {
 				ui.Row().Style(s.Shrink(0), s.Gap(12), s.Align(s.Stretch)).Children(func() {
