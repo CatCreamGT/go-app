@@ -69,7 +69,7 @@ func (d *dashboard) arcadePage() {
 				d.gameGrid(true)
 				return
 			}
-			pageTitle("Arcade")
+			pageTitle(d.current.Peek())
 			d.gameGrid(false)
 		})
 	})
@@ -90,7 +90,7 @@ func (d *dashboard) gameGrid(favorite bool) {
 			return
 		}
 		if !favorite {
-			games = d.categoryBar(games)
+			games = gamesIn(games, d.current.Peek())
 		}
 		ui.Column().Style(s.Shrink(0), s.Gap(16), s.Align(s.Stretch)).Children(func() {
 			for i := 0; i < len(games); i += 2 {
@@ -136,10 +136,7 @@ func (d *dashboard) cover(g Game, height float32) {
 	})
 }
 
-// showGame membuka detail tanpa meninggalkan tab Favorit.
+// showGame membuka detail di menu kategorinya.
 func (d *dashboard) showGame(id string) {
 	d.openGame(id)
-	if d.current.Peek() != "Favorit" {
-		d.current.Set("Arcade")
-	}
 }

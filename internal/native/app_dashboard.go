@@ -38,7 +38,6 @@ type dashboard struct {
 	favorites *ui.Signal[[]string]
 	recent    *ui.Signal[[]string] // game terakhir dimainkan
 	offset    *ui.Signal[int]
-	category  *ui.Signal[string] // filter Arcade, "" = semua
 
 	update      *ui.Signal[Update]
 	langOpen    *ui.Signal[bool]
@@ -86,7 +85,6 @@ func Dashboard(base string, assets Assets, external func(path string), hooks *Ho
 		thumbs:    ui.NewSignalFunc(map[string]*ui.Bitmap{}, nil),
 		favorites: ui.NewSignalFunc([]string(nil), nil),
 		offset:    ui.NewSignal(0),
-		category: ui.NewSignal(""),
 
 		update:      ui.NewSignal(Update{}),
 		langOpen:    ui.NewSignal(false),
@@ -147,7 +145,15 @@ func (d *dashboard) pages() {
 		case "Game":
 			d.gameNews()
 			return
-		case "App", "Minecraft", "Roblox", "Steam", "Perangkat", "Undangan":
+		case "Minecraft", "Roblox", "Steam":
+			// Halaman "segera hadir" diganti daftar game begitu kategorinya terisi.
+			if page := d.current.Get(); len(gamesIn(d.state.Get().Games, page)) == 0 {
+				d.soon(page)
+			} else {
+				d.arcadePage()
+			}
+			return
+		case "App", "Perangkat", "Undangan":
 			d.soon(d.current.Get())
 			return
 		case "Alert":

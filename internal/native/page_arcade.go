@@ -43,7 +43,13 @@ func (d *dashboard) openGame(id string) {
 		}
 	}
 	d.game.Set(form)
-	d.current.Set("Arcade")
+	page := "Arcade"
+	for _, g := range d.state.Peek().Games {
+		if g.ID == id {
+			page = pageOf(g)
+		}
+	}
+	d.current.Set(page)
 }
 
 func (d *dashboard) arcade() {
@@ -56,11 +62,11 @@ func (d *dashboard) arcade() {
 					return
 				}
 			}
+			games = gamesIn(games, d.current.Peek())
 			if len(games) == 0 {
 				ui.Text(locales.NoGames()).Style(kit.Muted())
 				return
 			}
-			games = d.categoryBar(games)
 			for i := 0; i < len(games); i += 3 {
 				ui.Row().Style(s.Gap(16), s.Align(s.Stretch), s.Shrink(0), s.MaxWidth(1060)).Children(func() {
 					for j := i; j < i+3; j++ {
