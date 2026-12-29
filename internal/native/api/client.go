@@ -19,6 +19,8 @@ type Game struct {
 	Description, Thumb                  string
 	Locked                              bool
 	Aspect                              string
+	Developer                           string
+	Platforms                           []string
 	Tags                                []string
 	Settings                            []GameSetting
 	Actions                             []GameAction

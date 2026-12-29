@@ -5,7 +5,25 @@ import (
 	"encoding/json"
 	"io/fs"
 	"path"
+	"runtime"
+	"slices"
 )
+
+const apiVersion = 1
+
+func supported(value any) bool {
+	platform := "desktop"
+	if runtime.GOOS == "android" {
+		platform = "android"
+	}
+	list, _ := value.([]any)
+	return len(list) == 0 || slices.Contains(list, any(platform))
+}
+
+func compatible(value any) bool {
+	version, ok := value.(float64)
+	return !ok || version <= apiVersion
+}
 
 // Game adalah isi manifest.json apa adanya, ditambah type dan locked.
 type Game = map[string]any
@@ -26,7 +44,7 @@ func (s *Store) List(subscribed bool) []Game {
 			continue
 		}
 		var g Game
-		if json.Unmarshal(raw, &g) != nil {
+		if json.Unmarshal(raw, &g) != nil || !supported(g["platforms"]) || !compatible(g["apiVersion"]) {
 			continue
 		}
 		for _, k := range []string{"actions", "settings", "tags"} {

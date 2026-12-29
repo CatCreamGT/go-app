@@ -48,6 +48,10 @@ func Load(sprite []byte) Set {
 
 // Show menampilkan ikon dari atlas; kalau tidak ada di atlas, pakai SVG.
 func (set Set) Show(id string, color ...Color) {
+	set.Sized(id, 20, color...)
+}
+
+func (set Set) Sized(id string, size float32, color ...Color) {
 	pos, ok := atlasTiles[id]
 	if !ok || atlas == nil {
 		if svg, ok := set.svgs[id]; ok {
@@ -63,7 +67,7 @@ func (set Set) Show(id string, color ...Color) {
 	src := ui.Rect{X: float32(pos[0]*64 + 4), Y: float32(pos[1]*64 + 4), W: 56, H: 56}
 	ui.Dynamic(func() {
 		tint := pick(kit.Colors())
-		ui.Box().Style(s.Width(20), s.Height(20), s.Shrink(0)).Draw(func(p *ui.Painter, r ui.Rect) {
+		ui.Box().Style(s.Width(size), s.Height(size), s.Shrink(0)).Draw(func(p *ui.Painter, r ui.Rect) {
 			p.ImageRegion(atlas, src, r, ui.ImageOptions{Tint: tint})
 		})
 	})

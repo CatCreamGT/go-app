@@ -5,6 +5,7 @@ import (
 	"rolive/internal/native/icons"
 	"rolive/internal/native/kit"
 	"slices"
+	"strings"
 
 	"rolive/locales"
 
@@ -40,16 +41,16 @@ func (d *dashboard) detail(g Game, form *gameForm) {
 		})
 		ui.Column().Style(s.Grow(1), s.Width(0), s.Gap(8), s.Align(s.Start)).Children(func() {
 			ui.Text(g.Name).Style(s.FontSize(22), s.FontWeight(s.Bold))
+			gameCredit(g)
 			meta := locales.VersionWord() + " " + g.Version
 			if g.Aspect != "" {
 				meta += " · " + locales.Screen() + " " + g.Aspect
 			}
-			ui.Text(meta).Style(s.FontSize(13), kit.Muted())
+			ui.Text(meta).Style(s.FontSize(12), kit.Muted())
 			if len(g.Tags) > 0 {
 				ui.Row().Style(s.Gap(6), s.Wrap(true)).Children(func() {
 					for _, tag := range g.Tags {
-						ui.Text(d.translate(tag)).Style(s.FontSize(12), s.Padding(2, 10), s.Radius(99),
-							kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) }))
+						d.tagChip(tag)
 					}
 				})
 			}
@@ -80,4 +81,43 @@ func (d *dashboard) detail(g Game, form *gameForm) {
 	if g.Type == "web" && len(g.Actions) > 0 {
 		d.gameGifts(g, form)
 	}
+}
+
+func gameCredit(g Game) {
+	platforms := g.Platforms
+	if len(platforms) == 0 {
+		platforms = []string{"desktop", "android"}
+	}
+	names := map[string]string{"desktop": "PC", "android": "Android"}
+	if g.Developer != "" {
+		ui.Row().Style(s.Shrink(0), s.Gap(4), s.FontSize(13)).Children(func() {
+			ui.Text("oleh").Style(kit.Muted())
+			ui.Text(g.Developer).Style(s.FontWeight(s.Bold))
+		})
+	}
+	ui.Row().Style(s.Shrink(0), s.Gap(6)).Children(func() {
+		for _, p := range platforms {
+			ui.Text(names[p]).Style(s.FontSize(11), s.FontWeight(s.Semibold), s.Padding(2, 8), s.Radius(6),
+				s.Background(s.RGB(128, 128, 128).Alpha(0.18)))
+		}
+	})
+}
+
+func (d *dashboard) tagChip(tag string) {
+	name := map[string]string{
+		"chat":    "chat",
+		"gift":    "gift",
+		"like":    "heart",
+		"follow":  "user",
+		"ai":      "spark",
+		"3d":      "cube",
+		"lowpoly": "cube",
+	}[strings.ToLower(tag)]
+	ui.Row().Style(s.Shrink(0), s.Gap(4), s.Align(s.Center), s.Padding(2, 8), s.Radius(99),
+		kit.Paint(func(p kit.Palette) s.Attr { return s.Background(p.Line) })).Children(func() {
+		if name != "" {
+			d.icons.Sized(name, 14, icons.Accent)
+		}
+		ui.Text(d.translate(tag)).Style(s.FontSize(11), s.FontWeight(s.Semibold))
+	})
 }

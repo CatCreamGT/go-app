@@ -3,6 +3,8 @@ package icons
 
 // atlasTiles: posisi ikon di images/atlas.png, {kolom, baris}, tile 64x64.
 var atlasTiles = map[string][2]int{
+	"chat":   {0, 2},
+	"cube":   {1, 2},
 	"grid":   {0, 0},
 	"spark":  {1, 0},
 	"win":    {2, 0},

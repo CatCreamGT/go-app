@@ -239,7 +239,8 @@ func (s *server) gameFiles(w http.ResponseWriter, r *http.Request) {
 			fail(w, http.StatusForbidden, "Game ini perlu berlangganan")
 			return
 		}
-		w.Header().Set("Content-Security-Policy", "script-src 'self'; object-src 'none'; base-uri 'none'")
+		connect := "connect-src 'self' " + strings.Replace(s.BaseURL, "http://", "ws://", 1)
+		w.Header().Set("Content-Security-Policy", "script-src 'self'; object-src 'none'; base-uri 'none'; "+connect)
 		// FileServer mengalihkan .../index.html ke folder, dan folder menyajikan index.html.
 		s.files.ServeHTTP(w, r)
 		return
