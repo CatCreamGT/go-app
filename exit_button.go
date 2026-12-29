@@ -70,20 +70,20 @@ func addBackButton(base string, win *mygo.Window) {
   // Sentuhan pada tombol tidak diteruskan ke game.
   const shield=e=>{for(const n of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click'])e.addEventListener(n,v=>v.stopPropagation())};
 
-  const b=el('div',Z+'left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);width:44px;height:44px;border-radius:50%;background:rgba(18,18,21,.85);display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;transition:opacity .3s');
+  const b=el('div',Z+'left:calc(env(safe-area-inset-left,0px) + 16px);top:calc(env(safe-area-inset-top,0px) + 14px);width:36px;height:36px;box-sizing:border-box;border-radius:50%;background:rgba(14,18,28,.66);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;transition:opacity .3s');
   b.setAttribute('role','button');
   b.setAttribute('aria-label','Menu');
-  const img=el('img','width:30px;height:30px;pointer-events:none');
+  const img=el('img','width:24px;height:24px;pointer-events:none');
   img.src=logo;
   b.appendChild(img);
 
   let timer;
   const wake=()=>{b.style.opacity='1';clearTimeout(timer);timer=setTimeout(()=>{b.style.opacity='.45'},3000)};
   const place=(x,y)=>{
-    b.style.left=Math.max(8,Math.min(x,innerWidth-52))+'px';
-    b.style.top=Math.max(8,Math.min(y,innerHeight-52))+'px';
+    b.style.left=Math.max(8,Math.min(x,innerWidth-44))+'px';
+    b.style.top=Math.max(8,Math.min(y,innerHeight-44))+'px';
   };
-  const key='rolive-btn:'+location.pathname;
+  const key='rolive-btn2:'+location.pathname;
   // Posisi disimpan sebagai sisi dan tinggi relatif, supaya aman saat layar diputar.
   let pos=null;
   try{pos=JSON.parse(localStorage.getItem(key))}catch(e){}
@@ -130,13 +130,15 @@ func addBackButton(base string, win *mygo.Window) {
     wake();
     if(!moved){ask();return}
     const r=b.getBoundingClientRect();
-    pos={right:r.left+22>innerWidth/2,y:r.top/innerHeight};
+    pos={right:r.left+18>innerWidth/2,y:r.top/innerHeight};
     restore();
     try{localStorage.setItem(key,JSON.stringify(pos))}catch(e){}
   });
   b.addEventListener('pointercancel',()=>{start=null});
   shield(b);
   document.body.appendChild(b);
+  // Game bisa menggeser UI kiri atas agar tidak tertimpa tombol.
+  document.documentElement.classList.add('rolive-app');
   addEventListener('resize',restore);
   restore();
   wake();
