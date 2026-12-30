@@ -86,3 +86,8 @@ Jangan pernah commit atau bagikan:
 - Pengecekan langganan berjalan di komputer pengguna
 - Belum ada batas jumlah perangkat per akun
 - Android: build lewat `go tool mygo build -platform android`, belum ada update otomatis
+
+## Cara Install di Andrid
+- $env:MYGO_ANDROID_KEYSTORE_PASSWORD = Read-Host "Password keystore"
+- go tool mygo build -platform android
+- go tool mygo dev -platform android
