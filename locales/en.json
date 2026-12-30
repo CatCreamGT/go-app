@@ -142,5 +142,15 @@
   "agreeTerms": "I understand this is a digital product. Some games may lead TikTok to restrict my LIVE, and that is not grounds for a refund.",
   "agreeFirst": "Accept the conditions to continue",
   "haveVoucher": "Have a voucher code?",
-  "scanHint": "Scan, pay the exact amount, then send proof on Discord."
+  "scanHint": "Scan, pay the exact amount, then send proof on Discord.",
+  "menuLabel": "Menu",
+  "menuGame": "Game",
+  "menuHelp": "Help",
+  "menuHelpText": "Chat, gifts, likes and follows from your TikTok LIVE viewers drive the game.",
+  "menuReload": "Reload",
+  "menuLeave": "Leave",
+  "menuResume": "Resume",
+  "menuCancel": "Cancel",
+  "menuLeaveTitle": "Leave game",
+  "menuLeaveAsk": "Are you sure you want to leave this game?"
 }

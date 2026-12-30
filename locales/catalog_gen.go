@@ -1746,3 +1746,123 @@ func ScanHint() string {
 func (msgs Messages) ScanHint() string {
 	return Catalog.Format(msgs.locale, "scanHint", nil)
 }
+
+// MenuLabel says "Menu"
+// in the language the app shows.
+func MenuLabel() string {
+	return Catalog.Say("menuLabel", nil)
+}
+
+// MenuLabel says "Menu"
+// in the language of msgs.
+func (msgs Messages) MenuLabel() string {
+	return Catalog.Format(msgs.locale, "menuLabel", nil)
+}
+
+// MenuGame says "Game"
+// in the language the app shows.
+func MenuGame() string {
+	return Catalog.Say("menuGame", nil)
+}
+
+// MenuGame says "Game"
+// in the language of msgs.
+func (msgs Messages) MenuGame() string {
+	return Catalog.Format(msgs.locale, "menuGame", nil)
+}
+
+// MenuHelp says "Bantuan"
+// in the language the app shows.
+func MenuHelp() string {
+	return Catalog.Say("menuHelp", nil)
+}
+
+// MenuHelp says "Bantuan"
+// in the language of msgs.
+func (msgs Messages) MenuHelp() string {
+	return Catalog.Format(msgs.locale, "menuHelp", nil)
+}
+
+// MenuHelpText says "Chat, gift, like, dan follow penonton TikTok LIVE menggerakkan game."
+// in the language the app shows.
+func MenuHelpText() string {
+	return Catalog.Say("menuHelpText", nil)
+}
+
+// MenuHelpText says "Chat, gift, like, dan follow penonton TikTok LIVE menggerakkan game."
+// in the language of msgs.
+func (msgs Messages) MenuHelpText() string {
+	return Catalog.Format(msgs.locale, "menuHelpText", nil)
+}
+
+// MenuReload says "Muat Ulang"
+// in the language the app shows.
+func MenuReload() string {
+	return Catalog.Say("menuReload", nil)
+}
+
+// MenuReload says "Muat Ulang"
+// in the language of msgs.
+func (msgs Messages) MenuReload() string {
+	return Catalog.Format(msgs.locale, "menuReload", nil)
+}
+
+// MenuLeave says "Keluar"
+// in the language the app shows.
+func MenuLeave() string {
+	return Catalog.Say("menuLeave", nil)
+}
+
+// MenuLeave says "Keluar"
+// in the language of msgs.
+func (msgs Messages) MenuLeave() string {
+	return Catalog.Format(msgs.locale, "menuLeave", nil)
+}
+
+// MenuResume says "Lanjutkan"
+// in the language the app shows.
+func MenuResume() string {
+	return Catalog.Say("menuResume", nil)
+}
+
+// MenuResume says "Lanjutkan"
+// in the language of msgs.
+func (msgs Messages) MenuResume() string {
+	return Catalog.Format(msgs.locale, "menuResume", nil)
+}
+
+// MenuCancel says "Batal"
+// in the language the app shows.
+func MenuCancel() string {
+	return Catalog.Say("menuCancel", nil)
+}
+
+// MenuCancel says "Batal"
+// in the language of msgs.
+func (msgs Messages) MenuCancel() string {
+	return Catalog.Format(msgs.locale, "menuCancel", nil)
+}
+
+// MenuLeaveTitle says "Keluar dari game"
+// in the language the app shows.
+func MenuLeaveTitle() string {
+	return Catalog.Say("menuLeaveTitle", nil)
+}
+
+// MenuLeaveTitle says "Keluar dari game"
+// in the language of msgs.
+func (msgs Messages) MenuLeaveTitle() string {
+	return Catalog.Format(msgs.locale, "menuLeaveTitle", nil)
+}
+
+// MenuLeaveAsk says "Yakin ingin meninggalkan game ini?"
+// in the language the app shows.
+func MenuLeaveAsk() string {
+	return Catalog.Say("menuLeaveAsk", nil)
+}
+
+// MenuLeaveAsk says "Yakin ingin meninggalkan game ini?"
+// in the language of msgs.
+func (msgs Messages) MenuLeaveAsk() string {
+	return Catalog.Format(msgs.locale, "menuLeaveAsk", nil)
+}

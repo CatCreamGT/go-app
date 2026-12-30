@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"rolive/internal/native"
+	"rolive/internal/native/gamemenu"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -79,7 +80,7 @@ func openPage(base, url string, opts mygo.WindowOptions, open func(string)) *myg
 	guard(base, win.Page(), open)
 	showLoadError(win, url)
 	if push {
-		addBackButton(base, win)
+		gamemenu.Attach(base, win)
 	}
 	return win
 }

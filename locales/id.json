@@ -142,5 +142,15 @@
   "agreeTerms": "Saya paham ini produk digital. Sebagian game bisa membuat TikTok membatasi LIVE saya, dan itu bukan alasan refund.",
   "agreeFirst": "Setujui ketentuan untuk lanjut",
   "haveVoucher": "Punya kode voucher?",
-  "scanHint": "Scan, bayar sesuai nominal, lalu kirim bukti di Discord."
+  "scanHint": "Scan, bayar sesuai nominal, lalu kirim bukti di Discord.",
+  "menuLabel": "Menu",
+  "menuGame": "Game",
+  "menuHelp": "Bantuan",
+  "menuHelpText": "Chat, gift, like, dan follow penonton TikTok LIVE menggerakkan game.",
+  "menuReload": "Muat Ulang",
+  "menuLeave": "Keluar",
+  "menuResume": "Lanjutkan",
+  "menuCancel": "Batal",
+  "menuLeaveTitle": "Keluar dari game",
+  "menuLeaveAsk": "Yakin ingin meninggalkan game ini?"
 }
