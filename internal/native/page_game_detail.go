@@ -34,14 +34,14 @@ func (d *dashboard) detail(g Game, form *gameForm) {
 			if slices.Contains(d.favorites.Get(), g.ID) {
 				color = icons.Gold
 			}
-			star := ui.Button("").Label("Favorit").OnClick(d.gated(func() { d.toggleFavorite(g.ID) }))
+			star := ui.Button("").Label(d.translate("Favorit")).OnClick(d.gated(func() { d.toggleFavorite(g.ID) }))
 			star.Style(kit.Ghost, s.Position(s.Absolute), s.Top(8), s.Right(8), s.Width(30), s.Height(30), s.Padding(0),
 				s.Radius(99), s.Background(s.RGB(0, 0, 0).Alpha(0.38)))
 			star.Children(func() { d.icons.Show("star", color) })
 		})
 		ui.Column().Style(s.Grow(1), s.Width(0), s.Gap(8), s.Align(s.Start)).Children(func() {
 			ui.Text(g.Name).Style(s.FontSize(22), s.FontWeight(s.Bold))
-			gameCredit(g)
+			d.gameCredit(g)
 			meta := locales.VersionWord() + " " + g.Version
 			if g.Aspect != "" {
 				meta += " · " + locales.Screen() + " " + g.Aspect
@@ -54,7 +54,7 @@ func (d *dashboard) detail(g Game, form *gameForm) {
 					}
 				})
 			}
-			ui.Text(d.translate(g.Description)).Style(s.FontSize(14), kit.Muted())
+			ui.Text(d.description(g)).Style(s.FontSize(14), kit.Muted())
 			url := g.URL
 			if g.Type != "roblox" {
 				url = "/games/" + g.ID + "/" + g.Entry
@@ -83,7 +83,7 @@ func (d *dashboard) detail(g Game, form *gameForm) {
 	}
 }
 
-func gameCredit(g Game) {
+func (d *dashboard) gameCredit(g Game) {
 	platforms := g.Platforms
 	if len(platforms) == 0 {
 		platforms = []string{"desktop", "android"}
@@ -91,7 +91,7 @@ func gameCredit(g Game) {
 	names := map[string]string{"desktop": "PC", "android": "Android"}
 	if g.Developer != "" {
 		ui.Row().Style(s.Shrink(0), s.Gap(4), s.FontSize(13)).Children(func() {
-			ui.Text("oleh").Style(kit.Muted())
+			ui.Text(d.translate("oleh")).Style(kit.Muted())
 			ui.Text(g.Developer).Style(s.FontWeight(s.Bold))
 		})
 	}

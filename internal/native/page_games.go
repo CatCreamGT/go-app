@@ -64,7 +64,7 @@ func (d *dashboard) gameCard(g Game) {
 				ui.Text(g.Name).Style(s.FontWeight(s.Bold), s.Grow(1))
 				d.star(g)
 			})
-			ui.Text(description(g)).Style(s.FontSize(12), s.Grow(1), kit.Muted())
+			ui.Text(d.description(g)).Style(s.FontSize(12), s.Grow(1), kit.Muted())
 			if g.Locked {
 				ui.Button(locales.SubscribeToPlay()).OnClick(func() { d.play(g) })
 				return
@@ -127,10 +127,23 @@ func (d *dashboard) games() {
 	})
 }
 
-func description(g Game) string {
+// text memakai teks Inggris dari manifest kalau bahasanya English.
+func (d *dashboard) text(id, en string) string {
+	if lang, _ := d.state.Peek().Settings.Voice["lang"].(string); lang == "en" && en != "" {
+		return en
+	}
+	return d.translate(id)
+}
+
+func (d *dashboard) description(g Game) string {
+	if g.DescriptionEn != "" {
+		return d.text(g.Description, g.DescriptionEn)
+	}
 	switch g.ID {
 	case "gerbang-kota":
 		return locales.DescGate()
+	case "clean-the-moon":
+		return locales.DescMoon()
 	case "penjual-pentol":
 		return locales.DescPentol()
 	case "warung-madura":

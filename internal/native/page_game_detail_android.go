@@ -32,7 +32,7 @@ func (d *dashboard) mobileDetail(g Game, form *gameForm) {
 			})
 			ui.Column().Style(s.Shrink(0), s.Height(200), s.Align(s.Stretch)).Children(func() { d.cover(g, 200) })
 			ui.Text(locales.VersionWord()+" "+g.Version).Style(s.Shrink(0), s.FontSize(12), kit.Muted())
-			gameCredit(g)
+			d.gameCredit(g)
 			if len(g.Tags) > 0 {
 				ui.Row().Style(s.Shrink(0), s.Gap(6), s.Wrap(true)).Children(func() {
 					for _, tag := range g.Tags {
@@ -40,7 +40,7 @@ func (d *dashboard) mobileDetail(g Game, form *gameForm) {
 					}
 				})
 			}
-			ui.Text(d.translate(g.Description)).Style(s.Shrink(0), s.FontSize(14))
+			ui.Text(d.description(g)).Style(s.Shrink(0), s.FontSize(14))
 			if len(g.Settings) > 0 {
 				d.gameSettings(g, form)
 			}

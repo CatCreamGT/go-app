@@ -49,6 +49,7 @@
   "updateFailed": "Update failed, try again",
   "updateUnsupported": "{version} (updates need the installed app)",
   "descGate": "Viewers queue at the city gate and state their reason in chat. The guard decides: let them in, kick them out, or jail them if they admit to being a criminal.",
+  "descMoon": "Clean the moon. Viewers can help clean it up or make it dirty.",
   "descPentol": "Viewers line up at the meatball cart and give their reason: buy, ask for credit, ask for a treat, or pay off a debt. Pak Udin decides and the debt book keeps track.",
   "descWarung": "Viewers become shoppers and say what they want to buy. Bang Madura sells, refuses by throwing a gas canister, or kicks out thieves. No capital left means bankrupt.",
   "newestFirst": "Newest first",

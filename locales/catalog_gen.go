@@ -619,6 +619,18 @@ func (msgs Messages) DescGate() string {
 	return Catalog.Format(msgs.locale, "descGate", nil)
 }
 
+// DescMoon says "Bersihkan bulan. Penonton bisa membantu membersihkan atau malah membuatnya kotor."
+// in the language the app shows.
+func DescMoon() string {
+	return Catalog.Say("descMoon", nil)
+}
+
+// DescMoon says "Bersihkan bulan. Penonton bisa membantu membersihkan atau malah membuatnya kotor."
+// in the language of msgs.
+func (msgs Messages) DescMoon() string {
+	return Catalog.Format(msgs.locale, "descMoon", nil)
+}
+
 // DescPentol says "Penonton antre di gerobak pentol dan menulis alasannya: mau beli, hutang, minta traktir, atau bayar hutang. Pak Udin …"
 // in the language the app shows.
 func DescPentol() string {

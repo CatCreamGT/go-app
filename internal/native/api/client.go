@@ -17,6 +17,7 @@ import (
 type Game struct {
 	ID, Name, Version, Type, URL, Entry string
 	Description, Thumb                  string
+	DescriptionEn                       string `json:"description_en"`
 	Locked                              bool
 	Category                            string
 	Aspect                              string
@@ -30,12 +31,18 @@ type Game struct {
 
 type GameSetting struct {
 	ID, Label, Hint, Type string
+	LabelEn               string `json:"label_en"`
+	HintEn                string `json:"hint_en"`
 	Default               any
-	Options               []struct{ Value, Label string }
+	Options               []struct {
+		Value, Label string
+		LabelEn      string `json:"label_en"`
+	}
 }
 
 type GameAction struct {
 	ID, Label string
+	LabelEn   string `json:"label_en"`
 	Default   GiftRow
 }
 

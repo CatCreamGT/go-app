@@ -66,7 +66,7 @@ func (d *dashboard) checkGames(known []string, games []Game) {
 	for _, g := range games {
 		ids = append(ids, g.ID)
 		if known != nil && !slices.Contains(known, g.ID) {
-			d.notify("game-"+g.ID, locales.NewGame(g.Name), description(g))
+			d.notify("game-"+g.ID, locales.NewGame(g.Name), d.description(g))
 		}
 	}
 	if len(ids) > 0 && !slices.Equal(known, ids) {

@@ -44,7 +44,7 @@ func (d *dashboard) recentGames() {
 		ui.Row().Style(s.Shrink(0), s.Gap(10), s.Align(s.Start), s.Overflow(s.ScrollX)).Children(func() {
 			for _, g := range games {
 				ui.Column().Style(s.Width(150), s.Shrink(0), s.Gap(4), s.Align(s.Stretch)).Children(func() {
-					image := ui.Button("").Label("Lanjutkan " + g.Name).OnClick(d.gated(func() { d.showGame(g.ID) }))
+					image := ui.Button("").Label(d.translate("Lanjutkan") + " " + g.Name).OnClick(d.gated(func() { d.showGame(g.ID) }))
 					image.Style(kit.Ghost, s.Height(150), s.Padding(0), s.Radius(12), s.Justify(s.Center))
 					image.Children(func() { d.cover(g, 150) })
 					ui.Text(g.Name).Style(s.FontSize(12), s.FontWeight(s.Semibold))

@@ -67,7 +67,7 @@ func (d *dashboard) splashView() {
 		if d.logo != nil {
 			ui.Image(d.logo).Fit(ui.Contain).Style(s.Width(120), s.Height(120))
 		}
-		ui.Text("Memuat...").Style(s.FontSize(32), s.FontWeight(s.Bold))
+		ui.Text(d.translate("Memuat...")).Style(s.FontSize(32), s.FontWeight(s.Bold))
 		ui.Spinner()
 	})
 }

@@ -49,19 +49,19 @@ func (d *dashboard) gameSettings(g Game, form *gameForm) {
 					continue
 				}
 				ui.Column().Style(s.Width(220), s.Grow(1), s.Gap(4), s.Align(s.Stretch)).Children(func() {
-					ui.Text(d.translate(def.Label)).Style(s.FontSize(12), kit.Muted())
+					ui.Text(d.text(def.Label, def.LabelEn)).Style(s.FontSize(12), kit.Muted())
 					if def.Type == "select" {
 						options, names := []string{}, map[string]string{}
 						for _, o := range def.Options {
 							options = append(options, o.Value)
-							names[o.Value] = d.translate(o.Label)
+							names[o.Value] = d.text(o.Label, o.LabelEn)
 						}
 						ui.SelectNamed(form.texts[key], options, func(v string) string { return names[v] })
 					} else {
 						field(form.texts[key], "")
 					}
 					if def.Hint != "" {
-						ui.Text(d.translate(def.Hint)).Style(s.FontSize(12), kit.Muted())
+						ui.Text(d.text(def.Hint, def.HintEn)).Style(s.FontSize(12), kit.Muted())
 					}
 				})
 			}
@@ -69,7 +69,7 @@ func (d *dashboard) gameSettings(g Game, form *gameForm) {
 		for _, def := range g.Settings {
 			if def.Type == "boolean" {
 				kit.Divider()
-				ui.Switch(form.bools["set."+def.ID], d.translate(def.Label))
+				ui.Switch(form.bools["set."+def.ID], d.text(def.Label, def.LabelEn))
 			}
 		}
 		ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
@@ -113,7 +113,7 @@ func (d *dashboard) gameGifts(g Game, form *gameForm) {
 			}
 			ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
 				ui.Dynamic(func() { giftart.Show(form.texts["gift."+a.ID].Get(), 32) })
-				ui.Text(d.translate(a.Label)).Style(s.Grow(1))
+				ui.Text(d.text(a.Label, a.LabelEn)).Style(s.Grow(1))
 				field(form.texts["gift."+a.ID], locales.GiftName()).Style(s.Width(150))
 				field(form.texts["min."+a.ID], "diamond").Style(s.Width(90))
 				ui.Switch(form.bools["on."+a.ID], "")

@@ -42,7 +42,7 @@ func (d *dashboard) star(g Game) {
 	if slices.Contains(d.favorites.Get(), g.ID) {
 		name = "star"
 	}
-	button := ui.Button("").Label("Favorit " + g.Name).OnClick(d.gated(func() { d.toggleFavorite(g.ID) }))
+	button := ui.Button("").Label(d.translate("Favorit") + " " + g.Name).OnClick(d.gated(func() { d.toggleFavorite(g.ID) }))
 	button.Style(kit.Ghost, s.Padding(2, 6))
 	button.Children(func() { d.icons.Show(name, icons.Gold) })
 }
