@@ -50,7 +50,7 @@ func openMain(base string) {
 	hooks := &native.Hooks{}
 	win := mygo.NewWindow(mygo.WindowOptions{
 		TitleBarStyle: mygo.TitleBarHidden, TitleBarHeight: 56,
-		Title: "RoLive", Width: 1100, Height: 760, MinWidth: 900, MinHeight: 560,
+		Title: "RoLive", Width: 1100, Height: 680, MinWidth: 900, MinHeight: 560,
 		Content: ui.View(native.Dashboard(base, assets, open, hooks)),
 	})
 	mainWindow.Store(win)
