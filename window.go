@@ -76,20 +76,23 @@ func openPage(base, url string, opts mygo.WindowOptions, open func(string)) *myg
 		opts.Title = "RoLive"
 	}
 	opts.Page = mygo.PageOptions{Autoplay: mygo.AutoplayAllow, TrustedOrigins: []string{base}}
-	win := mygo.NewWindow(opts)
-	guard(base, win.Page(), open)
-	showLoadError(win, url)
-	if push {
-		gamemenu.Attach(base, win)
+	setup := func(page *mygo.Page) {
+		guard(base, page, open)
+		showLoadError(page, url)
 	}
+	if push {
+		return gamemenu.Open(url, opts, setup)
+	}
+	win := mygo.NewWindow(opts)
+	setup(win.Page())
 	return win
 }
 
 // showLoadError mengganti halaman error bawaan WebView.
-func showLoadError(win *mygo.Window, url string) {
-	win.Page().OnDidFailLoad(func(e *mygo.LoadError) {
+func showLoadError(page *mygo.Page, url string) {
+	page.OnDidFailLoad(func(e *mygo.LoadError) {
 		log.Println("gagal memuat halaman:", e.URL, e.Description)
-		win.Page().LoadHTML(`<!doctype html>
+		page.LoadHTML(`<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111;color:#eee;font-family:sans-serif;text-align:center">
 <h3>Game belum bisa dibuka</h3>
