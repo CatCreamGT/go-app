@@ -16,6 +16,7 @@ import (
 
 	"rolive/internal/events"
 	"rolive/internal/game"
+	"rolive/internal/gifts"
 	"rolive/internal/tts"
 )
 
@@ -51,6 +52,9 @@ func (s *server) manifest(id string) (game.Manifest, bool) {
 
 // dispatch meneruskan event ke semua game, plus aksi kalau gift-nya cocok.
 func (s *server) dispatch(e events.Event) {
+	if e.Type == "gift" && !e.Sim {
+		gifts.Save(e.GiftName, e.GiftImage)
+	}
 	mapping := s.Settings.Mapping()
 	s.hub.mu.Lock()
 	defer s.hub.mu.Unlock()

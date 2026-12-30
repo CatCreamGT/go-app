@@ -4,6 +4,7 @@ package native
 import (
 	"fmt"
 	"maps"
+	"rolive/internal/native/giftart"
 	"rolive/internal/native/kit"
 	"strconv"
 
@@ -111,6 +112,7 @@ func (d *dashboard) gameGifts(g Game, form *gameForm) {
 				kit.Divider()
 			}
 			ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+				ui.Dynamic(func() { giftart.Show(form.texts["gift."+a.ID].Get(), 32) })
 				ui.Text(d.translate(a.Label)).Style(s.Grow(1))
 				field(form.texts["gift."+a.ID], locales.GiftName()).Style(s.Width(150))
 				field(form.texts["min."+a.ID], "diamond").Style(s.Width(90))
