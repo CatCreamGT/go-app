@@ -40,7 +40,14 @@ func load(page string) (*info, error) {
 		if g.ID != id {
 			continue
 		}
-		out := &info{name: g.Name, description: g.Description}
+		lang, _ := state.Settings.Voice["lang"].(string)
+		pick := func(id, en string) string {
+			if lang == "en" && en != "" {
+				return en
+			}
+			return id
+		}
+		out := &info{name: g.Name, description: pick(g.Description, g.DescriptionEn)}
 		if raw, err := client.File("/games/" + g.ID + "/" + g.Thumb); err == nil {
 			out.thumb, _ = ui.DecodeBitmap(raw)
 		}
@@ -50,7 +57,7 @@ func load(page string) (*info, error) {
 				row = saved
 			}
 			if row.Enabled {
-				out.actions = append(out.actions, action{a.Label, row.Gift, row.MinDiamonds})
+				out.actions = append(out.actions, action{pick(a.Label, a.LabelEn), row.Gift, row.MinDiamonds})
 			}
 		}
 		return out, nil

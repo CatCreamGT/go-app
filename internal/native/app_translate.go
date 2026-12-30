@@ -225,7 +225,7 @@ var english = map[string]string{
 }
 
 func (d *dashboard) translate(msg string) string {
-	if lang, _ := d.state.Peek().Settings.Voice["lang"].(string); lang == "en" && english[msg] != "" {
+	if isEnglish() && english[msg] != "" {
 		return english[msg]
 	}
 	return msg

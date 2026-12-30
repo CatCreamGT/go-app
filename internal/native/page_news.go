@@ -71,7 +71,7 @@ func (d *dashboard) checkNews(known []string) {
 		return
 	}
 	d.ctx.Post(func() {
-		en := d.state.Peek().Settings.Voice["lang"] == "en"
+		en := isEnglish()
 		ids := []string{}
 		for _, n := range items {
 			id := "news-" + n.Published + "-" + n.Title
@@ -107,7 +107,7 @@ func (d *dashboard) gameNews() {
 				ui.Text(locales.NoNews()).Style(kit.Muted())
 				return
 			}
-			en := d.state.Get().Settings.Voice["lang"] == "en"
+			en := isEnglish()
 			day := ""
 			for _, n := range items {
 				if len(n.Published) >= 10 && n.Published[:10] != day {

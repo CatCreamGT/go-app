@@ -129,7 +129,7 @@ func (d *dashboard) games() {
 
 // text memakai teks Inggris dari manifest kalau bahasanya English.
 func (d *dashboard) text(id, en string) string {
-	if lang, _ := d.state.Peek().Settings.Voice["lang"].(string); lang == "en" && en != "" {
+	if isEnglish() && en != "" {
 		return en
 	}
 	return d.translate(id)

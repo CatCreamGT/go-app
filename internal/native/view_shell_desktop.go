@@ -9,8 +9,16 @@ import (
 	"rolive/internal/native/kit"
 )
 
+const sidebarBreakpoint = 1000
+
 func (d *dashboard) shell() {
-	ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch),
+	root := ui.Row()
+	size := root.Size()
+	ui.Watch(func() bool {
+		width := size.Get().Width
+		return width > 0 && width < sidebarBreakpoint
+	}, func(narrow, _ bool) { d.collapsed.Set(narrow) })
+	root.Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch),
 		kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.BG), s.TextColor(p.Text)) })).Children(func() {
 		d.sidebar()
 		ui.Column().Style(s.Grow(1), s.Align(s.Stretch)).Children(func() {

@@ -34,7 +34,7 @@ func newToolsForm() *toolsForm {
 }
 
 func (d *dashboard) voiceLang() string {
-	if d.state.Peek().Settings.Voice["lang"] == "en" {
+	if isEnglish() {
 		return "en"
 	}
 	return "id"
