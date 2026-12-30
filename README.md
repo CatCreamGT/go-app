@@ -5,19 +5,76 @@ menggerakkan game. Ini versi Go dari RoLive, memakai [MyGO](https://mygo.run).
 
 > Versi Go masih dalam tahap percobaan.
 
-## Kebutuhan
+## Install untuk pengguna
 
-- Windows 10/11 dengan WebView2
-- Go 1.27.3 atau lebih baru
-- GitHub CLI (`gh`), hanya untuk merilis
+Ambil file terbaru di [Releases](https://github.com/CatCreamGT/Rolive-Update/releases/latest).
 
-## Menjalankan
+- **Windows 10/11:** unduh installer Windows lalu jalankan. Butuh WebView2 (umumnya sudah ada di Windows 11).
+- **Android:** unduh file `.apk` di HP, buka, lalu izinkan "Instal aplikasi tidak dikenal".
+
+## Setup development (Windows)
+
+1. Pasang [Git](https://git-scm.com/download/win) dan [Go](https://go.dev/dl/) 1.27.3 atau lebih baru.
+2. Pasang [GitHub CLI](https://cli.github.com/) (hanya untuk merilis).
+3. Buka PowerShell baru, lalu:
 
 ```powershell
+git clone https://github.com/CatCreamGT/go-app
+cd go-app
+go mod download
+go tool mygo doctor   # cek apa yang masih kurang
 go run .
 ```
 
 Tampilan app memakai native UI MyGO. Hanya game yang berjalan sebagai halaman web.
+
+## Android
+
+### Alat yang dibutuhkan
+
+1. Pasang [Android Studio](https://developer.android.com/studio).
+2. Buka **SDK Manager > SDK Tools**, centang **NDK (Side by side)** dan **Android SDK Platform-Tools** (berisi `adb`), lalu **Apply**.
+3. JDK bawaan Android Studio sudah cukup.
+4. Jalankan `go tool mygo doctor` untuk memastikan semuanya terdeteksi.
+
+Kalau `adb` tidak dikenali di PowerShell, jalankan ini (berlaku untuk jendela itu saja):
+
+```powershell
+$env:Path += ";$env:LOCALAPPDATA\Android\Sdk\platform-tools"
+```
+
+### Siapkan HP (USB)
+
+1. **Setelan > Tentang ponsel**, ketuk **Nomor versi (Build number)** 7 kali.
+2. Buka **Opsi pengembang**, nyalakan **Debugging USB**.
+3. Colok HP pakai kabel data, lalu pilih **Izinkan** pada dialog di HP.
+4. Cek sambungan:
+
+```powershell
+adb devices   # status harus "device"
+```
+
+Kalau daftar kosong, ganti kabel atau pasang driver USB dari pembuat HP. Kalau `unauthorized`, cabut-colok lalu izinkan lagi.
+
+### Tes langsung di HP
+
+```powershell
+go tool mygo dev -platform android
+```
+
+Terpasang sebagai **RoLive Dev**, berdampingan dengan versi rilis. Perubahan kode langsung dibangun ulang.
+
+### Build APK dan pasang lewat USB
+
+Keystore `rolive-release.keystore` (alias `rolive`) harus ada **satu folder di atas** `go-app`.
+
+```powershell
+$env:MYGO_ANDROID_KEYSTORE_PASSWORD = Read-Host "Password keystore"
+go tool mygo build -platform android
+adb install -r (Get-Item dist\android\*.apk | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
+```
+
+Kalau muncul `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, app di HP ditandatangani key lain. Uninstall dulu dengan `adb uninstall app.rolive.go` (data app ikut terhapus).
 
 ## Tes
 
@@ -85,9 +142,4 @@ Jangan pernah commit atau bagikan:
 - File game diunduh ke memori, tetapi tetap bisa diambil orang yang niat
 - Pengecekan langganan berjalan di komputer pengguna
 - Belum ada batas jumlah perangkat per akun
-- Android: build lewat `go tool mygo build -platform android`, belum ada update otomatis
-
-## Cara Install di Android
-- $env:MYGO_ANDROID_KEYSTORE_PASSWORD = Read-Host "Password keystore"
-- go tool mygo build -platform android
-- go tool mygo dev -platform android
+- Android: update tidak otomatis penuh; app membuka APK baru di browser untuk dipasang sendiri
