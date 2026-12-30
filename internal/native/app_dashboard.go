@@ -21,6 +21,7 @@ type dashboard struct {
 	likes       *ui.Signal[int]
 	name        *ui.Signal[string]
 	notes       *ui.Signal[[]Note]
+	bellOpen    *ui.Signal[bool]
 	form        settingsForm
 	game        *ui.Signal[*gameForm]
 	news        *ui.Signal[[]News]
@@ -73,6 +74,7 @@ func Dashboard(base string, assets Assets, external func(path string), hooks *Ho
 		likes:       ui.NewSignal(0),
 		name:        ui.NewSignal(""),
 		notes:       ui.NewSignalFunc([]Note(nil), nil),
+		bellOpen:    ui.NewSignal(false),
 		splash:      ui.NewSignal(true),
 		form:        newSettingsForm(),
 		game:        ui.NewSignal[*gameForm](nil),
@@ -153,11 +155,8 @@ func (d *dashboard) pages() {
 				d.arcadePage()
 			}
 			return
-		case "App", "Perangkat", "Undangan":
+		case "App", "Perangkat", "Undangan", "Alert":
 			d.soon(d.current.Get())
-			return
-		case "Alert":
-			d.alerts()
 			return
 		case "Paketku":
 			d.myPlan()

@@ -139,7 +139,7 @@ func (d *dashboard) sidebar() {
 					})
 				})
 				d.item(navItem{icon: "zap", label: locales.Actions(), page: "Aksi & Event"}, d.gated(func() { d.openPage("Aksi & Event") }))
-				d.item(navItem{icon: "bell", label: "Alert", page: "Alert", badge: "*"}, d.gated(d.openAlerts))
+				d.web("bell", "Alert", "Alert")
 				if !narrow {
 					ui.Text("Audio").Style(s.FontSize(12), s.Padding(10, 14, 4, 14), kit.Muted())
 				}

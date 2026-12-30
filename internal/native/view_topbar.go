@@ -40,6 +40,7 @@ func (d *dashboard) topbar() {
 			})
 		})
 		ui.Box().Style(s.Grow(1))
+		d.bellButton()
 		d.themeButton()
 		d.languageMenu()
 		ui.Dynamic(func() {

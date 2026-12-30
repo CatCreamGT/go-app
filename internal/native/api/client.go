@@ -227,6 +227,8 @@ type UIState struct {
 	Recent     []string `json:"recent"`
 	Notes      []Note   `json:"notes"`
 	KnownGames []string `json:"knownGames"`
+	KnownNews  []string `json:"knownNews"`
+	KnownSub   string   `json:"knownSub"`
 }
 
 func (c *Client) UI() (u UIState) {

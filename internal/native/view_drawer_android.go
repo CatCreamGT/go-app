@@ -102,7 +102,7 @@ func (d *dashboard) drawerMenu() {
 		})
 	})
 	d.item(navItem{icon: "zap", label: locales.Actions(), page: "Aksi & Event"}, d.gated(func() { d.openPage("Aksi & Event") }))
-	d.item(navItem{icon: "bell", label: "Alert", page: "Alert"}, d.gated(d.openAlerts))
+	d.web("bell", "Alert", "Alert")
 	section("Audio")
 	d.item(navItem{icon: "tts", label: "Text To Speech", page: "Suara & Tes"}, d.gated(d.openTools))
 }

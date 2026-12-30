@@ -35,6 +35,7 @@ func (d *dashboard) mobileHeader() {
 			ui.Text("● "+stateLabel(d.tiktok.Get().State)).Style(s.FontSize(12), kit.Muted())
 		})
 		d.themeButton()
+		d.bellButton()
 		d.languageMenu()
 	})
 }

@@ -1,6 +1,8 @@
 package native
 
 import (
+	"fmt"
+	"log"
 	"regexp"
 	"rolive/internal/native/kit"
 	"slices"
@@ -9,6 +11,7 @@ import (
 
 	"rolive/locales"
 
+	"github.com/egoist/mygo"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -36,7 +39,15 @@ func (d *dashboard) notify(id, title, text string) {
 	}
 	d.notes.Set(notes[:min(len(notes), 50)])
 	d.toast("", title, text)
+	go systemNotify(id, title, text)
 	d.saveUI(map[string]any{"notes": d.notes.Peek()})
+}
+
+// systemNotify menampilkan notifikasi bawaan Windows atau Android.
+func systemNotify(id, title, text string) {
+	if err := mygo.NewNotification(mygo.NotificationOptions{ID: id, Title: title, Body: text}).Show(); err != nil {
+		log.Println("notifikasi:", err)
+	}
 }
 
 func (d *dashboard) notifyUpdate(u Update) {
@@ -63,6 +74,42 @@ func (d *dashboard) checkGames(known []string, games []Game) {
 	}
 }
 
+// checkPlan mengingatkan sisa langganan 7, 3, 1 hari, dan saat habis.
+// known menyimpan peringatan terakhir supaya tidak berulang.
+func (d *dashboard) checkPlan(known string) {
+	l := d.state.Peek().License
+	if !l.SignedIn || l.ExpiresAt == 0 {
+		return
+	}
+	left := time.Until(time.UnixMilli(l.ExpiresAt))
+	stage, title := -1, ""
+	switch {
+	case left <= 0:
+		stage, title = 0, d.translate("Langganan sudah habis")
+	case !l.Active:
+		return
+	case left <= 24*time.Hour:
+		stage, title = 1, d.translate("Langganan tinggal 1 hari")
+	case left <= 3*24*time.Hour:
+		stage, title = 3, d.translate("Langganan tinggal 3 hari")
+	case left <= 7*24*time.Hour:
+		stage, title = 7, d.translate("Langganan tinggal 7 hari")
+	default:
+		return
+	}
+	id := fmt.Sprintf("sub-%d-%d", l.ExpiresAt, stage)
+	if id == known {
+		return
+	}
+	d.notify(id, title, d.translate("Perpanjang supaya game tetap bisa dimainkan."))
+	d.saveUI(map[string]any{"knownSub": id})
+}
+
+// liveLost memberi notifikasi saat koneksi TikTok LIVE putus.
+func (d *dashboard) liveLost(text string) {
+	d.notify(fmt.Sprintf("live-%d", time.Now().UnixMilli()), d.translate("TikTok LIVE terputus"), text)
+}
+
 func (d *dashboard) saveUI(patch map[string]any) {
 	go func() {
 		_ = d.client.Put("/api/ui", patch)
@@ -87,7 +134,9 @@ func (d *dashboard) announce(t TikTok) {
 	case now == "live":
 		d.toast("", locales.Success(), locales.TtConnected()+" @"+t.Username)
 	case now == "reconnecting" && before == "live":
-		d.toast("", locales.Warning(), locales.TtLost())
+		d.liveLost(locales.TtLost())
+	case now == "error" && before == "live":
+		d.liveLost(d.translate(t.Detail))
 	case now == "error":
 		d.toast("error", locales.TtFailed(), d.translate(t.Detail))
 	case now == "idle" && before != "error":

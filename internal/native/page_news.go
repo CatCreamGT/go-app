@@ -30,23 +30,8 @@ func (d *dashboard) openNews() {
 	d.current.Set("Game")
 	d.news.Set(nil)
 	d.newsFailed.Set(false)
-	var auth struct{ URL, AnonKey string }
-	_ = json.Unmarshal(d.auth, &auth)
 	go func() {
-		items := []News{}
-		req, err := http.NewRequest(http.MethodGet, auth.URL+"/rest/v1/game_news?select=*&order=published_at.desc&limit=50", nil)
-		if err == nil {
-			req.Header.Set("apikey", auth.AnonKey)
-			var res *http.Response
-			if res, err = (&http.Client{Timeout: 15 * time.Second}).Do(req); err == nil {
-				defer res.Body.Close()
-				if res.StatusCode >= 300 {
-					err = fmt.Errorf("HTTP %d", res.StatusCode)
-				} else {
-					err = json.NewDecoder(res.Body).Decode(&items)
-				}
-			}
-		}
+		items, err := d.fetchNews()
 		d.ctx.Post(func() {
 			if err != nil {
 				d.newsFailed.Set(true)
@@ -55,6 +40,56 @@ func (d *dashboard) openNews() {
 			d.news.Set(items)
 		})
 	}()
+}
+
+func (d *dashboard) fetchNews() ([]News, error) {
+	var auth struct{ URL, AnonKey string }
+	_ = json.Unmarshal(d.auth, &auth)
+	req, err := http.NewRequest(http.MethodGet, auth.URL+"/rest/v1/game_news?select=*&order=published_at.desc&limit=50", nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("apikey", auth.AnonKey)
+	res, err := (&http.Client{Timeout: 15 * time.Second}).Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+	if res.StatusCode >= 300 {
+		return nil, fmt.Errorf("HTTP %d", res.StatusCode)
+	}
+	items := []News{}
+	err = json.NewDecoder(res.Body).Decode(&items)
+	return items, err
+}
+
+// checkNews memberi notifikasi untuk berita yang belum pernah dilihat.
+// Pemakaian pertama hanya mencatat, supaya berita lama tidak membanjiri.
+func (d *dashboard) checkNews(known []string) {
+	items, err := d.fetchNews()
+	if err != nil || len(items) == 0 {
+		return
+	}
+	d.ctx.Post(func() {
+		en := d.state.Peek().Settings.Voice["lang"] == "en"
+		ids := []string{}
+		for _, n := range items {
+			id := "news-" + n.Published + "-" + n.Title
+			ids = append(ids, id)
+			if known == nil || slices.Contains(known, id) {
+				continue
+			}
+			title, body := n.Title, n.Body
+			if en && n.TitleEn != "" {
+				title = n.TitleEn
+			}
+			if en && n.BodyEn != "" {
+				body = n.BodyEn
+			}
+			d.notify(id, title, body)
+		}
+		d.saveUI(map[string]any{"knownNews": ids})
+	})
 }
 
 func (d *dashboard) gameNews() {

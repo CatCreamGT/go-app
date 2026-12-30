@@ -47,6 +47,8 @@ func (d *dashboard) load() {
 		mygo.App.SetLocale(lang)
 		d.checkGames(saved.KnownGames, got.Games)
 		d.notifyUpdate(got.Update)
+		go d.checkNews(saved.KnownNews)
+		d.checkPlan(saved.KnownSub)
 		if d.name.Peek() == "" {
 			d.name.Set(got.Settings.Tiktok.Username)
 		}
