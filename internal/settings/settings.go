@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 
+	"rolive/internal/actions"
 	"rolive/internal/chattts"
 	"rolive/internal/secret"
 )
@@ -66,6 +67,7 @@ type data struct {
 	AI           AI                           `json:"ai"`
 	Voice        Voice                        `json:"voice"`
 	Reader       chattts.Config               `json:"reader"`
+	Actions      actions.Config               `json:"actions"`
 	Mapping      map[string]map[string]Action `json:"mapping"`
 	GameSettings map[string]Values            `json:"gameSettings"`
 }
@@ -75,6 +77,7 @@ func defaults() data {
 		AI:           AI{Provider: "lokal", Model: defaultModel, Endpoint: defaultEndpoint},
 		Voice:        Voice{Lang: "id", Roles: map[string]string{}, Fallback: true, Volume: 100},
 		Reader:       chattts.Default(),
+		Actions:      actions.Default(),
 		Mapping:      map[string]map[string]Action{},
 		GameSettings: map[string]Values{},
 	}
@@ -146,6 +149,7 @@ func (s *Store) view() Values {
 		"ai":           Values{"provider": d.AI.Provider, "model": d.AI.Model, "endpoint": d.AI.Endpoint, "hasApiKey": len(d.AI.APIKey) > 0},
 		"voice":        d.Voice,
 		"reader":       d.Reader,
+		"actions":      d.Actions,
 		"mapping":      d.Mapping,
 		"gameSettings": d.GameSettings,
 	}
@@ -270,6 +274,13 @@ func (d *data) apply(patch map[string]json.RawMessage) error {
 			return err
 		}
 		d.Reader = next.Normalize()
+	}
+	if raw, ok := patch["actions"]; ok {
+		var next actions.Config
+		if err := json.Unmarshal(raw, &next); err != nil {
+			return err
+		}
+		d.Actions = next.Normalize()
 	}
 	if raw, ok := patch["mapping"]; ok {
 		var m map[string]map[string]struct {

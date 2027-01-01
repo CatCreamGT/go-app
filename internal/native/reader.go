@@ -83,6 +83,8 @@ func (d *dashboard) say(preset, text string) error {
 		return err
 	}
 	r := &d.reader
+	d.playback.Lock()
+	defer d.playback.Unlock()
 	r.mu.Lock()
 	if !r.enabled {
 		r.mu.Unlock()

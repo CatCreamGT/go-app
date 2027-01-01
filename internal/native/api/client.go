@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/cookiejar"
+	"rolive/internal/actions"
 	"rolive/internal/chattts"
 	"strings"
 	"time"
@@ -77,8 +78,9 @@ type State struct {
 		ExpiresAt        int64
 	}
 	Settings struct {
-		Reader chattts.Config
-		Tiktok struct {
+		Reader  chattts.Config
+		Actions actions.Config
+		Tiktok  struct {
 			Username      string
 			HasSignApiKey bool
 		}
@@ -103,6 +105,8 @@ type Event struct {
 	Follower, Moderator             bool
 	Subscriber, Gifter              bool
 	Count                           int
+	Diamonds                        int
+	IsFinal, Sim                    bool
 	Avatar, GiftImage               string
 }
 

@@ -33,6 +33,8 @@ type dashboard struct {
 	loadedOnce    sync.Once
 	offline       bool
 	reader        reader
+	playback      sync.Mutex
+	actions       *actionsPage
 	readerForm    *readerForm
 	history       *ui.Signal[[]spoken]
 	historyFilter *ui.Signal[string]
@@ -93,6 +95,7 @@ func Dashboard(base string, assets Assets, external func(path string), hooks *Ho
 		tools:         newToolsForm(),
 		loaded:        make(chan struct{}),
 		readerForm:    newReaderForm(),
+		actions:       newActionsPage(),
 		history:       ui.NewSignalFunc([]spoken(nil), nil),
 		historyFilter: ui.NewSignal(""),
 		mp3:           newMP3Form(),
@@ -173,7 +176,10 @@ func (d *dashboard) pages() {
 				d.arcadePage()
 			}
 			return
-		case "App", "Perangkat", "Undangan", "Alert", "Aksi & Event":
+		case "Aksi & Event":
+			d.actionsView()
+			return
+		case "App", "Perangkat", "Undangan", "Alert":
 			d.soon(d.current.Get())
 			return
 		case "Paketku":
