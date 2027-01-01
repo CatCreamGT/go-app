@@ -5,35 +5,44 @@ import (
 	"encoding/json"
 	"rolive/internal/native/api"
 	"rolive/internal/native/icons"
+	"sync"
 	"time"
 
 	"github.com/egoist/mygo/ui"
 )
 
 type dashboard struct {
-	ctx         *ui.Context
-	client      *Client
-	external    func(path string)
-	current     *ui.Signal[string]
-	state       *ui.Signal[State]
-	tiktok      *ui.Signal[TikTok]
-	feed        *ui.Signal[[]row]
-	likes       *ui.Signal[int]
-	name        *ui.Signal[string]
-	notes       *ui.Signal[[]Note]
-	bellOpen    *ui.Signal[bool]
-	form        settingsForm
-	game        *ui.Signal[*gameForm]
-	news        *ui.Signal[[]News]
-	newsFailed  *ui.Signal[bool]
-	auth        []byte
-	tools       *toolsForm
-	connectOpen *ui.Signal[bool]
-	installing  bool
-	splash      *ui.Signal[bool]
-	login       loginForm
-	plan        planForm
-	seq         int
+	ctx           *ui.Context
+	client        *Client
+	external      func(path string)
+	current       *ui.Signal[string]
+	state         *ui.Signal[State]
+	tiktok        *ui.Signal[TikTok]
+	feed          *ui.Signal[[]row]
+	likes         *ui.Signal[int]
+	name          *ui.Signal[string]
+	notes         *ui.Signal[[]Note]
+	bellOpen      *ui.Signal[bool]
+	form          settingsForm
+	game          *ui.Signal[*gameForm]
+	news          *ui.Signal[[]News]
+	newsFailed    *ui.Signal[bool]
+	auth          []byte
+	tools         *toolsForm
+	loaded        chan struct{}
+	loadedOnce    sync.Once
+	offline       bool
+	reader        reader
+	readerForm    *readerForm
+	history       *ui.Signal[[]spoken]
+	historyFilter *ui.Signal[string]
+	mp3           *mp3Form
+	connectOpen   *ui.Signal[bool]
+	installing    bool
+	splash        *ui.Signal[bool]
+	login         loginForm
+	plan          planForm
+	seq           int
 
 	thumbs    *ui.Signal[map[string]*ui.Bitmap]
 	favorites *ui.Signal[[]string]
@@ -63,26 +72,31 @@ func Dashboard(base string, assets Assets, external func(path string), hooks *Ho
 		logo = nil
 	}
 	d := &dashboard{
-		client:      api.NewClient(base),
-		external:    external,
-		login:       newLoginForm(),
-		plan:        newPlanForm(assets.Plans, assets.QRIS),
-		current:     ui.NewSignal("Dashboard"),
-		state:       ui.NewSignalFunc(State{}, nil),
-		tiktok:      ui.NewSignal(TikTok{}),
-		feed:        ui.NewSignalFunc([]row(nil), nil),
-		likes:       ui.NewSignal(0),
-		name:        ui.NewSignal(""),
-		notes:       ui.NewSignalFunc([]Note(nil), nil),
-		bellOpen:    ui.NewSignal(false),
-		splash:      ui.NewSignal(true),
-		form:        newSettingsForm(),
-		game:        ui.NewSignal[*gameForm](nil),
-		news:        ui.NewSignalFunc([]News(nil), nil),
-		newsFailed:  ui.NewSignal(false),
-		auth:        assets.Auth,
-		tools:       newToolsForm(),
-		connectOpen: ui.NewSignal(false),
+		client:        api.NewClient(base),
+		external:      external,
+		login:         newLoginForm(),
+		plan:          newPlanForm(assets.Plans, assets.QRIS),
+		current:       ui.NewSignal("Dashboard"),
+		state:         ui.NewSignalFunc(State{}, nil),
+		tiktok:        ui.NewSignal(TikTok{}),
+		feed:          ui.NewSignalFunc([]row(nil), nil),
+		likes:         ui.NewSignal(0),
+		name:          ui.NewSignal(""),
+		notes:         ui.NewSignalFunc([]Note(nil), nil),
+		bellOpen:      ui.NewSignal(false),
+		splash:        ui.NewSignal(true),
+		form:          newSettingsForm(),
+		game:          ui.NewSignal[*gameForm](nil),
+		news:          ui.NewSignalFunc([]News(nil), nil),
+		newsFailed:    ui.NewSignal(false),
+		auth:          assets.Auth,
+		tools:         newToolsForm(),
+		loaded:        make(chan struct{}),
+		readerForm:    newReaderForm(),
+		history:       ui.NewSignalFunc([]spoken(nil), nil),
+		historyFilter: ui.NewSignal(""),
+		mp3:           newMP3Form(),
+		connectOpen:   ui.NewSignal(false),
 
 		thumbs:    ui.NewSignalFunc(map[string]*ui.Bitmap{}, nil),
 		favorites: ui.NewSignalFunc([]string(nil), nil),
@@ -108,7 +122,14 @@ func Dashboard(base string, assets Assets, external func(path string), hooks *Ho
 			go d.listen()
 			d.ctx.Post(func() { d.setDark(loadDark()) })
 			chime(opening)
-			time.AfterFunc(1600*time.Millisecond, func() { d.ctx.Post(func() { d.splash.Set(false) }) })
+			go func() {
+				time.Sleep(1600 * time.Millisecond)
+				select {
+				case <-d.loaded:
+				case <-time.After(10 * time.Second):
+				}
+				d.ctx.Post(func() { d.splash.Set(false) })
+			}()
 			hooks.Close = func() bool {
 				if d.installing {
 					return false
@@ -138,9 +159,6 @@ func (d *dashboard) pages() {
 		case "Suara & Tes":
 			d.toolsPage()
 			return
-		case "Aksi & Event":
-			d.gamePage(d.activity)
-			return
 		case "Arcade", "Favorit":
 			d.arcadePage()
 			return
@@ -155,7 +173,7 @@ func (d *dashboard) pages() {
 				d.arcadePage()
 			}
 			return
-		case "App", "Perangkat", "Undangan", "Alert":
+		case "App", "Perangkat", "Undangan", "Alert", "Aksi & Event":
 			d.soon(d.current.Get())
 			return
 		case "Paketku":

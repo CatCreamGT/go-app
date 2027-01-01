@@ -12,14 +12,14 @@ import (
 
 func (d *dashboard) topbar() {
 	bar := d.ctx.TitleBar()
-	ui.Row().DragWindow().Style(s.Height(56), s.Shrink(0), s.Align(s.Center), s.Gap(10),
+	ui.Row().DragWindow().Style(s.Height(40), s.Shrink(0), s.Align(s.Center), s.Gap(10), headerLine(),
 		s.Dynamic(func() s.Attr { return s.Padding(0, bar.Get().Right+10, 0, 16) })).Children(func() {
 		ui.Dynamic(func() {
 			label := "Offline"
 			if d.tiktok.Get().State == "live" {
 				label = "Live"
 			}
-			ui.Text("● "+label).Style(s.Padding(5, 12), s.Radius(99), kit.Paint(func(p kit.Palette) s.Attr {
+			ui.Text("● "+label).Style(s.Padding(3, 10), s.FontSize(12), s.Radius(99), kit.Paint(func(p kit.Palette) s.Attr {
 				return s.Of(s.Background(p.Card), s.TextColor(p.Muted))
 			}))
 		})
@@ -34,7 +34,7 @@ func (d *dashboard) topbar() {
 					d.connectButton(d.translate("Hubungkan TikTok LIVE"), func() { d.connectOpen.Set(true) })
 					return
 				}
-				ui.TextInput(d.name).Placeholder("@username").OnSubmit(d.connect).Style(s.Width(180), s.Height(38))
+				ui.TextInput(d.name).Placeholder("@username").OnSubmit(d.connect).Style(s.Width(180), s.Height(30))
 				d.connectButton(locales.Connect())
 				ui.Button("×").Label(locales.Close()).OnClick(func() { d.connectOpen.Set(false) }).Style(kit.Ghost, s.FontSize(20))
 			})
@@ -59,15 +59,19 @@ func (d *dashboard) topbar() {
 					d.subscribe()
 				}
 			}).
-				Style(s.BorderWidth(0), s.Radius(8), s.Padding(9, 16), s.TextColor(kit.White), kit.GradientFill())
+				Style(s.BorderWidth(0), s.Radius(8), s.Padding(5, 12), s.FontSize(13), s.TextColor(kit.White), kit.GradientFill())
 			d.account()
 		})
 	})
 }
 
+func headerLine() s.Attr {
+	return s.Of(s.BorderWidth(0, 0, 1, 0), kit.Paint(func(p kit.Palette) s.Attr { return s.BorderColor(p.Line) }))
+}
+
 func (d *dashboard) languageMenu() {
 	button := ui.Button("").Label(locales.Language()).OnClick(func() { d.langOpen.Set(!d.langOpen.Peek()) })
-	button.Style(kit.Ghost, s.Padding(8))
+	button.Style(kit.Ghost, s.Padding(barPad))
 	button.Children(func() {
 		ui.Dynamic(func() {
 			lang, _ := d.state.Get().Settings.Voice["lang"].(string)
@@ -92,7 +96,7 @@ func (d *dashboard) languageMenu() {
 
 func (d *dashboard) themeButton() {
 	theme := ui.Button("").Label(locales.ChangeTheme()).OnClick(func() { d.setDark(!kit.IsDark.Peek()) })
-	theme.Style(kit.Ghost, s.Padding(8))
+	theme.Style(kit.Ghost, s.Padding(barPad))
 	theme.Children(func() {
 		ui.Dynamic(func() {
 			if kit.IsDark.Get() {

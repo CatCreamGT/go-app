@@ -13,6 +13,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+const (
+	barPad    = 8
+	barButton = 34
+)
+
 func (d *dashboard) shell() {
 	d.drawerDialog()
 	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch),

@@ -29,7 +29,7 @@ func (d *dashboard) account() {
 	name, _, _ := strings.Cut(license.Email, "@")
 	open := d.accountOpen
 	button := ui.Button("").Label(name).OnClick(func() { open.Set(!open.Peek()) })
-	button.Style(s.Gap(8), s.Radius(8), s.Padding(5, 12, 5, 6))
+	button.Style(s.Gap(8), s.Radius(8), s.Padding(barPad-3, 10, barPad-3, 6))
 	button.Children(func() {
 		avatar(name, 28)
 		ui.Text(name)

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"time"
 
 	"rolive/internal/events"
 	"rolive/internal/settings"
@@ -29,6 +30,7 @@ func (s *server) routes(mux *http.ServeMux) {
 }
 
 func (s *server) state(w http.ResponseWriter, _ *http.Request) {
+	s.License.Wait(8 * time.Second)
 	lic := s.License.View()
 	reply(w, http.StatusOK, map[string]any{
 		"version":      s.Version,

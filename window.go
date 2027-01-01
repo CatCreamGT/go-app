@@ -49,7 +49,7 @@ func openMain(base string) {
 		Plans: read("core/plans.json"), QRIS: read("resources/qris.png")}
 	hooks := &native.Hooks{}
 	win := mygo.NewWindow(mygo.WindowOptions{
-		TitleBarStyle: mygo.TitleBarHidden, TitleBarHeight: 56,
+		TitleBarStyle: mygo.TitleBarHidden, TitleBarHeight: 40,
 		Title: "RoLive", Width: 900, Height: 560, MinWidth: 900, MinHeight: 560,
 		Content: ui.View(native.Dashboard(base, assets, open, hooks)),
 	})

@@ -23,6 +23,11 @@ type Event struct {
 	Count     int     `json:"count,omitempty"`
 	Diamonds  int     `json:"diamonds,omitempty"` // total, bukan per gift
 	IsFinal   bool    `json:"isFinal"`
+
+	Follower   bool `json:"follower,omitempty"`
+	Moderator  bool `json:"moderator,omitempty"`
+	Subscriber bool `json:"subscriber,omitempty"`
+	Gifter     bool `json:"gifter,omitempty"`
 }
 
 type Profile struct {

@@ -1878,3 +1878,507 @@ func MenuLeaveAsk() string {
 func (msgs Messages) MenuLeaveAsk() string {
 	return Catalog.Format(msgs.locale, "menuLeaveAsk", nil)
 }
+
+// TtsChooseWhoCanTriggerThe says "Atur siapa yang bisa memicu suara"
+// in the language the app shows.
+func TtsChooseWhoCanTriggerThe() string {
+	return Catalog.Say("ttsChooseWhoCanTriggerThe", nil)
+}
+
+// TtsChooseWhoCanTriggerThe says "Atur siapa yang bisa memicu suara"
+// in the language of msgs.
+func (msgs Messages) TtsChooseWhoCanTriggerThe() string {
+	return Catalog.Format(msgs.locale, "ttsChooseWhoCanTriggerThe", nil)
+}
+
+// TtsIgnoresTheFiltersBelow says "Mengabaikan filter di bawah"
+// in the language the app shows.
+func TtsIgnoresTheFiltersBelow() string {
+	return Catalog.Say("ttsIgnoresTheFiltersBelow", nil)
+}
+
+// TtsIgnoresTheFiltersBelow says "Mengabaikan filter di bawah"
+// in the language of msgs.
+func (msgs Messages) TtsIgnoresTheFiltersBelow() string {
+	return Catalog.Format(msgs.locale, "ttsIgnoresTheFiltersBelow", nil)
+}
+
+// TtsChatFilter says "Filter chat"
+// in the language the app shows.
+func TtsChatFilter() string {
+	return Catalog.Say("ttsChatFilter", nil)
+}
+
+// TtsChatFilter says "Filter chat"
+// in the language of msgs.
+func (msgs Messages) TtsChatFilter() string {
+	return Catalog.Format(msgs.locale, "ttsChatFilter", nil)
+}
+
+// TtsWhichMessagesAreRead says "Pesan mana yang dibacakan"
+// in the language the app shows.
+func TtsWhichMessagesAreRead() string {
+	return Catalog.Say("ttsWhichMessagesAreRead", nil)
+}
+
+// TtsWhichMessagesAreRead says "Pesan mana yang dibacakan"
+// in the language of msgs.
+func (msgs Messages) TtsWhichMessagesAreRead() string {
+	return Catalog.Format(msgs.locale, "ttsWhichMessagesAreRead", nil)
+}
+
+// TtsIncludingCodesLikeLaughcry says "Termasuk kode seperti [laughcry]"
+// in the language the app shows.
+func TtsIncludingCodesLikeLaughcry() string {
+	return Catalog.Say("ttsIncludingCodesLikeLaughcry", nil)
+}
+
+// TtsIncludingCodesLikeLaughcry says "Termasuk kode seperti [laughcry]"
+// in the language of msgs.
+func (msgs Messages) TtsIncludingCodesLikeLaughcry() string {
+	return Catalog.Format(msgs.locale, "ttsIncludingCodesLikeLaughcry", nil)
+}
+
+// TtsLatestMessagesReadAloud says "Pesan terbaru yang dibacakan"
+// in the language the app shows.
+func TtsLatestMessagesReadAloud() string {
+	return Catalog.Say("ttsLatestMessagesReadAloud", nil)
+}
+
+// TtsLatestMessagesReadAloud says "Pesan terbaru yang dibacakan"
+// in the language of msgs.
+func (msgs Messages) TtsLatestMessagesReadAloud() string {
+	return Catalog.Format(msgs.locale, "ttsLatestMessagesReadAloud", nil)
+}
+
+// TtsTurnTextIntoAudioAnd says "Ubah teks jadi audio lalu simpan"
+// in the language the app shows.
+func TtsTurnTextIntoAudioAnd() string {
+	return Catalog.Say("ttsTurnTextIntoAudioAnd", nil)
+}
+
+// TtsTurnTextIntoAudioAnd says "Ubah teks jadi audio lalu simpan"
+// in the language of msgs.
+func (msgs Messages) TtsTurnTextIntoAudioAnd() string {
+	return Catalog.Format(msgs.locale, "ttsTurnTextIntoAudioAnd", nil)
+}
+
+// TtsText says "Teks"
+// in the language the app shows.
+func TtsText() string {
+	return Catalog.Say("ttsText", nil)
+}
+
+// TtsText says "Teks"
+// in the language of msgs.
+func (msgs Messages) TtsText() string {
+	return Catalog.Format(msgs.locale, "ttsText", nil)
+}
+
+// TtsAllowedUsers says "Pengguna yang diizinkan"
+// in the language the app shows.
+func TtsAllowedUsers() string {
+	return Catalog.Say("ttsAllowedUsers", nil)
+}
+
+// TtsAllowedUsers says "Pengguna yang diizinkan"
+// in the language of msgs.
+func (msgs Messages) TtsAllowedUsers() string {
+	return Catalog.Format(msgs.locale, "ttsAllowedUsers", nil)
+}
+
+// TtsEveryone says "Semua pengguna"
+// in the language the app shows.
+func TtsEveryone() string {
+	return Catalog.Say("ttsEveryone", nil)
+}
+
+// TtsEveryone says "Semua pengguna"
+// in the language of msgs.
+func (msgs Messages) TtsEveryone() string {
+	return Catalog.Format(msgs.locale, "ttsEveryone", nil)
+}
+
+// TtsWhenOffMatchingAnyOne says "Kalau dimatikan, cukup memenuhi salah satu:"
+// in the language the app shows.
+func TtsWhenOffMatchingAnyOne() string {
+	return Catalog.Say("ttsWhenOffMatchingAnyOne", nil)
+}
+
+// TtsWhenOffMatchingAnyOne says "Kalau dimatikan, cukup memenuhi salah satu:"
+// in the language of msgs.
+func (msgs Messages) TtsWhenOffMatchingAnyOne() string {
+	return Catalog.Format(msgs.locale, "ttsWhenOffMatchingAnyOne", nil)
+}
+
+// TtsGifters says "Pemberi hadiah"
+// in the language the app shows.
+func TtsGifters() string {
+	return Catalog.Say("ttsGifters", nil)
+}
+
+// TtsGifters says "Pemberi hadiah"
+// in the language of msgs.
+func (msgs Messages) TtsGifters() string {
+	return Catalog.Format(msgs.locale, "ttsGifters", nil)
+}
+
+// TtsAlwaysAllowedUsernamesCommaSeparated says "Selalu diizinkan (username, pisahkan koma)"
+// in the language the app shows.
+func TtsAlwaysAllowedUsernamesCommaSeparated() string {
+	return Catalog.Say("ttsAlwaysAllowedUsernamesCommaSeparated", nil)
+}
+
+// TtsAlwaysAllowedUsernamesCommaSeparated says "Selalu diizinkan (username, pisahkan koma)"
+// in the language of msgs.
+func (msgs Messages) TtsAlwaysAllowedUsernamesCommaSeparated() string {
+	return Catalog.Format(msgs.locale, "ttsAlwaysAllowedUsernamesCommaSeparated", nil)
+}
+
+// TtsIgnoredWordsCommaSeparated says "Kata yang diabaikan (pisahkan koma)"
+// in the language the app shows.
+func TtsIgnoredWordsCommaSeparated() string {
+	return Catalog.Say("ttsIgnoredWordsCommaSeparated", nil)
+}
+
+// TtsIgnoredWordsCommaSeparated says "Kata yang diabaikan (pisahkan koma)"
+// in the language of msgs.
+func (msgs Messages) TtsIgnoredWordsCommaSeparated() string {
+	return Catalog.Format(msgs.locale, "ttsIgnoredWordsCommaSeparated", nil)
+}
+
+// TtsTtsHistory says "Riwayat TTS"
+// in the language the app shows.
+func TtsTtsHistory() string {
+	return Catalog.Say("ttsTtsHistory", nil)
+}
+
+// TtsTtsHistory says "Riwayat TTS"
+// in the language of msgs.
+func (msgs Messages) TtsTtsHistory() string {
+	return Catalog.Format(msgs.locale, "ttsTtsHistory", nil)
+}
+
+// TtsSearchNameOrMessage says "Cari nama atau pesan"
+// in the language the app shows.
+func TtsSearchNameOrMessage() string {
+	return Catalog.Say("ttsSearchNameOrMessage", nil)
+}
+
+// TtsSearchNameOrMessage says "Cari nama atau pesan"
+// in the language of msgs.
+func (msgs Messages) TtsSearchNameOrMessage() string {
+	return Catalog.Format(msgs.locale, "ttsSearchNameOrMessage", nil)
+}
+
+// TtsNoMessagesReadYet says "Belum ada pesan yang dibacakan"
+// in the language the app shows.
+func TtsNoMessagesReadYet() string {
+	return Catalog.Say("ttsNoMessagesReadYet", nil)
+}
+
+// TtsNoMessagesReadYet says "Belum ada pesan yang dibacakan"
+// in the language of msgs.
+func (msgs Messages) TtsNoMessagesReadYet() string {
+	return Catalog.Format(msgs.locale, "ttsNoMessagesReadYet", nil)
+}
+
+// TtsCreateMp3Audio says "Buat audio MP3"
+// in the language the app shows.
+func TtsCreateMp3Audio() string {
+	return Catalog.Say("ttsCreateMp3Audio", nil)
+}
+
+// TtsCreateMp3Audio says "Buat audio MP3"
+// in the language of msgs.
+func (msgs Messages) TtsCreateMp3Audio() string {
+	return Catalog.Format(msgs.locale, "ttsCreateMp3Audio", nil)
+}
+
+// TtsTypeTheTextToTurn says "Tulis teks yang ingin dijadikan audio"
+// in the language the app shows.
+func TtsTypeTheTextToTurn() string {
+	return Catalog.Say("ttsTypeTheTextToTurn", nil)
+}
+
+// TtsTypeTheTextToTurn says "Tulis teks yang ingin dijadikan audio"
+// in the language of msgs.
+func (msgs Messages) TtsTypeTheTextToTurn() string {
+	return Catalog.Format(msgs.locale, "ttsTypeTheTextToTurn", nil)
+}
+
+// TtsCreateMp3 says "Buat MP3"
+// in the language the app shows.
+func TtsCreateMp3() string {
+	return Catalog.Say("ttsCreateMp3", nil)
+}
+
+// TtsCreateMp3 says "Buat MP3"
+// in the language of msgs.
+func (msgs Messages) TtsCreateMp3() string {
+	return Catalog.Format(msgs.locale, "ttsCreateMp3", nil)
+}
+
+// TtsTextIsTooLong says "Teks terlalu panjang"
+// in the language the app shows.
+func TtsTextIsTooLong() string {
+	return Catalog.Say("ttsTextIsTooLong", nil)
+}
+
+// TtsTextIsTooLong says "Teks terlalu panjang"
+// in the language of msgs.
+func (msgs Messages) TtsTextIsTooLong() string {
+	return Catalog.Format(msgs.locale, "ttsTextIsTooLong", nil)
+}
+
+// TtsAudioSaved says "Audio tersimpan"
+// in the language the app shows.
+func TtsAudioSaved() string {
+	return Catalog.Say("ttsAudioSaved", nil)
+}
+
+// TtsAudioSaved says "Audio tersimpan"
+// in the language of msgs.
+func (msgs Messages) TtsAudioSaved() string {
+	return Catalog.Format(msgs.locale, "ttsAudioSaved", nil)
+}
+
+// TtsRules says "Aturan"
+// in the language the app shows.
+func TtsRules() string {
+	return Catalog.Say("ttsRules", nil)
+}
+
+// TtsRules says "Aturan"
+// in the language of msgs.
+func (msgs Messages) TtsRules() string {
+	return Catalog.Format(msgs.locale, "ttsRules", nil)
+}
+
+// TtsSetRules says "Atur aturan"
+// in the language the app shows.
+func TtsSetRules() string {
+	return Catalog.Say("ttsSetRules", nil)
+}
+
+// TtsSetRules says "Atur aturan"
+// in the language of msgs.
+func (msgs Messages) TtsSetRules() string {
+	return Catalog.Format(msgs.locale, "ttsSetRules", nil)
+}
+
+// TtsChooseWhichCommentsAreRead says "Pilih komentar mana yang dibacakan."
+// in the language the app shows.
+func TtsChooseWhichCommentsAreRead() string {
+	return Catalog.Say("ttsChooseWhichCommentsAreRead", nil)
+}
+
+// TtsChooseWhichCommentsAreRead says "Pilih komentar mana yang dibacakan."
+// in the language of msgs.
+func (msgs Messages) TtsChooseWhichCommentsAreRead() string {
+	return Catalog.Format(msgs.locale, "ttsChooseWhichCommentsAreRead", nil)
+}
+
+// TtsReadCommentsAloud says "Bacakan komentar"
+// in the language the app shows.
+func TtsReadCommentsAloud() string {
+	return Catalog.Say("ttsReadCommentsAloud", nil)
+}
+
+// TtsReadCommentsAloud says "Bacakan komentar"
+// in the language of msgs.
+func (msgs Messages) TtsReadCommentsAloud() string {
+	return Catalog.Format(msgs.locale, "ttsReadCommentsAloud", nil)
+}
+
+// TtsReadComments says "Baca Komentar"
+// in the language the app shows.
+func TtsReadComments() string {
+	return Catalog.Say("ttsReadComments", nil)
+}
+
+// TtsReadComments says "Baca Komentar"
+// in the language of msgs.
+func (msgs Messages) TtsReadComments() string {
+	return Catalog.Format(msgs.locale, "ttsReadComments", nil)
+}
+
+// TtsViewerCommentsAreReadAloud says "Komentar penonton dibacakan dengan suara saat live"
+// in the language the app shows.
+func TtsViewerCommentsAreReadAloud() string {
+	return Catalog.Say("ttsViewerCommentsAreReadAloud", nil)
+}
+
+// TtsViewerCommentsAreReadAloud says "Komentar penonton dibacakan dengan suara saat live"
+// in the language of msgs.
+func (msgs Messages) TtsViewerCommentsAreReadAloud() string {
+	return Catalog.Format(msgs.locale, "ttsViewerCommentsAreReadAloud", nil)
+}
+
+// TtsSettingsSaved says "Pengaturan disimpan"
+// in the language the app shows.
+func TtsSettingsSaved() string {
+	return Catalog.Say("ttsSettingsSaved", nil)
+}
+
+// TtsSettingsSaved says "Pengaturan disimpan"
+// in the language of msgs.
+func (msgs Messages) TtsSettingsSaved() string {
+	return Catalog.Format(msgs.locale, "ttsSettingsSaved", nil)
+}
+
+// TtsEnabled says "Aktif"
+// in the language the app shows.
+func TtsEnabled() string {
+	return Catalog.Say("ttsEnabled", nil)
+}
+
+// TtsEnabled says "Aktif"
+// in the language of msgs.
+func (msgs Messages) TtsEnabled() string {
+	return Catalog.Format(msgs.locale, "ttsEnabled", nil)
+}
+
+// TtsWhatGetsRead says "Yang dibacakan"
+// in the language the app shows.
+func TtsWhatGetsRead() string {
+	return Catalog.Say("ttsWhatGetsRead", nil)
+}
+
+// TtsWhatGetsRead says "Yang dibacakan"
+// in the language of msgs.
+func (msgs Messages) TtsWhatGetsRead() string {
+	return Catalog.Format(msgs.locale, "ttsWhatGetsRead", nil)
+}
+
+// TtsAllComments says "Semua komentar"
+// in the language the app shows.
+func TtsAllComments() string {
+	return Catalog.Say("ttsAllComments", nil)
+}
+
+// TtsAllComments says "Semua komentar"
+// in the language of msgs.
+func (msgs Messages) TtsAllComments() string {
+	return Catalog.Format(msgs.locale, "ttsAllComments", nil)
+}
+
+// TtsPrefixOnly says "Hanya dengan prefix"
+// in the language the app shows.
+func TtsPrefixOnly() string {
+	return Catalog.Say("ttsPrefixOnly", nil)
+}
+
+// TtsPrefixOnly says "Hanya dengan prefix"
+// in the language of msgs.
+func (msgs Messages) TtsPrefixOnly() string {
+	return Catalog.Format(msgs.locale, "ttsPrefixOnly", nil)
+}
+
+// TtsSayTheName says "Sebut nama"
+// in the language the app shows.
+func TtsSayTheName() string {
+	return Catalog.Say("ttsSayTheName", nil)
+}
+
+// TtsSayTheName says "Sebut nama"
+// in the language of msgs.
+func (msgs Messages) TtsSayTheName() string {
+	return Catalog.Format(msgs.locale, "ttsSayTheName", nil)
+}
+
+// TtsSkipEmoji says "Lewati emoji"
+// in the language the app shows.
+func TtsSkipEmoji() string {
+	return Catalog.Say("ttsSkipEmoji", nil)
+}
+
+// TtsSkipEmoji says "Lewati emoji"
+// in the language of msgs.
+func (msgs Messages) TtsSkipEmoji() string {
+	return Catalog.Format(msgs.locale, "ttsSkipEmoji", nil)
+}
+
+// TtsAntiSpam says "Anti-spam"
+// in the language the app shows.
+func TtsAntiSpam() string {
+	return Catalog.Say("ttsAntiSpam", nil)
+}
+
+// TtsAntiSpam says "Anti-spam"
+// in the language of msgs.
+func (msgs Messages) TtsAntiSpam() string {
+	return Catalog.Format(msgs.locale, "ttsAntiSpam", nil)
+}
+
+// TtsDonTRepeatTheSame says "Jangan ulangi pesan sama"
+// in the language the app shows.
+func TtsDonTRepeatTheSame() string {
+	return Catalog.Say("ttsDonTRepeatTheSame", nil)
+}
+
+// TtsDonTRepeatTheSame says "Jangan ulangi pesan sama"
+// in the language of msgs.
+func (msgs Messages) TtsDonTRepeatTheSame() string {
+	return Catalog.Format(msgs.locale, "ttsDonTRepeatTheSame", nil)
+}
+
+// TtsMaxQueue says "Maks. antrean"
+// in the language the app shows.
+func TtsMaxQueue() string {
+	return Catalog.Say("ttsMaxQueue", nil)
+}
+
+// TtsMaxQueue says "Maks. antrean"
+// in the language of msgs.
+func (msgs Messages) TtsMaxQueue() string {
+	return Catalog.Format(msgs.locale, "ttsMaxQueue", nil)
+}
+
+// TtsMaxLength says "Panjang maksimum"
+// in the language the app shows.
+func TtsMaxLength() string {
+	return Catalog.Say("ttsMaxLength", nil)
+}
+
+// TtsMaxLength says "Panjang maksimum"
+// in the language of msgs.
+func (msgs Messages) TtsMaxLength() string {
+	return Catalog.Format(msgs.locale, "ttsMaxLength", nil)
+}
+
+// TtsSave says "Simpan"
+// in the language the app shows.
+func TtsSave() string {
+	return Catalog.Say("ttsSave", nil)
+}
+
+// TtsSave says "Simpan"
+// in the language of msgs.
+func (msgs Messages) TtsSave() string {
+	return Catalog.Format(msgs.locale, "ttsSave", nil)
+}
+
+// TtsTestVoice says "Tes suara"
+// in the language the app shows.
+func TtsTestVoice() string {
+	return Catalog.Say("ttsTestVoice", nil)
+}
+
+// TtsTestVoice says "Tes suara"
+// in the language of msgs.
+func (msgs Messages) TtsTestVoice() string {
+	return Catalog.Format(msgs.locale, "ttsTestVoice", nil)
+}
+
+// OfflineNotice says "Daftar game gagal dimuat. Periksa koneksi internet."
+// in the language the app shows.
+func OfflineNotice() string {
+	return Catalog.Say("offlineNotice", nil)
+}
+
+// OfflineNotice says "Daftar game gagal dimuat. Periksa koneksi internet."
+// in the language of msgs.
+func (msgs Messages) OfflineNotice() string {
+	return Catalog.Format(msgs.locale, "offlineNotice", nil)
+}

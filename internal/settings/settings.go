@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 
+	"rolive/internal/chattts"
 	"rolive/internal/secret"
 )
 
@@ -64,6 +65,7 @@ type data struct {
 	SignKey      []byte                       `json:"signKey,omitempty"` // Euler Stream, terenkripsi
 	AI           AI                           `json:"ai"`
 	Voice        Voice                        `json:"voice"`
+	Reader       chattts.Config               `json:"reader"`
 	Mapping      map[string]map[string]Action `json:"mapping"`
 	GameSettings map[string]Values            `json:"gameSettings"`
 }
@@ -72,6 +74,7 @@ func defaults() data {
 	return data{
 		AI:           AI{Provider: "lokal", Model: defaultModel, Endpoint: defaultEndpoint},
 		Voice:        Voice{Lang: "id", Roles: map[string]string{}, Fallback: true, Volume: 100},
+		Reader:       chattts.Default(),
 		Mapping:      map[string]map[string]Action{},
 		GameSettings: map[string]Values{},
 	}
@@ -142,6 +145,7 @@ func (s *Store) view() Values {
 		"tiktok":       Values{"username": d.Username, "hasSignApiKey": len(d.SignKey) > 0},
 		"ai":           Values{"provider": d.AI.Provider, "model": d.AI.Model, "endpoint": d.AI.Endpoint, "hasApiKey": len(d.AI.APIKey) > 0},
 		"voice":        d.Voice,
+		"reader":       d.Reader,
 		"mapping":      d.Mapping,
 		"gameSettings": d.GameSettings,
 	}
@@ -259,6 +263,13 @@ func (d *data) apply(patch map[string]json.RawMessage) error {
 				d.Voice.Roles[role] = preset
 			}
 		}
+	}
+	if raw, ok := patch["reader"]; ok {
+		next := d.Reader
+		if err := json.Unmarshal(raw, &next); err != nil {
+			return err
+		}
+		d.Reader = next.Normalize()
 	}
 	if raw, ok := patch["mapping"]; ok {
 		var m map[string]map[string]struct {

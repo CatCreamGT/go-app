@@ -61,6 +61,7 @@ type claims struct {
 }
 
 type Store struct {
+	first  chan struct{}
 	cfg    Config
 	key    ed25519.PublicKey
 	client *http.Client
@@ -105,12 +106,28 @@ func NewStore(cfg Config) *Store {
 
 // Start memperbarui status di latar belakang, sekarang lalu berkala.
 func (s *Store) Start() {
+	first := make(chan struct{})
+	s.first = first
 	go func() {
-		for {
+		for i := 0; ; i++ {
 			_ = s.Refresh()
+			if i == 0 {
+				close(first)
+			}
 			time.Sleep(refreshEvery)
 		}
 	}()
+}
+
+// Wait menunggu pemeriksaan sesi pertama selesai, paling lama selama limit.
+func (s *Store) Wait(limit time.Duration) {
+	if s == nil || s.first == nil {
+		return
+	}
+	select {
+	case <-s.first:
+	case <-time.After(limit):
+	}
 }
 
 func (s *Store) View() View {

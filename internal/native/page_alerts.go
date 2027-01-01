@@ -31,7 +31,7 @@ func (d *dashboard) bellButton() {
 		d.bellOpen.Set(!d.bellOpen.Peek())
 		d.markRead()
 	})
-	button.Style(kit.Ghost, s.Padding(8), s.Gap(4))
+	button.Style(kit.Ghost, s.Padding(barPad), s.Gap(4))
 	button.Children(func() {
 		d.icons.Show("bell")
 		ui.Dynamic(func() {

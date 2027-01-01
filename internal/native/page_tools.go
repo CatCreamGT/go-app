@@ -23,6 +23,7 @@ type toolsForm struct {
 	playing                            *audio.Player
 	voice                              *ui.Signal[string]
 	showVoice, showAI, picking         *ui.Signal[bool]
+	showRules                          *ui.Signal[bool]
 }
 
 func newToolsForm() *toolsForm {
@@ -30,7 +31,7 @@ func newToolsForm() *toolsForm {
 		speed: ui.NewSignal(0.0), volume: ui.NewSignal(100.0),
 		reply: ui.NewSignal(""), user: ui.NewSignal("penonton1"), message: ui.NewSignal(""),
 		gift: ui.NewSignal("Rose"), amount: ui.NewSignal("1"),
-		voice: ui.NewSignal(""), showVoice: ui.NewSignal(false), showAI: ui.NewSignal(false), picking: ui.NewSignal(false)}
+		voice: ui.NewSignal(""), showVoice: ui.NewSignal(false), showAI: ui.NewSignal(false), picking: ui.NewSignal(false), showRules: ui.NewSignal(false)}
 }
 
 func (d *dashboard) voiceLang() string {
@@ -74,6 +75,8 @@ func (d *dashboard) openTools() {
 	d.tools.volume.Set(volume)
 	d.tools.fallback.Set(state.Settings.Voice["fallback"] != false)
 	d.tools.reply.Set("")
+	d.loadReader()
+	d.loadVoice()
 	d.openPage("Suara & Tes")
 }
 
@@ -193,9 +196,9 @@ func (d *dashboard) toolsPage() {
 			body()
 		})
 	}
-	dialog := func(open *ui.Signal[bool], name string, body func()) {
+	dialog := func(open *ui.Signal[bool], name string, width float32, body func()) {
 		ui.Dialog(open, func(panel ui.Element) {
-			panel.Style(s.Width(460), s.Padding(20), s.Gap(10), s.Radius(14), s.Align(s.Stretch),
+			panel.Style(s.Width(width), s.MaxWidth(s.Fill), s.Padding(20), s.Gap(10), s.Radius(14), s.Align(s.Stretch),
 				kit.Paint(func(p kit.Palette) s.Attr {
 					return s.Of(s.Background(p.Card), s.BorderColor(p.Line), s.TextColor(p.Text))
 				}))
@@ -207,7 +210,7 @@ func (d *dashboard) toolsPage() {
 		})
 	}
 	summary := func(open *ui.Signal[bool], icon, name, text, action string) {
-		ui.Column().Style(kit.Card, s.Grow(1), s.Width(0), s.Gap(10), s.Align(s.Start)).Children(func() {
+		ui.Column().Style(kit.Card, s.Grow(1), s.Basis(200), s.Gap(10), s.Align(s.Start)).Children(func() {
 			d.badge(icon, 40, kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) }))
 			ui.Text(name).Style(kit.Title)
 			ui.Text(text).Style(s.FontSize(13), kit.Muted())
@@ -215,10 +218,13 @@ func (d *dashboard) toolsPage() {
 		})
 	}
 	d.gamePage(func() {
-		ui.Row().Style(s.Gap(16), s.Align(s.Stretch), s.Shrink(0)).Children(func() {
+		ui.Row().Style(s.Gap(16), s.Wrap(true), s.Align(s.Stretch), s.Shrink(0)).Children(func() {
 			summary(d.tools.showVoice, "live", d.translate("Suara"), d.translate("Satu suara NPC untuk semua game."), d.translate("Atur suara"))
 			summary(d.tools.showAI, "spark", "AI", d.translate("Pilih AI lokal, Groq, atau server sendiri."), d.translate("Atur AI"))
+			summary(d.tools.showRules, "gear", locales.TtsRules(), locales.TtsChooseWhichCommentsAreRead(), locales.TtsSetRules())
 		})
+		d.historyCard()
+		d.mp3Card()
 		box(locales.Simulation(), func() {
 			field(d.tools.user, locales.ViewerName())
 			ui.Row().Style(s.Gap(8)).Children(func() {
@@ -238,7 +244,7 @@ func (d *dashboard) toolsPage() {
 			})
 		})
 	})
-	dialog(d.tools.showVoice, d.translate("Suara NPC"), func() {
+	dialog(d.tools.showVoice, d.translate("Suara NPC"), 460, func() {
 		ui.Text(d.translate("Suara default")).Style(s.FontSize(12), kit.Muted())
 		d.voicePicker()
 		ui.Switch(d.tools.random, d.translate("Suara acak"))
@@ -272,7 +278,8 @@ func (d *dashboard) toolsPage() {
 				"speed": int(d.tools.speed.Peek()), "volume": int(d.tools.volume.Peek())}})
 		}))
 	})
-	dialog(d.tools.showAI, "AI", func() {
+	dialog(d.tools.showRules, locales.TtsRules(), 820, d.readerRules)
+	dialog(d.tools.showAI, "AI", 460, func() {
 		d.aiSettings()
 		ui.Button(locales.TestNow()).OnClick(d.gated(d.testAI))
 		ui.Dynamic(func() {

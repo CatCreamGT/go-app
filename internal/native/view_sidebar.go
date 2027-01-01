@@ -101,7 +101,7 @@ func (d *dashboard) web(icon, label, page string) {
 }
 
 func (d *dashboard) sidebar() {
-	ui.Column().DragWindow().Style(s.Shrink(0), s.Padding(10, 8), s.Gap(2),
+	ui.Column().DragWindow().Style(s.Shrink(0), s.Padding(0, 8, 10, 8), s.Gap(2),
 		s.Dynamic(func() s.Attr {
 			if d.collapsed.Get() {
 				return s.Width(68)
@@ -111,8 +111,8 @@ func (d *dashboard) sidebar() {
 		kit.Paint(func(p kit.Palette) s.Attr { return s.Background(p.Panel) })).Children(func() {
 		ui.Dynamic(func() {
 			narrow := d.collapsed.Get()
-			ui.Row().Style(s.Align(s.Center), s.Gap(10), s.Padding(0, 8, 10, 8)).Children(func() {
-				ui.Image(d.logo).Fit(ui.Contain).Style(s.Width(32), s.Height(32))
+			ui.Row().Style(s.Height(40), s.Shrink(0), s.Align(s.Center), s.Gap(10), s.Padding(0, 16), s.Margin(0, -8, 8, -8), headerLine(), s.When(narrow, s.Justify(s.Center))).Children(func() {
+				ui.Image(d.logo).Fit(ui.Contain).Style(s.Width(26), s.Height(26))
 				if !narrow {
 					ui.Text("RoLive.app").Style(kit.Title, s.Grow(1))
 					d.toggleButton()
@@ -138,7 +138,7 @@ func (d *dashboard) sidebar() {
 						}
 					})
 				})
-				d.item(navItem{icon: "zap", label: locales.Actions(), page: "Aksi & Event"}, d.gated(func() { d.openPage("Aksi & Event") }))
+				d.web("zap", locales.Actions(), "Aksi & Event")
 				d.web("bell", "Alert", "Alert")
 				if !narrow {
 					ui.Text("Audio").Style(s.FontSize(12), s.Padding(10, 14, 4, 14), kit.Muted())

@@ -19,6 +19,7 @@ func (d *dashboard) homePage() {
 		d.connectCard()
 		d.mobileStats()
 		d.recentGames()
+		d.activity()
 	})
 }
 

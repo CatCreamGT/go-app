@@ -36,6 +36,7 @@ func describe(e Event) string {
 }
 
 func (d *dashboard) push(e Event) {
+	d.readAloud(e)
 	if e.Type == "like" {
 		d.likes.Update(func(n int) int { return n + e.Count })
 	}

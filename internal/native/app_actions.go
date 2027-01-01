@@ -3,6 +3,7 @@ package native
 
 import (
 	"maps"
+	"time"
 
 	"rolive/locales"
 
@@ -29,6 +30,7 @@ func (d *dashboard) load() {
 		}
 	}
 	d.ctx.Post(func() {
+		defer d.loadedOnce.Do(func() { close(d.loaded) })
 		d.thumbs.Set(thumbs)
 		if err != nil {
 			d.fail(err.Error())
@@ -36,6 +38,15 @@ func (d *dashboard) load() {
 		}
 		d.state.Set(got)
 		d.applyLook()
+		if len(got.Games) == 0 {
+			if !d.offline {
+				d.offline = true
+				d.fail(locales.OfflineNotice())
+			}
+			time.AfterFunc(15*time.Second, d.load)
+		} else {
+			d.offline = false
+		}
 		d.update.Set(got.Update)
 		d.favorites.Set(saved.Favs)
 		d.recent.Set(saved.Recent)

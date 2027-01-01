@@ -70,6 +70,10 @@ func convert(raw any) (Message, int64) {
 	case gotiktoklive.ChatEvent:
 		ev := from("chat", e.User)
 		ev.Message = e.Comment
+		if id := e.UserIdentity; id != nil {
+			ev.Follower, ev.Moderator = id.IsFollower, id.IsModerator
+			ev.Subscriber, ev.Gifter = id.IsSubscriber, id.IsGiftGiver
+		}
 		return Message{Event: &ev}, e.MessageID
 	case gotiktoklive.GiftEvent:
 		// Gift beruntun diteruskan juga saat masih berjalan (isFinal false).

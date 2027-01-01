@@ -11,6 +11,11 @@ import (
 
 const sidebarBreakpoint = 1000
 
+const (
+	barPad    = 5
+	barButton = 28
+)
+
 func (d *dashboard) shell() {
 	root := ui.Row()
 	size := root.Size()
