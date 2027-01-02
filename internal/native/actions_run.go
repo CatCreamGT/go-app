@@ -33,7 +33,8 @@ type actionRunner struct {
 func (d *dashboard) runEvent(e Event) {
 	d.actions.run.mu.Lock()
 	hit := d.actions.run.engine.Match(d.state.Peek().Settings.Actions.Current(), actions.Event{Type: e.Type, UID: e.SenderUID,
-		Message: e.Message, Gift: e.GiftName, Count: e.Count, Diamonds: e.Diamonds, Final: e.IsFinal, Sim: e.Sim}, time.Now())
+		Message: e.Message, Gift: e.GiftName, Count: e.Count, Diamonds: e.Diamonds, Final: e.IsFinal, Sim: e.Sim,
+		Follower: e.Follower, Moderator: e.Moderator, Subscriber: e.Subscriber, Gifter: e.Gifter}, time.Now())
 	d.actions.run.mu.Unlock()
 	for _, a := range hit {
 		d.enqueue(actionJob{a, e.Sender, e.GiftName})
@@ -80,7 +81,11 @@ func (d *dashboard) drainActions() {
 			}
 		}
 		if text := job.action.Say(job.name, job.gift); job.action.Speak && text != "" {
-			data, err := d.client.Fetch("/api/tts", map[string]any{"preset": preset, "text": text})
+			request := map[string]any{"preset": preset, "text": text}
+			if job.action.Voice != "" {
+				request["preset"], request["preview"] = job.action.Voice, true
+			}
+			data, err := d.client.Fetch("/api/tts", request)
 			if err == nil {
 				err = d.playSound(data)
 			}

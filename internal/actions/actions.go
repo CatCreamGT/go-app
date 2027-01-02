@@ -20,17 +20,24 @@ type Action struct {
 	File  string `json:"file"`
 	Speak bool   `json:"speak"`
 	Text  string `json:"text"`
+	Voice string `json:"voice"`
 }
 
 type Trigger struct {
-	ID          string   `json:"id"`
-	Type        string   `json:"type"`
-	Gift        string   `json:"gift"`
-	MinDiamonds int      `json:"minDiamonds"`
-	Likes       int      `json:"likes"`
-	Keyword     string   `json:"keyword"`
-	Cooldown    int      `json:"cooldown"`
-	Actions     []string `json:"actions"`
+	ID          string `json:"id"`
+	Type        string `json:"type"`
+	Gift        string `json:"gift"`
+	MinDiamonds int    `json:"minDiamonds"`
+	Likes       int    `json:"likes"`
+	Keyword     string `json:"keyword"`
+	Cooldown    int    `json:"cooldown"`
+	Disabled    bool   `json:"disabled"`
+
+	Who          string   `json:"who"`
+	Users        string   `json:"users"`
+	MaxDiamonds  int      `json:"maxDiamonds"`
+	UserCooldown int      `json:"userCooldown"`
+	Actions      []string `json:"actions"`
 }
 
 type Profile struct {
@@ -47,6 +54,8 @@ type Event struct {
 	Type, UID, Message, Gift string
 	Count, Diamonds          int
 	Final, Sim               bool
+
+	Follower, Moderator, Subscriber, Gifter bool
 }
 
 func Default() Config {
@@ -83,13 +92,20 @@ func (c Config) Normalize() Config {
 	seen := map[string]bool{}
 	for _, t := range p.Events {
 		t.ID, t.Gift, t.Keyword = cut(t.ID, 40), cut(t.Gift, 40), cut(t.Keyword, 40)
-		if t.ID == "" || seen[t.ID] || len(next.Events) >= MaxEvents || !slices.Contains([]string{"gift", "follow", "like", "chat"}, t.Type) {
+		if t.ID == "" || seen[t.ID] || len(next.Events) >= MaxEvents || !slices.Contains([]string{"gift", "follow", "like", "chat", "share", "join"}, t.Type) {
 			continue
 		}
 		seen[t.ID] = true
 		t.MinDiamonds = clamp(t.MinDiamonds, 0, 1_000_000)
 		t.Likes = clamp(t.Likes, 1, 100_000)
 		t.Cooldown = clamp(t.Cooldown, 0, 3600)
+		t.UserCooldown = clamp(t.UserCooldown, 0, 3600)
+		t.MaxDiamonds = clamp(t.MaxDiamonds, 0, 1_000_000)
+		t.Users = cut(t.Users, 400)
+		a := []string{"", "followers", "mods", "subscribers", "gifters", "user"}
+		if !slices.Contains(a, t.Who) {
+			t.Who = ""
+		}
 		t.Actions = slices.DeleteFunc(slices.Clone(t.Actions), func(id string) bool { return !ids[id] })
 		next.Events = append(next.Events, t)
 	}
@@ -134,7 +150,7 @@ func gifts(events []Trigger, e Event) []Trigger {
 		}
 		if t.Gift != "" && strings.EqualFold(t.Gift, e.Gift) {
 			named = append(named, t)
-		} else if t.MinDiamonds > 0 && e.Diamonds >= t.MinDiamonds {
+		} else if t.MinDiamonds > 0 && e.Diamonds >= t.MinDiamonds && (t.MaxDiamonds == 0 || e.Diamonds <= t.MaxDiamonds) {
 			if t.MinDiamonds > best {
 				best, counted = t.MinDiamonds, nil
 			}
@@ -153,6 +169,7 @@ func (g *Engine) Match(p Profile, e Event, now time.Time) []Action {
 	if g.last == nil {
 		g.last, g.likes = map[string]time.Time{}, map[string]int{}
 	}
+	p.Events = slices.DeleteFunc(slices.Clone(p.Events), func(t Trigger) bool { return t.Disabled || !e.Sim && !t.allows(e) })
 	var hit []Trigger
 	switch e.Type {
 	case "gift":
@@ -183,14 +200,18 @@ func (g *Engine) Match(p Profile, e Event, now time.Time) []Action {
 	var out []Action
 	for _, t := range hit {
 		key := t.ID
-		if t.Type == "follow" {
+		if t.Type == "follow" || t.Type == "share" || t.Type == "join" {
 			key += "/" + e.UID
 		}
 		if at, ok := g.last[key]; ok && !e.Sim && now.Sub(at) < time.Duration(t.Cooldown)*time.Second {
 			continue
 		}
+		person := "user/" + t.ID + "/" + e.UID
+		if at, ok := g.last[person]; ok && !e.Sim && now.Sub(at) < time.Duration(t.UserCooldown)*time.Second {
+			continue
+		}
 		if !e.Sim {
-			g.last[key] = now
+			g.last[key], g.last[person] = now, now
 		}
 		for _, id := range t.Actions {
 			if a, ok := p.Find(id); ok {
@@ -212,9 +233,31 @@ func (t Trigger) Summary() string {
 		return "Follow"
 	case "like":
 		return strconv.Itoa(t.Likes) + " like"
+	case "share":
+		return "Share"
+	case "join":
+		return "Join"
 	}
 	if t.Keyword != "" {
 		return t.Keyword
 	}
 	return "Chat"
+}
+
+func (t Trigger) allows(e Event) bool {
+	switch t.Who {
+	case "followers":
+		return e.Follower
+	case "mods":
+		return e.Moderator
+	case "subscribers":
+		return e.Subscriber
+	case "gifters":
+		return e.Gifter
+	case "user":
+		return slices.ContainsFunc(strings.Split(t.Users, ","), func(name string) bool {
+			return strings.EqualFold(strings.Trim(strings.TrimSpace(name), "@"), e.UID)
+		})
+	}
+	return true
 }

@@ -2,7 +2,20 @@
 package native
 
 var english = map[string]string{
-	"Warna aplikasi": "App color",
+	"Siapa yang memicu event": "Who triggers the event",
+	"Semua orang":             "Everyone",
+	"Pengguna tertentu":       "Specific users",
+	"Pemberi hadiah":          "Gifters",
+	"Atau rentang diamond: dari, sampai (0 = tanpa batas)": "Or a diamond range: from, to (0 = no limit)",
+	"Jeda untuk semua (detik)":                             "Cooldown for everyone (seconds)",
+	"Jeda per orang (detik)":                               "Cooldown per person (seconds)",
+	"Ikuti Text To Speech":                                 "Follow Text To Speech",
+	"Salin":                                                "Copy",
+	"Simulasikan share":                                    "Simulate share",
+	"Simulasikan join":                                     "Simulate join",
+	"Yang terjadi di live kamu saat sesuatu muncul: suara dan ucapan.": "What happens on your live when something comes in: sounds and speech.",
+	"Pilih dari daftar gift": "Pick from the gift list",
+	"Warna aplikasi":         "App color",
 	"Pilih warna utama tampilan. Perubahan langsung terlihat.": "Pick the main color. Changes apply right away.",
 	"Skala tampilan": "Display scale",
 	"Ubah ukuran semua elemen. 125% cocok untuk layar 2K, 150% untuk 4K.": "Resize everything. 125% suits 2K screens, 150% suits 4K.",

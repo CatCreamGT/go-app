@@ -91,8 +91,17 @@ func convert(raw any) (Message, int64) {
 		ev.Count = e.Likes
 		return Message{Event: &ev}, e.MessageID
 	case gotiktoklive.UserEvent:
-		if e.Event == gotiktoklive.USER_FOLLOW {
-			ev := from("follow", e.User)
+		kind := ""
+		switch e.Event {
+		case gotiktoklive.USER_FOLLOW:
+			kind = "follow"
+		case gotiktoklive.USER_SHARE:
+			kind = "share"
+		case gotiktoklive.USER_JOIN:
+			kind = "join"
+		}
+		if kind != "" {
+			ev := from(kind, e.User)
 			return Message{Event: &ev}, e.MessageID
 		}
 	case gotiktoklive.ViewersEvent:

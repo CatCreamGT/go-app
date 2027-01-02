@@ -77,7 +77,7 @@ func Clean(e Event) (Event, bool) {
 		e.Diamonds = max(0, min(e.Diamonds, 100_000_000))
 	case "like":
 		e.Count = max(1, min(e.Count, 9999))
-	case "follow":
+	case "follow", "share", "join":
 	default:
 		return e, false
 	}

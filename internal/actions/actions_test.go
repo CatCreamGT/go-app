@@ -51,7 +51,7 @@ func TestLikeFollowChat(t *testing.T) {
 }
 
 func TestNormalize(t *testing.T) {
-	c := Config{Profiles: []Profile{{Actions: []Action{{ID: "a", Name: "A"}}, Events: []Trigger{{ID: "1", Type: "share"}, {ID: "2", Type: "follow", Actions: []string{"a", "gone"}}}}}}.Normalize()
+	c := Config{Profiles: []Profile{{Actions: []Action{{ID: "a", Name: "A"}}, Events: []Trigger{{ID: "1", Type: "bogus"}, {ID: "2", Type: "follow", Actions: []string{"a", "gone"}}}}}}.Normalize()
 	if e := c.Current().Events; len(e) != 1 || len(e[0].Actions) != 1 {
 		t.Fatal(e)
 	}
