@@ -153,6 +153,7 @@ func Dashboard(base string, assets Assets, external func(path string), hooks *Ho
 			}
 			d.shell()
 		})
+		d.giftDialog() // di atas dialog lain
 	}
 }
 

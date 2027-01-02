@@ -33,21 +33,26 @@ var coinRanges = []struct {
 	{"1K–9.9K", 1000, 9999}, {"10K+", 10000, 0},
 }
 
+// giftSorts: pilihan urutan, indeksnya disimpan di giftState.sort.
+var giftSorts = []string{"Termurah", "Termahal", "Nama A–Z", "Nama Z–A"}
+
 var giftState = struct {
 	list    *ui.Signal[*[]gifts.Entry] // pointer: Signal butuh tipe comparable
 	search  *ui.Signal[string]
 	filter  *ui.Signal[int]
-	desc    *ui.Signal[bool]
+	sort    *ui.Signal[int]
+	sorting *ui.Signal[bool] // dropdown urutan terbuka
 	limit   *ui.Signal[int]
 	failed  *ui.Signal[bool]
 	loading bool
 }{
-	list:   ui.NewSignal((*[]gifts.Entry)(nil)),
-	search: ui.NewSignal(""),
-	filter: ui.NewSignal(0),
-	desc:   ui.NewSignal(false),
-	limit:  ui.NewSignal(giftPageSize),
-	failed: ui.NewSignal(false),
+	list:    ui.NewSignal((*[]gifts.Entry)(nil)),
+	search:  ui.NewSignal(""),
+	filter:  ui.NewSignal(0),
+	sort:    ui.NewSignal(0),
+	sorting: ui.NewSignal(false),
+	limit:   ui.NewSignal(giftPageSize),
+	failed:  ui.NewSignal(false),
 }
 
 func (d *dashboard) loadGifts() {
@@ -70,7 +75,7 @@ func (d *dashboard) loadGifts() {
 }
 
 // filterGifts menyaring berdasarkan nama atau harga, lalu mengurutkan coin.
-func filterGifts(all []gifts.Entry, query string, filter int, desc bool) []gifts.Entry {
+func filterGifts(all []gifts.Entry, query string, filter, sort int) []gifts.Entry {
 	query = strings.ToLower(strings.TrimSpace(query))
 	r := coinRanges[filter]
 	out := make([]gifts.Entry, 0, len(all))
@@ -84,11 +89,16 @@ func filterGifts(all []gifts.Entry, query string, filter int, desc bool) []gifts
 		out = append(out, g)
 	}
 	slices.SortStableFunc(out, func(a, b gifts.Entry) int {
-		order := cmp.Compare(a.Coins, b.Coins)
-		if desc {
-			order = -order
+		name := cmp.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))
+		switch sort {
+		case 1:
+			return cmp.Or(cmp.Compare(b.Coins, a.Coins), name)
+		case 2:
+			return name
+		case 3:
+			return -name
 		}
-		return cmp.Or(order, cmp.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)))
+		return cmp.Or(cmp.Compare(a.Coins, b.Coins), name)
 	})
 	return out
 }
@@ -120,23 +130,17 @@ func (d *dashboard) giftsPage() {
 	if giftState.list.Peek() == nil && !giftState.failed.Peek() {
 		d.loadGifts()
 	}
-	ui.ScrollView().Style(s.Grow(1), s.Padding(24, 28, 40), s.Gap(16), s.Align(s.Stretch)).Children(func() {
+	ui.Column().Style(s.Grow(1), s.MinHeight(0), s.Padding(24, 28), s.Gap(16), s.Align(s.Stretch)).Children(func() {
 		ui.Dynamic(func() {
 			d.state.Get() // ikut ganti bahasa
 			kit.PageHead(d.translate("Hadiah"), d.translate("Cari dan lihat hadiah TikTok."))
 		})
 		ui.Row().Style(s.Gap(10), s.Align(s.Center), s.Shrink(0)).Children(func() {
 			ui.TextInput(giftState.search).Placeholder(d.translate("Cari hadiah atau harga")).Style(s.Grow(1), s.Height(38))
-			ui.Dynamic(func() {
-				label := "Termurah"
-				if giftState.desc.Get() {
-					label = "Termahal"
-				}
-				ui.Button("⇅ " + d.translate(label)).OnClick(func() { giftState.desc.Set(!giftState.desc.Peek()) }).Style(s.Height(38))
-			})
+			d.sortMenu()
 			ui.Dynamic(func() {
 				if list := giftState.list.Get(); list != nil {
-					shown := filterGifts(*list, giftState.search.Get(), giftState.filter.Get(), false)
+					shown := filterGifts(*list, giftState.search.Get(), giftState.filter.Get(), 0)
 					ui.Text(strconv.Itoa(len(shown))+" "+d.translate("hadiah")).Style(s.FontSize(12), kit.Muted())
 				}
 			})
@@ -146,7 +150,37 @@ func (d *dashboard) giftsPage() {
 				d.coinChip(i)
 			}
 		})
-		ui.Dynamic(d.giftGrid)
+		// hanya kotak ini yang di-scroll, header tetap di tempat
+		box := ui.ScrollView().Style(kit.Card, s.Grow(1), s.MinHeight(0), s.Padding(10), s.Gap(10), s.Align(s.Stretch))
+		size := box.Size()
+		box.Children(func() {
+			ui.Dynamic(func() { d.giftGrid(size.Get().Width) })
+		})
+	})
+}
+
+// sortMenu: dropdown urutan daftar hadiah.
+func (d *dashboard) sortMenu() {
+	ui.Dynamic(func() {
+		d.state.Get() // ikut ganti bahasa
+		current := giftState.sort.Get()
+		button := ui.Button("⇅ " + d.translate(giftSorts[current])).Style(s.Height(38)).OnClick(func() {
+			giftState.sorting.Set(!giftState.sorting.Peek())
+		})
+		ui.Popover(button, giftState.sorting, func(panel ui.Element) {
+			panel.Style(s.Gap(2), s.Padding(6), s.MinWidth(150), s.Align(s.Stretch))
+			for i, name := range giftSorts {
+				mark := "    "
+				if i == current {
+					mark = "✓ "
+				}
+				ui.Button(mark+d.translate(name)).Style(kit.Ghost, s.Justify(s.Start)).OnClick(func() {
+					giftState.sort.Set(i)
+					giftState.limit.Set(giftPageSize)
+					giftState.sorting.Set(false)
+				})
+			}
+		})
 	})
 }
 
@@ -168,11 +202,11 @@ func (d *dashboard) coinChip(i int) {
 		if r.min > 0 {
 			d.icons.Sized("coin", 14, icons.White)
 		}
-		ui.Text(r.label).Style(s.FontSize(12), s.FontWeight(s.Bold))
+		ui.Text(d.translate(r.label)).Style(s.FontSize(12), s.FontWeight(s.Bold))
 	})
 }
 
-func (d *dashboard) giftGrid() {
+func (d *dashboard) giftGrid(width float32) {
 	list := giftState.list.Get()
 	if giftState.failed.Get() {
 		ui.Text(d.translate("Daftar hadiah gagal dimuat.")).Style(kit.Muted())
@@ -186,11 +220,18 @@ func (d *dashboard) giftGrid() {
 		ui.Text(d.translate("Memuat hadiah...")).Style(kit.Muted())
 		return
 	}
-	shown := filterGifts(*list, giftState.search.Get(), giftState.filter.Get(), giftState.desc.Get())
+	shown := filterGifts(*list, giftState.search.Get(), giftState.filter.Get(), giftState.sort.Get())
 	limit := min(giftState.limit.Get(), len(shown))
-	ui.Row().Style(kit.Card, s.Padding(10), s.Gap(10), s.Wrap(true), s.Shrink(0)).Children(func() {
+	// kartu melebar mengisi baris supaya tidak ada ruang kosong di kanan
+	inner := width - 22 // padding dan garis kotak
+	cols := max(1, int((inner+10)/(giftCardWidth+10)))
+	card := float32(giftCardWidth)
+	if inner > 0 {
+		card = float32(int((inner - float32(10*(cols-1))) / float32(cols)))
+	}
+	ui.Row().Style(s.Gap(10), s.Wrap(true), s.Shrink(0)).Children(func() {
 		for _, g := range shown[:limit] {
-			d.giftCard(g)
+			d.giftCard(g, card)
 		}
 	})
 	if limit < len(shown) {
@@ -200,8 +241,8 @@ func (d *dashboard) giftGrid() {
 	}
 }
 
-func (d *dashboard) giftCard(g gifts.Entry) {
-	ui.Column().Style(s.Width(giftCardWidth), s.Height(giftCardHigh), s.Shrink(0), s.Gap(6), s.Radius(10),
+func (d *dashboard) giftCard(g gifts.Entry, width float32) {
+	ui.Column().Style(s.Width(width), s.Height(giftCardHigh), s.Shrink(0), s.Gap(6), s.Radius(10),
 		s.Align(s.Center), s.Justify(s.Center),
 		kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.BG), s.Hover(s.Background(p.AccentBG))) })).Children(func() {
 		giftart.Remote(g.Name, g.Icon, giftArtSize)

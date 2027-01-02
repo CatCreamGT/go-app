@@ -38,7 +38,7 @@ func Load(sprite []byte) Set {
 	if up, err := ui.ParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>`)); err == nil {
 		set.svgs["chevup"] = up
 	}
-	for id, path := range map[string]string{"copy": "M9 9h11v11H9zM5 15H4V4h11v1", "grip": "M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01", "play": "M7 5l12 7-12 7z", "edit": "M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z", "trash": "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5", "logout": "M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9", "search": "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5", "download": "M12 3v12M7 10l5 5 5-5M4 21h16", "clock": "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2", "next": "M9 5l7 7-7 7"} {
+	for id, path := range map[string]string{"copy": "M9 9h11v11H9zM5 15H4V4h11v1", "grip": "M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01", "play": "M7 5l12 7-12 7z", "edit": "M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z", "trash": "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5", "logout": "M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9", "search": "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5", "download": "M12 3v12M7 10l5 5 5-5M4 21h16", "clock": "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2", "next": "M9 5l7 7-7 7", "check": "M4 12l5 5L20 6"} {
 		if svg, err := ui.ParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="` + path + `"/></svg>`)); err == nil {
 			set.svgs[id] = svg
 		}

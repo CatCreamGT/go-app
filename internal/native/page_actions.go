@@ -25,6 +25,10 @@ type actionsPage struct {
 	name, file, text             *ui.Signal[string]
 	sound, speak                 *ui.Signal[bool]
 	kind, gift, keyword, simGift *ui.Signal[string]
+	simQuery, giftQuery          *ui.Signal[string]
+	simOpen, giftOpen, kindOpen  *ui.Signal[bool]
+	whoOpen                      *ui.Signal[bool]
+	specific                     *ui.Signal[bool]
 	diamonds, likes, cooldown    *ui.Signal[string]
 	diamondsSim                  *ui.Signal[string]
 	picked                       map[string]*ui.Signal[bool]
@@ -37,7 +41,8 @@ func newActionsPage() *actionsPage {
 	text := func(v string) *ui.Signal[string] { return ui.NewSignal(v) }
 	return &actionsPage{editAction: ui.NewSignal(false), editEvent: ui.NewSignal(false),
 		name: text(""), file: text(""), text: text(""), sound: ui.NewSignal(false), speak: ui.NewSignal(true),
-		kind: text("gift"), gift: text(""), keyword: text(""), simGift: text("Rose"),
+		kind: text("gift"), gift: text(""), keyword: text(""), simGift: text("Rose"), simQuery: text(""), giftQuery: text(""),
+		simOpen: ui.NewSignal(false), giftOpen: ui.NewSignal(false), kindOpen: ui.NewSignal(false), whoOpen: ui.NewSignal(false), specific: ui.NewSignal(false),
 		diamonds: text("0"), likes: text("100"), cooldown: text("5"), diamondsSim: text("1"), picked: map[string]*ui.Signal[bool]{},
 		voice: text(""), who: text(""), users: text(""), maxDiamonds: text("0"), userCooldown: text("0"), picking: ui.NewSignal(false)}
 }
@@ -77,8 +82,12 @@ func (d *dashboard) openEvent(t actions.Trigger) {
 	f.eventID = t.ID
 	f.kind.Set(t.Type)
 	f.gift.Set(t.Gift)
+	f.specific.Set(t.Gift != "")
+	f.kindOpen.Set(false)
+	f.whoOpen.Set(false)
+	f.giftOpen.Set(false)
 	f.keyword.Set(t.Keyword)
-	f.diamonds.Set(strconv.Itoa(t.MinDiamonds))
+	f.diamonds.Set(strconv.Itoa(max(t.MinDiamonds, 1)))
 	f.likes.Set(strconv.Itoa(t.Likes))
 	f.cooldown.Set(strconv.Itoa(t.Cooldown))
 	f.userCooldown.Set(strconv.Itoa(t.UserCooldown))
@@ -108,6 +117,14 @@ func (d *dashboard) formEvent() actions.Trigger {
 	t := actions.Trigger{ID: f.eventID, Type: f.kind.Peek(), Gift: strings.TrimSpace(f.gift.Peek()), Keyword: strings.TrimSpace(f.keyword.Peek()),
 		MinDiamonds: number(f.diamonds), Likes: number(f.likes), Cooldown: number(f.cooldown)}
 	t.MaxDiamonds, t.UserCooldown, t.Users = number(f.maxDiamonds), number(f.userCooldown), f.users.Peek()
+	// hanya isian dari tab yang dipilih yang disimpan
+	if t.Type == "gift" {
+		if f.specific.Peek() {
+			t.MinDiamonds, t.MaxDiamonds = 0, 0
+		} else {
+			t.Gift = ""
+		}
+	}
 	for _, w := range whoList {
 		if d.translate(w[1]) == f.who.Peek() {
 			t.Who = w[0]
@@ -162,7 +179,7 @@ func (d *dashboard) storeEvent() {
 		return
 	}
 	if t.Type == "gift" && t.Gift == "" && t.MinDiamonds <= 0 {
-		d.fail("Isi nama gift atau minimal diamond")
+		d.fail("Pilih gift atau isi minimal koin")
 		return
 	}
 	if t.ID == "" {
@@ -266,14 +283,22 @@ func (d *dashboard) simulatorCard() {
 	f := d.actions
 	d.section("live", "Simulator event", "Coba actions tanpa menunggu event asli", "", "", nil, func() {
 		ui.Row().Style(s.Gap(8), s.Wrap(true), s.Shrink(0)).Children(func() {
-			send := func(label string, event map[string]any) {
-				kit.Button(d.translate(label), false, d.gated(func() { d.simulate(event) }))
+			button := func(icon, name string, click func()) {
+				b := kit.Button("", false, d.gated(click)).Label(d.translate(name))
+				b.Style(s.Gap(8), s.Align(s.Center))
+				b.Children(func() {
+					d.icons.Sized(icon, 16, icons.Text)
+					ui.Text(d.translate(name))
+				})
 			}
-			send("Simulasikan follow", map[string]any{"type": "follow"})
-			send("Simulasikan share", map[string]any{"type": "share"})
-			send("Simulasikan join", map[string]any{"type": "join"})
-			send("Simulasikan 10 likes", map[string]any{"type": "like", "count": 10})
-			kit.Button(d.translate("Simulasikan komentar"), false, d.gated(func() {
+			send := func(icon, name string, event map[string]any) {
+				button(icon, name, func() { d.simulate(event) })
+			}
+			send("users", "Simulasikan follow", map[string]any{"type": "follow"})
+			send("link", "Simulasikan share", map[string]any{"type": "share"})
+			send("next", "Simulasikan join", map[string]any{"type": "join"})
+			send("heart", "Simulasikan 10 likes", map[string]any{"type": "like", "count": 10})
+			button("chat", "Simulasikan komentar", func() {
 				message := "halo"
 				for _, t := range d.profile().Events {
 					if t.Type == "chat" && t.Keyword != "" {
@@ -282,16 +307,15 @@ func (d *dashboard) simulatorCard() {
 					}
 				}
 				d.simulate(map[string]any{"type": "chat", "message": message})
-			}))
-		})
-		d.giftSelect(func(name string, coins int) {
-			f.simGift.Set(name)
-			f.diamondsSim.Set(strconv.Itoa(coins))
+			})
 		})
 		ui.Row().Style(s.Gap(8), s.Align(s.Center), s.Shrink(0)).Children(func() {
-			ui.Dynamic(func() { giftart.Show(f.simGift.Get(), 36) })
-			field(f.simGift, "Gift").Style(s.Grow(1))
-			field(f.diamondsSim, "Diamond").Style(s.Width(100))
+			ui.Column().Style(s.Grow(1), s.Width(0), s.Align(s.Stretch)).Children(func() {
+				d.giftPicker(f.simGift, f.simQuery, f.simOpen, func(g gifts.Entry) {
+					f.simGift.Set(g.Name)
+					f.diamondsSim.Set(strconv.Itoa(g.Coins))
+				})
+			})
 			kit.Button(d.translate("Simulasikan gift"), true, d.gated(func() {
 				d.simulate(map[string]any{"type": "gift", "giftName": f.simGift.Peek(), "diamonds": max(number(f.diamondsSim), 1), "count": 1, "isFinal": true})
 			}))
@@ -315,8 +339,23 @@ func (d *dashboard) modal(open *ui.Signal[bool], title string, body func()) {
 
 func (d *dashboard) formButtons(test, save func()) {
 	ui.Row().Style(s.Gap(8), s.Justify(s.End), s.Shrink(0), s.Margin(8, 0, 0, 0)).Children(func() {
-		kit.Button(d.translate("Tes"), false, d.gated(test))
-		kit.Button(d.translate("Simpan"), true, d.gated(save))
+		for _, item := range []struct {
+			icon, name string
+			primary    bool
+			click      func()
+		}{{"play", "Tes", false, test}, {"check", "Simpan", true, save}} {
+			text := d.translate(item.name)
+			b := kit.Button("", item.primary, d.gated(item.click)).Label(text)
+			b.Style(s.Gap(8), s.Align(s.Center))
+			b.Children(func() {
+				color := icons.Text
+				if item.primary {
+					color = icons.White
+				}
+				d.icons.Sized(item.icon, 16, color)
+				ui.Text(text)
+			})
+		}
 	})
 }
 
@@ -351,76 +390,6 @@ func (d *dashboard) actionForm() {
 	d.formButtons(func() { d.testActions(d.formAction()) }, d.storeAction)
 }
 
-func (d *dashboard) eventForm() {
-	f := d.actions
-	ui.ScrollView().Style(s.MaxHeight(420), s.Gap(8), s.Align(s.Stretch)).Children(func() {
-		label(d.translate("Siapa yang memicu event"))
-		who := []string{}
-		for _, w := range whoList {
-			who = append(who, d.translate(w[1]))
-		}
-		ui.Select(f.who, who).Label(d.translate("Siapa yang memicu event"))
-		ui.Dynamic(func() {
-			if f.who.Get() == d.translate("Pengguna tertentu") {
-				field(f.users, "budi, ani")
-			}
-		})
-		label(d.translate("Pemicu"))
-		ui.Dynamic(func() {
-			ui.Row().Style(s.Gap(8), s.Wrap(true), s.Shrink(0)).Children(func() {
-				for _, k := range []struct{ id, name string }{{"gift", "Gift"}, {"follow", "Follow"}, {"share", "Share"}, {"join", "Join"}, {"like", "Like"}, {"chat", "Komentar"}} {
-					chip(d.translate(k.name), func() bool { return f.kind.Get() == k.id }, func() { f.kind.Set(k.id) })
-				}
-			})
-		})
-		ui.Dynamic(func() {
-			ui.Column().Style(s.Gap(6), s.Align(s.Stretch), s.Shrink(0)).Children(func() {
-				switch f.kind.Get() {
-				case "gift":
-					label(d.translate("Nama gift"))
-					ui.Row().Style(s.Gap(8), s.Align(s.Center), s.Shrink(0)).Children(func() {
-						ui.Dynamic(func() { giftart.Show(f.gift.Get(), 36) })
-						field(f.gift, "Lion").Style(s.Grow(1))
-					})
-					d.giftSelect(func(name string, _ int) { f.gift.Set(name) })
-					label(d.translate("Atau rentang diamond: dari, sampai (0 = tanpa batas)"))
-					ui.Row().Style(s.Gap(8), s.Shrink(0)).Children(func() {
-						field(f.diamonds, "1").Style(s.Grow(1), s.Width(0))
-						field(f.maxDiamonds, "0").Style(s.Grow(1), s.Width(0))
-					})
-				case "like":
-					label(d.translate("Setiap sekian like"))
-					field(f.likes, "100")
-				case "chat":
-					label(d.translate("Kata atau command (kosong = semua komentar)"))
-					field(f.keyword, "!boss")
-				}
-			})
-		})
-		ui.Row().Style(s.Gap(8), s.Shrink(0)).Children(func() {
-			ui.Column().Style(s.Grow(1), s.Width(0), s.Gap(4), s.Align(s.Stretch)).Children(func() {
-				label(d.translate("Jeda untuk semua (detik)"))
-				field(f.cooldown, "5")
-			})
-			ui.Column().Style(s.Grow(1), s.Width(0), s.Gap(4), s.Align(s.Stretch)).Children(func() {
-				label(d.translate("Jeda per orang (detik)"))
-				field(f.userCooldown, "0")
-			})
-		})
-		label(d.translate("Jalankan actions"))
-		list := d.profile().Actions
-		if len(list) == 0 {
-			d.empty("Belum ada actions. Buat satu untuk mulai.")
-		}
-		for _, a := range list {
-			if on := f.picked[a.ID]; on != nil {
-				toggleRow(on, a.Name, "")
-			}
-		}
-	})
-	d.formButtons(func() { d.testEvent(d.formEvent()) }, d.storeEvent)
-}
-
 func count(used, limit int) string { return strconv.Itoa(used) + "/" + strconv.Itoa(limit) }
 
 func (d *dashboard) soonCard(icon, title, hint string) {
@@ -437,20 +406,6 @@ func (d *dashboard) eventSwitch(t actions.Trigger) {
 		if i := slices.IndexFunc(next.Events, func(x actions.Trigger) bool { return x.ID == t.ID }); i >= 0 {
 			next.Events[i].Disabled = !on.Peek()
 			d.saveProfile(next, nil)
-		}
-	})
-}
-
-func (d *dashboard) giftSelect(pick func(name string, coins int)) {
-	first := d.translate("Pilih dari daftar gift")
-	labels := []string{first}
-	for _, g := range gifts.Known {
-		labels = append(labels, g.Name+" ("+strconv.Itoa(g.Coins)+" coin)")
-	}
-	chosen := ui.NewSignal(first)
-	ui.Select(chosen, labels).Label(first).OnChange(func() {
-		if i := slices.Index(labels, chosen.Peek()); i > 0 {
-			pick(gifts.Known[i-1].Name, gifts.Known[i-1].Coins)
 		}
 	})
 }
