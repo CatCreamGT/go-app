@@ -260,7 +260,7 @@ func (d *dashboard) whoPicker() {
 
 func (d *dashboard) eventForm() {
 	f := d.actions
-	ui.ScrollView().Style(s.MaxHeight(420), s.Gap(10), s.Align(s.Stretch)).Children(func() {
+	ui.ScrollView().Style(s.MaxHeight(420), s.Gap(10), s.Align(s.Stretch), s.Margin(0, -20, 0, 0), s.Padding(0, 20, 0, 0)).Children(func() {
 		label(d.translate("Siapa yang memicu event"))
 		d.whoPicker()
 		ui.Dynamic(func() {
@@ -282,6 +282,19 @@ func (d *dashboard) eventForm() {
 					label(d.translate("Kata atau command (kosong = semua komentar)"))
 					field(f.keyword, "!boss")
 				}
+			})
+		})
+		ui.Dynamic(func() {
+			if f.kind.Get() != "gift" {
+				return
+			}
+			ui.Row().Style(s.Gap(10), s.Padding(10, 12), s.Radius(10), s.BorderWidth(1), s.Align(s.Center), s.Shrink(0),
+				kit.Paint(func(p kit.Palette) s.Attr { return s.BorderColor(p.Line) })).Children(func() {
+				ui.Column().Style(s.Grow(1), s.Width(0), s.Gap(2)).Children(func() {
+					ui.Text(d.translate("Tunggu combo selesai")).Style(s.FontSize(13), s.FontWeight(s.Bold))
+					ui.Text(d.translate("Aktif: bereaksi sekali. Mati: setiap gift masuk.")).Style(s.FontSize(11), kit.Muted())
+				})
+				ui.Switch(f.waitCombo, "")
 			})
 		})
 		ui.Row().Style(s.Gap(8), s.Shrink(0)).Children(func() {

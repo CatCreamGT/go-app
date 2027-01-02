@@ -34,6 +34,7 @@ type actionsPage struct {
 	picked                       map[string]*ui.Signal[bool]
 	voice, who, users            *ui.Signal[string]
 	maxDiamonds, userCooldown    *ui.Signal[string]
+	waitCombo                    *ui.Signal[bool]
 	picking                      *ui.Signal[bool]
 }
 
@@ -44,7 +45,7 @@ func newActionsPage() *actionsPage {
 		kind: text("gift"), gift: text(""), keyword: text(""), simGift: text("Rose"), simQuery: text(""), giftQuery: text(""),
 		simOpen: ui.NewSignal(false), giftOpen: ui.NewSignal(false), kindOpen: ui.NewSignal(false), whoOpen: ui.NewSignal(false), specific: ui.NewSignal(false),
 		diamonds: text("0"), likes: text("100"), cooldown: text("5"), diamondsSim: text("1"), picked: map[string]*ui.Signal[bool]{},
-		voice: text(""), who: text(""), users: text(""), maxDiamonds: text("0"), userCooldown: text("0"), picking: ui.NewSignal(false)}
+		voice: text(""), who: text(""), users: text(""), maxDiamonds: text("0"), userCooldown: text("0"), picking: ui.NewSignal(false), waitCombo: ui.NewSignal(true)}
 }
 
 func (d *dashboard) profile() actions.Profile {
@@ -93,6 +94,7 @@ func (d *dashboard) openEvent(t actions.Trigger) {
 	f.userCooldown.Set(strconv.Itoa(t.UserCooldown))
 	f.maxDiamonds.Set(strconv.Itoa(t.MaxDiamonds))
 	f.users.Set(t.Users)
+	f.waitCombo.Set(t.WaitCombo || t.ID == "")
 	f.kind.Set(t.Type)
 	for _, w := range whoList {
 		if w[0] == t.Who {
@@ -117,6 +119,7 @@ func (d *dashboard) formEvent() actions.Trigger {
 	t := actions.Trigger{ID: f.eventID, Type: f.kind.Peek(), Gift: strings.TrimSpace(f.gift.Peek()), Keyword: strings.TrimSpace(f.keyword.Peek()),
 		MinDiamonds: number(f.diamonds), Likes: number(f.likes), Cooldown: number(f.cooldown)}
 	t.MaxDiamonds, t.UserCooldown, t.Users = number(f.maxDiamonds), number(f.userCooldown), f.users.Peek()
+	t.WaitCombo = t.Type == "gift" && f.waitCombo.Peek()
 	// hanya isian dari tab yang dipilih yang disimpan
 	if t.Type == "gift" {
 		if f.specific.Peek() {
@@ -139,20 +142,33 @@ func (d *dashboard) formEvent() actions.Trigger {
 }
 
 func (d *dashboard) testActions(list ...actions.Action) {
-	gift := d.actions.gift.Peek()
+	for _, a := range list {
+		d.testWithGift(a, d.linkedGift(a.ID))
+	}
+}
+
+// linkedGift mencari gift dari event pertama yang menjalankan action ini.
+func (d *dashboard) linkedGift(actionID string) string {
+	for _, t := range d.profile().Events {
+		if t.Type == "gift" && t.Gift != "" && slices.Contains(t.Actions, actionID) {
+			return t.Gift
+		}
+	}
+	return ""
+}
+
+func (d *dashboard) testWithGift(a actions.Action, gift string) {
 	if gift == "" {
 		gift = d.actions.simGift.Peek()
 	}
-	for _, a := range list {
-		d.enqueue(actionJob{a, "Penonton", gift})
-	}
+	d.enqueue(actionJob{a, "Penonton", gift})
 }
 
 func (d *dashboard) testEvent(t actions.Trigger) {
 	p := d.profile()
 	for _, id := range t.Actions {
 		if a, ok := p.Find(id); ok {
-			d.testActions(a)
+			d.testWithGift(a, t.Gift)
 		}
 	}
 }

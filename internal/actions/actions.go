@@ -38,6 +38,7 @@ type Trigger struct {
 	MaxDiamonds  int      `json:"maxDiamonds"`
 	UserCooldown int      `json:"userCooldown"`
 	Actions      []string `json:"actions"`
+	WaitCombo    bool     `json:"waitCombo"`
 }
 
 type Profile struct {
@@ -182,6 +183,10 @@ func (g *Engine) Match(p Profile, e Event, now time.Time) []Action {
 				continue
 			}
 			switch t.Type {
+			case "gift":
+				if t.WaitCombo && !e.Final && !e.Sim {
+					continue
+				}
 			case "like":
 				total := g.likes[t.ID] + max(e.Count, 1)
 				every := max(t.Likes, 1)
