@@ -27,6 +27,8 @@ func (s *server) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/license/session", s.login)
 	mux.HandleFunc("POST /api/license/logout", s.logout)
 	mux.HandleFunc("POST /api/license/redeem", s.redeem)
+	mux.HandleFunc("GET /api/license/devices", s.devices)
+	mux.HandleFunc("POST /api/license/devices", s.editDevice)
 }
 
 func (s *server) state(w http.ResponseWriter, _ *http.Request) {

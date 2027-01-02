@@ -23,6 +23,10 @@ type dashboard struct {
 	name          *ui.Signal[string]
 	notes         *ui.Signal[[]Note]
 	bellOpen      *ui.Signal[bool]
+	devices       *ui.Signal[*deviceList]
+	deviceName    *ui.Signal[string]
+	editing       *ui.Signal[string]
+	devicesBusy   bool
 	form          settingsForm
 	game          *ui.Signal[*gameForm]
 	news          *ui.Signal[[]News]
@@ -86,6 +90,9 @@ func Dashboard(base string, assets Assets, external func(path string), hooks *Ho
 		name:          ui.NewSignal(""),
 		notes:         ui.NewSignalFunc([]Note(nil), nil),
 		bellOpen:      ui.NewSignal(false),
+		devices:       ui.NewSignal[*deviceList](nil),
+		deviceName:    ui.NewSignal(""),
+		editing:       ui.NewSignal(""),
 		splash:        ui.NewSignal(true),
 		form:          newSettingsForm(),
 		game:          ui.NewSignal[*gameForm](nil),
@@ -159,6 +166,9 @@ func Dashboard(base string, assets Assets, external func(path string), hooks *Ho
 
 func (d *dashboard) pages() {
 	ui.Dynamic(func() {
+		if d.current.Peek() != "Perangkat" {
+			d.devicesBusy = false
+		}
 		switch d.current.Get() {
 		case "Hadiah":
 			d.giftsPage()
@@ -183,7 +193,10 @@ func (d *dashboard) pages() {
 		case "Aksi & Event":
 			d.actionsView()
 			return
-		case "App", "Perangkat", "Undangan", "Alert":
+		case "Perangkat":
+			d.devicesPage()
+			return
+		case "App", "Undangan", "Alert":
 			d.soon(d.current.Get())
 			return
 		case "Paketku":

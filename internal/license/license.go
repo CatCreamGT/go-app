@@ -17,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -282,6 +283,14 @@ func (s *Store) sync() error {
 	if err := s.save(); err != nil {
 		return err
 	}
+	// Jenis perangkat untuk ikon di halaman Perangkat. Dijalankan setelah
+	// pendaftaran, dan gagalnya tidak mengganggu login.
+	defer func() {
+		body := map[string]string{"p_id": s.device, "p_platform": runtime.GOOS}
+		if err := s.call("/rest/v1/rpc/set_device_platform", body, nil); err != nil {
+			log.Println("lisensi: gagal menyimpan jenis perangkat:", err)
+		}
+	}()
 	// Gagal membaca langganan tidak membatalkan login; cache lama tetap dipakai.
 	var sg signed
 	if err := s.call("/functions/v1/license", map[string]string{"deviceId": s.device, "deviceName": deviceName()}, &sg); err != nil {
