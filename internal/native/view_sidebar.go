@@ -141,6 +141,10 @@ func (d *dashboard) sidebar() {
 				d.web("zap", locales.Actions(), "Aksi & Event")
 				d.web("bell", "Alert", "Alert")
 				if !narrow {
+					ui.Text("Visual").Style(s.FontSize(12), s.Padding(10, 14, 4, 14), kit.Muted())
+				}
+				d.web("gift", d.translate("Hadiah"), "Hadiah")
+				if !narrow {
 					ui.Text("Audio").Style(s.FontSize(12), s.Padding(10, 14, 4, 14), kit.Muted())
 				}
 				d.item(navItem{icon: "tts", label: "Text To Speech", page: "Suara & Tes"}, d.gated(d.openTools))

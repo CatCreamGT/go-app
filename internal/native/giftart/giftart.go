@@ -10,6 +10,7 @@ import (
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/netimage"
 )
 
 var cache sync.Map
@@ -38,4 +39,15 @@ func Show(name string, size float32) {
 	ui.Column().Style(s.Width(size), s.Height(size), s.Radius(size/2), s.Shrink(0), s.Align(s.Center), s.Justify(s.Center), kit.GradientFill()).Children(func() {
 		icons.Set{}.Sized("gift", size*0.6, icons.White)
 	})
+}
+
+// Remote menampilkan gambar tersimpan. Kalau belum ada, gambar ditampilkan
+// dari url sambil disimpan ke perangkat di belakang.
+func Remote(name, url string, size float32) {
+	if b := bitmap(name); b != nil {
+		ui.Image(b).Fit(ui.Contain).Style(s.Width(size), s.Height(size), s.Shrink(0))
+		return
+	}
+	gifts.Save(name, url)
+	netimage.Image(url).Style(s.Width(size), s.Height(size), s.Shrink(0))
 }

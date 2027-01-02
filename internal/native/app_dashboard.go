@@ -159,6 +159,9 @@ func Dashboard(base string, assets Assets, external func(path string), hooks *Ho
 func (d *dashboard) pages() {
 	ui.Dynamic(func() {
 		switch d.current.Get() {
+		case "Hadiah":
+			d.giftsPage()
+			return
 		case "Suara & Tes":
 			d.toolsPage()
 			return

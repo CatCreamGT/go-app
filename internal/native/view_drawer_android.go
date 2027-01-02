@@ -103,6 +103,8 @@ func (d *dashboard) drawerMenu() {
 	})
 	d.web("zap", locales.Actions(), "Aksi & Event")
 	d.web("bell", "Alert", "Alert")
+	section("Visual")
+	d.web("gift", d.translate("Hadiah"), "Hadiah")
 	section("Audio")
 	d.item(navItem{icon: "tts", label: "Text To Speech", page: "Suara & Tes"}, d.gated(d.openTools))
 }
