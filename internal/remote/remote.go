@@ -1,3 +1,4 @@
+// Location: internal/remote/remote.go
 package remote
 
 import (
@@ -33,6 +34,7 @@ type Config struct {
 	URL       string
 	PublicKey string
 	Token     func() string
+	CacheDir  string // kosong = folder data user
 }
 
 type entry struct {
@@ -41,6 +43,7 @@ type entry struct {
 	SHA256   string          `json:"sha256"`
 	Size     int             `json:"size"`
 	Manifest json.RawMessage `json:"manifest"`
+	Files    []fileEntry     `json:"files"`
 }
 
 // Store adalah fs.FS: "games/..." dari RAM, sisanya dari file bawaan app.
@@ -110,6 +113,12 @@ func (s *Store) ensure(name string) error {
 	if s.loaded[e.ID] {
 		return nil
 	}
+	err := s.perFile(e)
+	if err == nil {
+		return nil
+	}
+	// Jalur zip tetap dipakai kalau jalur per file bermasalah.
+	log.Println("remote: per-file download failed, using zip:", e.ID, err)
 	return s.game(e)
 }
 
@@ -243,4 +252,18 @@ func (s *Store) get(route, token string, limit int64) ([]byte, error) {
 		return nil, fmt.Errorf("%s: file terlalu besar", route)
 	}
 	return body, nil
+}
+
+// fetch mengunduh link bertanda tangan. URL tidak ikut di pesan error
+// supaya tanda tangannya tidak masuk log.
+func (s *Store) fetch(link string, size int) ([]byte, error) {
+	res, err := s.client.Get(link)
+	if err != nil {
+		return nil, errors.New("penyimpanan game tidak bisa dihubungi")
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("unduhan gagal: HTTP %d", res.StatusCode)
+	}
+	return io.ReadAll(io.LimitReader(res.Body, int64(size)+1))
 }
