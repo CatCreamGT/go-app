@@ -195,5 +195,7 @@
   "ttsMaxLength": "Panjang maksimum",
   "ttsSave": "Simpan",
   "ttsTestVoice": "Tes suara",
-  "offlineNotice": "Daftar game gagal dimuat. Periksa koneksi internet."
+  "offlineNotice": "Daftar game gagal dimuat. Periksa koneksi internet.",
+  "deviceFull": "Perangkat penuh",
+  "deviceFullHint": "Maks. 2 perangkat"
 }

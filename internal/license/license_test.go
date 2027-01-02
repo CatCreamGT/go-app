@@ -17,6 +17,7 @@ func TestSession(t *testing.T) {
 	pub, priv, _ := ed25519.GenerateKey(nil)
 	der, _ := x509.MarshalPKIXPublicKey(pub)
 	forged, rejected := false, false
+	device, full := "", false
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/auth/v1/token" {
 			if rejected {
@@ -26,8 +27,13 @@ func TestSession(t *testing.T) {
 			w.Write([]byte(`{"refresh_token":"r2","access_token":"a","user":{"email":"a@b.c"}}`))
 			return
 		}
+		var body struct{ DeviceID string }
+		json.NewDecoder(r.Body).Decode(&body)
+		if device != "" {
+			body.DeviceID = device
+		}
 		now := time.Now().UnixMilli()
-		data, _ := json.Marshal(claims{Email: "a@b.c", Plan: "monthly", ExpiresAt: now + 100000, IssuedAt: now})
+		data, _ := json.Marshal(claims{Email: "a@b.c", Plan: "monthly", ExpiresAt: now + 100000, IssuedAt: now, Device: body.DeviceID, DeviceFull: full})
 		sig := ed25519.Sign(priv, data)
 		if forged {
 			sig[0] ^= 1
@@ -50,6 +56,15 @@ func TestSession(t *testing.T) {
 	if v := NewStore(cfg).View(); !v.Active || !v.SignedIn {
 		t.Fatal("status harus terbaca dari cache", v)
 	}
+	full = true
+	if err := s.Refresh(); err != nil || !s.View().DeviceFull {
+		t.Fatal("status penuh harus terbaca", err)
+	}
+	full, device = false, "perangkat-lain"
+	if err := s.Refresh(); err != nil || !s.View().DeviceFull {
+		t.Fatal("lisensi perangkat lain harus diabaikan", err)
+	}
+	device = ""
 	rejected = true
 	if s.Refresh() == nil || s.View().SignedIn || s.View().Active {
 		t.Fatal("sesi ditolak harus keluar")

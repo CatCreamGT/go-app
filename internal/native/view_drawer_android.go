@@ -57,7 +57,7 @@ func (d *dashboard) drawerProfile() {
 		if !open {
 			return
 		}
-		label, hint := planSummary(license.Active, license.ExpiresAt)
+		label, hint := planSummary(license.Active, license.ExpiresAt, license.DeviceFull)
 		sub := ui.Button("").Label(label).OnClick(func() {
 			d.drawer.Set(false)
 			d.subscribe()

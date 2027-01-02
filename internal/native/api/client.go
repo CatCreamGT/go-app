@@ -76,6 +76,7 @@ type State struct {
 		SignedIn, Active bool
 		Email, Plan      string
 		ExpiresAt        int64
+		DeviceFull       bool
 	}
 	Settings struct {
 		Reader  chattts.Config

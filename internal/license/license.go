@@ -39,6 +39,8 @@ type View struct {
 	Active    bool   `json:"active"`
 	Plan      string `json:"plan"`
 	ExpiresAt int64  `json:"expiresAt"`
+	// DeviceFull: akun sudah mencapai batas perangkat.
+	DeviceFull bool `json:"deviceFull"`
 }
 
 type Config struct {
@@ -54,13 +56,16 @@ type signed struct {
 }
 
 type claims struct {
-	Email     string `json:"email"`
-	Plan      string `json:"plan"`
-	ExpiresAt int64  `json:"expiresAt"`
-	IssuedAt  int64  `json:"issuedAt"`
+	Email      string `json:"email"`
+	Plan       string `json:"plan"`
+	ExpiresAt  int64  `json:"expiresAt"`
+	IssuedAt   int64  `json:"issuedAt"`
+	Device     string `json:"device"`
+	DeviceFull bool   `json:"deviceFull"`
 }
 
 type Store struct {
+	device string // ID perangkat ini, tetap walau logout
 	first  chan struct{}
 	cfg    Config
 	key    ed25519.PublicKey
@@ -90,6 +95,7 @@ func NewStore(cfg Config) *Store {
 			s.key, _ = k.(ed25519.PublicKey)
 		}
 	}
+	s.device = deviceID(cfg.File + ".device")
 	if raw, err := os.ReadFile(cfg.File); err == nil {
 		if plain, err := secret.Unprotect(raw); err == nil {
 			s.token = string(plain)
@@ -137,7 +143,7 @@ func (s *Store) View() View {
 	// Toleransi 1 hari untuk jam komputer yang kurang pas.
 	active := s.c.ExpiresAt > now && now > s.c.IssuedAt-day.Milliseconds() &&
 		now-s.c.IssuedAt < offlineLimit.Milliseconds()
-	return View{SignedIn: s.token != "", Email: s.c.Email, Active: active, Plan: s.c.Plan, ExpiresAt: s.c.ExpiresAt}
+	return View{SignedIn: s.token != "", Email: s.c.Email, Active: active, Plan: s.c.Plan, ExpiresAt: s.c.ExpiresAt, DeviceFull: s.c.DeviceFull}
 }
 
 // apply hanya menerima status bertanda tangan server, jadi cache tidak bisa dipalsukan.
@@ -150,6 +156,10 @@ func (s *Store) apply(sg signed) error {
 	var c claims
 	if err := json.Unmarshal(data, &c); err != nil {
 		return err
+	}
+	// Status milik perangkat lain (cache yang disalin) ditolak.
+	if c.Device != s.device {
+		return errors.New("Lisensi bukan untuk perangkat ini")
 	}
 	s.mu.Lock()
 	s.c = c
@@ -274,7 +284,7 @@ func (s *Store) sync() error {
 	}
 	// Gagal membaca langganan tidak membatalkan login; cache lama tetap dipakai.
 	var sg signed
-	if err := s.call("/functions/v1/license", struct{}{}, &sg); err != nil {
+	if err := s.call("/functions/v1/license", map[string]string{"deviceId": s.device, "deviceName": deviceName()}, &sg); err != nil {
 		log.Println("lisensi: gagal membaca langganan:", err)
 	} else if err := s.apply(sg); err != nil {
 		log.Println("lisensi:", err)

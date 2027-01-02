@@ -47,7 +47,7 @@ func (d *dashboard) account() {
 				ui.Text(license.Email).Style(s.FontSize(12), kit.Muted())
 			})
 		})
-		label, hint := planSummary(license.Active, license.ExpiresAt)
+		label, hint := planSummary(license.Active, license.ExpiresAt, license.DeviceFull)
 		sub := ui.Button("").Label(label).OnClick(func() {
 			open.Set(false)
 			d.subscribe()
@@ -74,7 +74,10 @@ func (d *dashboard) account() {
 
 // planSummary: teks tombol paket di menu akun desktop dan drawer Android.
 // Nilainya diberikan pemanggil, supaya signal tidak dibaca di sini.
-func planSummary(active bool, expiresAt int64) (label, hint string) {
+func planSummary(active bool, expiresAt int64, deviceFull bool) (label, hint string) {
+	if deviceFull {
+		return locales.Catalog.Say("deviceFull", nil), locales.Catalog.Say("deviceFullHint", nil)
+	}
 	if days := daysUntil(expiresAt); active && days > 0 {
 		return locales.SubscriptionActive(), locales.DaysLeft(fmt.Sprint(days))
 	}
