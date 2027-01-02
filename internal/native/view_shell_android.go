@@ -31,7 +31,7 @@ func (d *dashboard) shell() {
 // mobileHeader: menu, judul, status, tema, dan bahasa.
 func (d *dashboard) mobileHeader() {
 	ui.Row().Style(s.Height(56), s.Shrink(0), s.Align(s.Center), s.Gap(8), s.Padding(0, 12)).Children(func() {
-		ui.Button("☰").Label("Menu").OnClick(func() { d.drawer.Set(true) }).Style(kit.Ghost, s.FontSize(22), s.Padding(8))
+		d.glyphButton("menu", 22).Label("Menu").OnClick(func() { d.drawer.Set(true) }).Style(kit.Ghost, s.FontSize(22), s.Padding(8))
 		ui.Row().Style(s.Grow(1), s.Align(s.Center), s.Gap(1)).Children(func() {
 			ui.Image(d.logo).Fit(ui.Contain).Style(s.Width(28), s.Height(28))
 			ui.Text("oLive").Style(kit.Title)

@@ -164,7 +164,7 @@ func (d *dashboard) voicePicker() {
 				icons.Flag(lang)
 			}
 			ui.Text(name).Style(s.Grow(1))
-			ui.Text("▾")
+			d.icons.Sized("chev", 14)
 		})
 		if !d.tools.picking.Get() {
 			return
@@ -204,7 +204,7 @@ func (d *dashboard) toolsPage() {
 				}))
 			ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
 				ui.Text(name).Style(kit.Title, s.Grow(1))
-				ui.Button("✕").Label(locales.Close()).OnClick(func() { open.Set(false) }).Style(kit.Ghost, s.Padding(4, 10))
+				d.glyphButton("close", 16).Label(locales.Close()).OnClick(func() { open.Set(false) }).Style(kit.Ghost, s.Padding(4, 10))
 			})
 			body()
 		})
@@ -214,7 +214,7 @@ func (d *dashboard) toolsPage() {
 			d.badge(icon, 40, kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.AccentBG), s.TextColor(p.Accent)) }))
 			ui.Text(name).Style(kit.Title)
 			ui.Text(text).Style(s.FontSize(13), kit.Muted())
-			ui.Button(action + " →").OnClick(d.gated(func() { open.Set(true) }))
+			d.iconed(ui.Button(""), "arrowright", action).OnClick(d.gated(func() { open.Set(true) }))
 		})
 	}
 	d.gamePage(func() {
@@ -229,12 +229,12 @@ func (d *dashboard) toolsPage() {
 			field(d.tools.user, locales.ViewerName())
 			ui.Row().Style(s.Gap(8)).Children(func() {
 				field(d.tools.message, locales.ChatMessage()).OnSubmit(d.gated(d.sendChat)).Style(s.Grow(1))
-				ui.Button(locales.SendChat()).OnClick(d.gated(d.sendChat))
+				d.iconed(ui.Button(""), "send", locales.SendChat()).OnClick(d.gated(d.sendChat))
 			})
 			ui.Row().Style(s.Gap(8)).Children(func() {
 				field(d.tools.gift, "Gift").Style(s.Grow(1))
 				field(d.tools.amount, "Diamond").Style(s.Width(100))
-				ui.Button(locales.SendGift()).OnClick(d.gated(func() {
+				d.iconed(ui.Button(""), "gift", locales.SendGift()).OnClick(d.gated(func() {
 					diamonds, err := strconv.Atoi(d.tools.amount.Peek())
 					if err != nil || diamonds < 1 {
 						diamonds = 1
@@ -256,7 +256,7 @@ func (d *dashboard) toolsPage() {
 			ui.Text("Volume " + strconv.Itoa(int(d.tools.volume.Get())))
 		})
 		ui.Slider(d.tools.volume, 0, 100)
-		ui.Button(locales.Try()).OnClick(d.gated(func() {
+		d.iconed(ui.Button(""), "play", locales.Try()).OnClick(d.gated(func() {
 			preset := d.tools.voice.Peek()
 			if preset == "" {
 				preset = map[string]string{"id": "ardi", "en": "guy"}[d.voiceLang()]
@@ -268,7 +268,7 @@ func (d *dashboard) toolsPage() {
 			d.preview(preset, text)
 		}))
 		ui.Checkbox(d.tools.fallback, locales.FallbackVoice())
-		ui.PrimaryButton(locales.SaveVoice()).OnClick(d.gated(func() {
+		d.iconed(ui.PrimaryButton(""), "check", locales.SaveVoice(), icons.White).OnClick(d.gated(func() {
 			roles := map[string]string{} // hapus pilihan lama per karakter
 			for _, role := range d.voiceRoles() {
 				roles[role.ID] = ""
@@ -281,7 +281,7 @@ func (d *dashboard) toolsPage() {
 	dialog(d.tools.showRules, locales.TtsRules(), 820, d.readerRules)
 	dialog(d.tools.showAI, "AI", 460, func() {
 		d.aiSettings()
-		ui.Button(locales.TestNow()).OnClick(d.gated(d.testAI))
+		d.iconed(ui.Button(""), "bolt", locales.TestNow()).OnClick(d.gated(d.testAI))
 		ui.Dynamic(func() {
 			if reply := d.tools.reply.Get(); reply != "" {
 				ui.Text(reply)

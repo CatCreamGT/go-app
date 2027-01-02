@@ -130,7 +130,7 @@ func (d *dashboard) gameNews() {
 					ui.Text(title).Style(s.FontWeight(s.Bold))
 					ui.Text(body).Style(kit.Muted())
 					if slices.ContainsFunc(d.state.Get().Games, func(g Game) bool { return g.ID == n.Game }) {
-						ui.Button(locales.ViewGame()).OnClick(d.gated(func() { d.openGame(n.Game) }))
+						d.iconed(ui.Button(""), "eye", locales.ViewGame()).OnClick(d.gated(func() { d.openGame(n.Game) }))
 					}
 				})
 			}

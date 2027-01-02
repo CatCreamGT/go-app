@@ -167,7 +167,7 @@ func (d *dashboard) loginDialog() {
 			ui.Dynamic(func() {
 				ui.Column().Style(s.Gap(12), s.Align(s.Stretch)).Children(d.loginFields)
 			})
-			x := ui.Button("×").Label(locales.Close()).OnClick(func() { d.login.open.Set(false) })
+			x := d.glyphButton("close", 16).Label(locales.Close()).OnClick(func() { d.login.open.Set(false) })
 			x.Style(kit.Ghost, s.Position(s.Absolute), s.Top(10), s.Right(10), s.Padding(0, 6), s.FontSize(22))
 		})
 	})

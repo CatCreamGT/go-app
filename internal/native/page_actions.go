@@ -285,7 +285,7 @@ func (d *dashboard) actionsView() {
 						d.saveProfile(next, nil)
 					}).Style(s.Shrink(0))
 				})
-				d.soonCard("mon", "Layar", "Gambar atau video di OBS")
+				d.soonCard("monitor", "Layar", "Gambar atau video di OBS")
 				d.soonCard("sync", "Timer", "Jalankan actions berkala")
 			})
 		})

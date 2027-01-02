@@ -164,17 +164,17 @@ func (d *dashboard) sortMenu() {
 	ui.Dynamic(func() {
 		d.state.Get() // ikut ganti bahasa
 		current := giftState.sort.Get()
-		button := ui.Button("⇅ " + d.translate(giftSorts[current])).Style(s.Height(38)).OnClick(func() {
+		button := d.iconed(ui.Button(""), "sliders", d.translate(giftSorts[current])).Style(s.Height(38)).OnClick(func() {
 			giftState.sorting.Set(!giftState.sorting.Peek())
 		})
 		ui.Popover(button, giftState.sorting, func(panel ui.Element) {
 			panel.Style(s.Gap(2), s.Padding(6), s.MinWidth(150), s.Align(s.Stretch))
 			for i, name := range giftSorts {
-				mark := "    "
+				mark := ""
 				if i == current {
-					mark = "✓ "
+					mark = "check"
 				}
-				ui.Button(mark+d.translate(name)).Style(kit.Ghost, s.Justify(s.Start)).OnClick(func() {
+				d.iconed(ui.Button(""), mark, d.translate(name)).Style(kit.Ghost, s.Justify(s.Start)).OnClick(func() {
 					giftState.sort.Set(i)
 					giftState.limit.Set(giftPageSize)
 					giftState.sorting.Set(false)
@@ -210,7 +210,7 @@ func (d *dashboard) giftGrid(width float32) {
 	list := giftState.list.Get()
 	if giftState.failed.Get() {
 		ui.Text(d.translate("Daftar hadiah gagal dimuat.")).Style(kit.Muted())
-		ui.Button(d.translate("Coba lagi")).OnClick(func() {
+		d.iconed(ui.Button(""), "sync", d.translate("Coba lagi")).OnClick(func() {
 			giftState.failed.Set(false)
 			d.loadGifts()
 		})
@@ -235,7 +235,7 @@ func (d *dashboard) giftGrid(width float32) {
 		}
 	})
 	if limit < len(shown) {
-		ui.Button(d.translate("Muat lebih banyak")).OnClick(func() {
+		d.iconed(ui.Button(""), "chev", d.translate("Muat lebih banyak")).OnClick(func() {
 			giftState.limit.Set(giftState.limit.Peek() + giftPageSize)
 		})
 	}

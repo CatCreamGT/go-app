@@ -73,13 +73,13 @@ func (d *dashboard) eulerCard() {
 				hint = locales.KeySaved()
 			}
 			field(d.form.euler, hint).Password(true)
-			ui.Button(locales.SaveKey()).OnClick(d.gated(func() {
+			d.iconed(ui.Button(""), "check", locales.SaveKey()).OnClick(d.gated(func() {
 				if key := d.form.euler.Peek(); key != "" {
 					d.saveSettings(map[string]any{"tiktok": map[string]any{"signApiKey": key}})
 				}
 			}))
 			if has {
-				ui.Button(locales.DeleteKey()).OnClick(d.gated(func() {
+				d.iconed(ui.Button(""), "trash", locales.DeleteKey()).OnClick(d.gated(func() {
 					d.saveSettings(map[string]any{"tiktok": map[string]any{"clearSignApiKey": true}})
 				}))
 			}
@@ -105,7 +105,7 @@ func (d *dashboard) aiSettings() {
 			field(d.form.apiKey, hint).Password(true)
 		}
 	})
-	ui.Button(locales.SaveAi()).OnClick(d.gated(func() {
+	d.iconed(ui.Button(""), "check", locales.SaveAi()).OnClick(d.gated(func() {
 		d.saveSettings(map[string]any{"ai": map[string]string{
 			"provider": d.form.provider.Peek(), "model": d.form.model.Peek(),
 			"endpoint": d.form.endpoint.Peek(), "apiKey": d.form.apiKey.Peek(),

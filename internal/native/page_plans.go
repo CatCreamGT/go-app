@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"rolive/internal/native/icons"
 	"rolive/internal/native/kit"
 	"strings"
 	"time"
@@ -121,12 +122,12 @@ func (d *dashboard) planCard(id, name, tagline, unit, oldIDR, oldUSD string, bes
 			}
 			return s.BorderColor(p.Line)
 		})).Children(func() {
-		icon := "★"
+		icon := "star"
 		if best {
-			icon = "∞"
+			icon = "crown"
 		}
 		ui.Row().Style(s.Width(40), s.Height(40), s.Radius(10), s.FontSize(20), s.Align(s.Center), s.Justify(s.Center), accent).Children(func() {
-			ui.Text(icon)
+			d.icons.Sized(icon, 20, icons.Accent)
 		})
 		ui.Text(name).Style(s.FontWeight(s.Bold))
 		ui.Text(tagline).Style(s.FontSize(12), kit.Muted())
@@ -140,7 +141,10 @@ func (d *dashboard) planCard(id, name, tagline, unit, oldIDR, oldUSD string, bes
 		ui.Column().Style(s.Gap(6), s.Align(s.Stretch), s.FontSize(13), s.Width(s.Fill)).Children(func() {
 			ui.Text(locales.AllGames()).Style(s.Padding(6, 8), s.Radius(8), s.FontWeight(s.Bold), accent)
 			for _, feature := range []string{locales.NewIncluded(), locales.NoRenewal(), locales.DaysCarry()} {
-				ui.Text("✓ " + feature)
+				ui.Row().Style(s.Gap(6), s.Align(s.Center)).Children(func() {
+					d.icons.Sized("check", 14, icons.Accent)
+					ui.Text(feature)
+				})
 			}
 		})
 		ui.Text(locales.PayHow()).Style(s.FontSize(12), s.Margin(16, 0, 4, 0), kit.Muted())
@@ -202,7 +206,7 @@ func (d *dashboard) plansDialog() {
 				})
 			})
 		})
-		x := ui.Button("×").Label(locales.Close()).OnClick(func() { d.plan.open.Set(false) })
+		x := d.glyphButton("close", 16).Label(locales.Close()).OnClick(func() { d.plan.open.Set(false) })
 		x.Style(kit.Ghost, s.Position(s.Absolute), s.Top(closeTop), s.Right(14), s.Padding(0, 6), s.FontSize(24))
 	})
 }

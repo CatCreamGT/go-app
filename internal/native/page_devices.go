@@ -1,6 +1,7 @@
 package native
 
 import (
+	"rolive/locales"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -81,7 +82,7 @@ func (d *dashboard) devicesPage() {
 
 func (d *dashboard) deviceRow(item deviceItem, current bool) {
 	phone := item.Platform == "android" || (item.Platform == "" && item.Name == "HP Android")
-	icon, here, tint, back := "mon", "PC ini", icons.Color(icons.Muted), s.Of(kit.Card)
+	icon, here, tint, back := "monitor", "PC ini", icons.Color(icons.Muted), s.Of(kit.Card)
 	if phone {
 		icon, here = "phone", "HP ini"
 	}
@@ -112,7 +113,7 @@ func (d *dashboard) deviceRow(item deviceItem, current bool) {
 			d.deviceButton("check", "Simpan", func() { d.saveDevice(item.ID) })
 			return
 		}
-		d.deviceButton("edit", "Ganti nama", func() {
+		d.editButton(func() {
 			d.deviceName.Set(item.Name)
 			d.editing.Set(item.ID)
 		})
@@ -126,6 +127,16 @@ func (d *dashboard) deviceButton(icon, label string, action func()) {
 	button := ui.Button("").Label(d.translate(label)).OnClick(action)
 	button.Style(kit.Ghost, s.Padding(9), s.Shrink(0))
 	button.Children(func() { d.icons.Sized(icon, 18) })
+}
+
+// editButton menampilkan teks "Edit" diikuti ikon pensil, tanpa kotak.
+func (d *dashboard) editButton(action func()) {
+	button := ui.Button("").Label(d.translate("Ganti nama")).OnClick(action)
+	button.Style(kit.Ghost, s.Padding(9), s.Gap(6), s.Align(s.Center), s.Shrink(0))
+	button.Children(func() {
+		ui.Text(locales.Edit())
+		d.icons.Sized("edit", 16)
+	})
 }
 
 func (d *dashboard) saveDevice(id string) {

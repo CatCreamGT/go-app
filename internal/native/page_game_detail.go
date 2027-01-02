@@ -17,7 +17,7 @@ import (
 // detail mirrors the React GameDetail.
 func (d *dashboard) detail(g Game, form *gameForm) {
 	ui.Row().Style(s.Gap(8), s.Align(s.Center), s.Shrink(0), s.FontSize(13)).Children(func() {
-		back := ui.Button("‹ " + locales.Games()).OnClick(func() { d.game.Set(nil) })
+		back := d.iconed(ui.Button(""), "arrowleft", locales.Games()).OnClick(func() { d.game.Set(nil) })
 		back.Style(kit.Ghost, s.Padding(2, 4), s.FontWeight(s.Semibold), kit.Muted())
 		ui.Text("/").Style(kit.Muted())
 		ui.Text(g.Name).Style(s.FontWeight(s.Bold))
@@ -61,16 +61,16 @@ func (d *dashboard) detail(g Game, form *gameForm) {
 			}
 			ui.Row().Style(s.Gap(8), s.Wrap(true), s.Margin(6, 0, 0, 0)).Children(func() {
 				if g.Locked {
-					kit.Button(locales.SubscribeToPlay(), true, d.gated(d.subscribe))
+					d.iconed(kit.Button("", true, d.gated(d.subscribe)), "lock", locales.SubscribeToPlay(), icons.White)
 					return
 				}
-				kit.Button(locales.StartGame(), true, d.gated(func() { d.launch(url) }))
+				d.iconed(kit.Button("", true, d.gated(func() { d.launch(url) })), "play", locales.StartGame(), icons.White)
 				if g.Type == "web" {
-					kit.Button(locales.OpenOverlay(), false, d.gated(func() { d.launch(url + "?overlay=1") }))
-					kit.Button(locales.CopyObs(), false, d.gated(func() {
+					d.iconed(kit.Button("", false, d.gated(func() { d.launch(url + "?overlay=1") })), "monitor", locales.OpenOverlay())
+					d.iconed(kit.Button("", false, d.gated(func() {
 						mygo.Clipboard.WriteText(d.client.Base() + url + "?overlay=1")
 						d.toast("", locales.Success(), locales.Copied())
-					}))
+					})), "copy", locales.CopyObs())
 				}
 			})
 		})

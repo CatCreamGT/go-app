@@ -31,6 +31,18 @@ type Messages struct{ locale string }
 // source language.
 func In(locale string) Messages { return Messages{locale} }
 
+// Edit says "Edit"
+// in the language the app shows.
+func Edit() string {
+	return Catalog.Say("edit", nil)
+}
+
+// Edit says "Edit"
+// in the language of msgs.
+func (msgs Messages) Edit() string {
+	return Catalog.Format(msgs.locale, "edit", nil)
+}
+
 // RecentlyPlayed says "Terakhir dimainkan"
 // in the language the app shows.
 func RecentlyPlayed() string {
@@ -2381,4 +2393,28 @@ func OfflineNotice() string {
 // in the language of msgs.
 func (msgs Messages) OfflineNotice() string {
 	return Catalog.Format(msgs.locale, "offlineNotice", nil)
+}
+
+// DeviceFull says "Perangkat penuh"
+// in the language the app shows.
+func DeviceFull() string {
+	return Catalog.Say("deviceFull", nil)
+}
+
+// DeviceFull says "Perangkat penuh"
+// in the language of msgs.
+func (msgs Messages) DeviceFull() string {
+	return Catalog.Format(msgs.locale, "deviceFull", nil)
+}
+
+// DeviceFullHint says "Maks. 2 perangkat"
+// in the language the app shows.
+func DeviceFullHint() string {
+	return Catalog.Say("deviceFullHint", nil)
+}
+
+// DeviceFullHint says "Maks. 2 perangkat"
+// in the language of msgs.
+func (msgs Messages) DeviceFullHint() string {
+	return Catalog.Format(msgs.locale, "deviceFullHint", nil)
 }

@@ -29,10 +29,15 @@ func (d *dashboard) play(g Game) {
 	}
 }
 
-func (d *dashboard) arrow(label string, step int) {
-	ui.Button(label).OnClick(d.gated(func() {
+func (d *dashboard) arrow(icon string, step int) {
+	label := "Sebelumnya"
+	if step > 0 {
+		label = "Berikutnya"
+	}
+	d.glyphButton(icon, 14).Label(d.translate(label)).OnClick(d.gated(func() {
 		d.offset.Set(max(0, min(d.offset.Peek()+step, len(d.favorites.Peek())-2)))
-	})).Style(s.Width(32), s.Height(32), s.Radius(99)).
+	})).Style(s.Width(32), s.Height(32), s.Radius(99), s.Padding(0), s.Align(s.Center), s.Justify(s.Center), s.BorderWidth(1),
+		kit.Paint(func(p kit.Palette) s.Attr { return s.Of(s.Background(p.Card), s.BorderColor(p.Line)) })).
 		Disabled(step < 0 && d.offset.Get() == 0 || step > 0 && d.offset.Get() >= len(d.favorites.Get())-2)
 }
 
@@ -66,12 +71,12 @@ func (d *dashboard) gameCard(g Game) {
 			})
 			ui.Text(d.description(g)).Style(s.FontSize(12), s.Grow(1), kit.Muted())
 			if g.Locked {
-				ui.Button(locales.SubscribeToPlay()).OnClick(func() { d.play(g) })
+				d.iconed(ui.Button(""), "lock", locales.SubscribeToPlay()).OnClick(func() { d.play(g) })
 				return
 			}
 			ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
 				ui.Text("v"+g.Version).Style(s.FontSize(12), s.Grow(1), kit.Muted())
-				ui.Button(locales.Play()).OnClick(func() { d.play(g) })
+				d.iconed(ui.Button(""), "play", locales.Play()).OnClick(func() { d.play(g) })
 			})
 		})
 	})
@@ -86,8 +91,8 @@ func (d *dashboard) games() {
 		ui.Dynamic(func() {
 			if len(d.favorites.Get()) > 2 {
 				ui.Row().Style(s.Gap(8)).Children(func() {
-					d.arrow("‹", -1)
-					d.arrow("›", 1)
+					d.arrow("prev", -1)
+					d.arrow("next", 1)
 				})
 			}
 		})

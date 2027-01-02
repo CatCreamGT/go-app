@@ -190,6 +190,8 @@ var english = map[string]string{
 	"Maksimal 2 perangkat per akun.":                  "Up to 2 devices per account.",
 	"Perangkat ini":                                   "This device",
 	"Terakhir aktif":                                  "Last active",
+	"Sebelumnya": "Previous",
+	"Berikutnya": "Next",
 	"Ganti nama":                                      "Rename",
 	"Muat ulang":                                      "Reload",
 	"Daftar perangkat gagal dimuat":                   "Could not load devices",

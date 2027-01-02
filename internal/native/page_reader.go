@@ -172,5 +172,5 @@ func (d *dashboard) readerRules() {
 			})
 		})
 	})
-	ui.PrimaryButton(locales.TtsSave()).OnClick(d.gated(d.saveReader)).Style(s.AlignSelf(s.End), s.Padding(8, 28))
+	d.iconed(ui.PrimaryButton(""), "check", locales.TtsSave(), icons.White).OnClick(d.gated(d.saveReader)).Style(s.AlignSelf(s.End), s.Padding(8, 28))
 }

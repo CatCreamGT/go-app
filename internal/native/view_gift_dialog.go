@@ -55,7 +55,7 @@ func (d *dashboard) giftDialog() {
 			}))
 		ui.Row().Style(s.Align(s.Center), s.Gap(8), s.Shrink(0)).Children(func() {
 			ui.Text(d.translate("Pilih hadiah")).Style(kit.Title, s.Grow(1))
-			ui.Button("✕").Label(locales.Close()).OnClick(func() { giftPopup.open.Set(false) }).Style(kit.Ghost, s.Padding(4, 10))
+			d.glyphButton("close", 16).Label(locales.Close()).OnClick(func() { giftPopup.open.Set(false) }).Style(kit.Ghost, s.Padding(4, 10))
 		})
 		field(giftPopup.query, d.translate("Cari nama atau koin..."))
 		ui.Row().Style(s.Gap(8), s.Wrap(true), s.Shrink(0)).Children(func() {
@@ -132,7 +132,7 @@ func (d *dashboard) giftDialogGrid(width float32) {
 		}
 	})
 	if limit < len(found) {
-		ui.Button(d.translate("Muat lebih banyak")).OnClick(func() {
+		d.iconed(ui.Button(""), "chev", d.translate("Muat lebih banyak")).OnClick(func() {
 			giftPopup.limit.Set(giftPopup.limit.Peek() + giftPageSize)
 		})
 	}

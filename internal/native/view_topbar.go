@@ -36,7 +36,7 @@ func (d *dashboard) topbar() {
 				}
 				ui.TextInput(d.name).Placeholder("@username").OnSubmit(d.connect).Style(s.Width(180), s.Height(30))
 				d.connectButton(locales.Connect())
-				ui.Button("×").Label(locales.Close()).OnClick(func() { d.connectOpen.Set(false) }).Style(kit.Ghost, s.FontSize(20))
+				d.glyphButton("close", 16).Label(locales.Close()).OnClick(func() { d.connectOpen.Set(false) }).Style(kit.Ghost, s.FontSize(20))
 			})
 		})
 		ui.Box().Style(s.Grow(1))
