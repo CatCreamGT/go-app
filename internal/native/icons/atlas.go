@@ -5,6 +5,7 @@ package icons
 var atlasTiles = map[string][2]int{
 	"chat":   {0, 2},
 	"cube":   {1, 2},
+	"coin":   {2, 2},
 	"grid":   {0, 0},
 	"spark":  {1, 0},
 	"win":    {2, 0},

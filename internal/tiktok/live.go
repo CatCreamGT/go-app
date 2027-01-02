@@ -36,6 +36,7 @@ func dial(username, key string) (<-chan Message, func(), error) {
 	if err != nil {
 		return nil, nil, err
 	}
+	go fetchGifts(live)
 	out := make(chan Message, 100)
 	done := make(chan struct{})
 	go func() {
